@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
 import java.time.Instant
 import org.junit.Assert.assertEquals

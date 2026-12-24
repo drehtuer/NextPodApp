@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionPage
-import net.drehtuer.podsilo.core.model.port.GpodderClient
-import net.drehtuer.podsilo.core.model.port.SubscriptionDelta
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionPage
+import net.drehtuer.nextpod.core.model.port.GpodderClient
+import net.drehtuer.nextpod.core.model.port.SubscriptionDelta
 
 private val EMPTY_SUBSCRIPTIONS = SubscriptionDelta(add = emptyList(), remove = emptyList(), timestamp = 0L)
 

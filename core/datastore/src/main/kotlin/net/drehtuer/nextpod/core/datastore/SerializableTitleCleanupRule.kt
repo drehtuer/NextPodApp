@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.datastore
+package net.drehtuer.nextpod.core.datastore
 
 import kotlinx.serialization.Serializable
-import net.drehtuer.podsilo.core.model.port.TitleCleanupRuleSetting
+import net.drehtuer.nextpod.core.model.port.TitleCleanupRuleSetting
 
 /**
  * Wire form for the persisted title-cleanup rules. The domain [TitleCleanupRuleSetting] lives in

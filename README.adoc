@@ -1,4 +1,4 @@
-= Podsilo
+= NextPod
 :idprefix:
 :idseparator: -
 
@@ -15,17 +15,17 @@
 // survives its sanitiser and is what actually centres the mark on the page people read.
 ++++
 <p align="center">
-  <img src="assets/logos/podsilo-icon.svg" width="96" alt="Podsilo">
+  <img src="assets/logos/nextpod-icon.svg" width="96" alt="NextPod">
 </p>
 ++++
 
-image:https://github.com/drehtuer/podsiloApp/actions/workflows/ci.yml/badge.svg?branch=main[CI,link=https://github.com/drehtuer/podsiloApp/actions/workflows/ci.yml]
-image:https://sonarcloud.io/api/project_badges/measure?project=drehtuer_podsiloApp&metric=alert_status[Quality Gate Status,link=https://sonarcloud.io/summary/new_code?id=drehtuer_podsiloApp]
-image:https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonarcloud.io%2Fapi%2Fmeasures%2Fcomponent%3Fcomponent%3Ddrehtuer_podsiloApp%26metricKeys%3Dline_coverage&query=%24.component.measures%5B0%5D.value&suffix=%25&label=lines&color=4c1[Line coverage,link=https://sonarcloud.io/component_measures?id=drehtuer_podsiloApp&metric=line_coverage]
-image:https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonarcloud.io%2Fapi%2Fmeasures%2Fcomponent%3Fcomponent%3Ddrehtuer_podsiloApp%26metricKeys%3Dbranch_coverage&query=%24.component.measures%5B0%5D.value&suffix=%25&label=branches&color=4c1[Branch coverage,link=https://sonarcloud.io/component_measures?id=drehtuer_podsiloApp&metric=branch_coverage]
-image:https://github.com/drehtuer/podsiloApp/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main[CodeQL,link=https://github.com/drehtuer/podsiloApp/security/code-scanning]
-image:https://github.com/drehtuer/podsiloApp/actions/workflows/docs.yml/badge.svg?branch=main[Docs,link=https://drehtuer.github.io/podsiloApp]
-image:https://img.shields.io/github/v/release/drehtuer/podsiloApp?sort=semver[Release,link=https://github.com/drehtuer/podsiloApp/releases/latest]
+image:https://github.com/drehtuer/NextPodApp/actions/workflows/ci.yml/badge.svg?branch=main[CI,link=https://github.com/drehtuer/NextPodApp/actions/workflows/ci.yml]
+image:https://sonarcloud.io/api/project_badges/measure?project=drehtuer_NextPodApp&metric=alert_status[Quality Gate Status,link=https://sonarcloud.io/summary/new_code?id=drehtuer_NextPodApp]
+image:https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonarcloud.io%2Fapi%2Fmeasures%2Fcomponent%3Fcomponent%3Ddrehtuer_NextPodApp%26metricKeys%3Dline_coverage&query=%24.component.measures%5B0%5D.value&suffix=%25&label=lines&color=4c1[Line coverage,link=https://sonarcloud.io/component_measures?id=drehtuer_NextPodApp&metric=line_coverage]
+image:https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fsonarcloud.io%2Fapi%2Fmeasures%2Fcomponent%3Fcomponent%3Ddrehtuer_NextPodApp%26metricKeys%3Dbranch_coverage&query=%24.component.measures%5B0%5D.value&suffix=%25&label=branches&color=4c1[Branch coverage,link=https://sonarcloud.io/component_measures?id=drehtuer_NextPodApp&metric=branch_coverage]
+image:https://github.com/drehtuer/NextPodApp/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main[CodeQL,link=https://github.com/drehtuer/NextPodApp/security/code-scanning]
+image:https://github.com/drehtuer/NextPodApp/actions/workflows/docs.yml/badge.svg?branch=main[Docs,link=https://drehtuer.github.io/NextPodApp]
+image:https://img.shields.io/github/v/release/drehtuer/NextPodApp?sort=semver[Release,link=https://github.com/drehtuer/NextPodApp/releases/latest]
 link:LICENSE[image:https://img.shields.io/badge/licence-GPL--3.0--or--later-blue[Licence: GPL-3.0-or-later\]]
 
 An Android *podcast catcher* that downloads episodes into a folder you control -- and deliberately
@@ -36,7 +36,7 @@ consumed by whatever audio player you actually like.
 
 == The idea
 
-Podsilo follows the podcast subscriptions stored in a self-hosted *Nextcloud* instance (via the
+NextPod follows the podcast subscriptions stored in a self-hosted *Nextcloud* instance (via the
 https://github.com/thrillfall/nextcloud-gpodder[gpoddersync] app) and lists their episodes for
 manual triage. For each new episode you choose *download* or *skip* -- nothing is ever downloaded
 automatically, and nothing is downloaded twice.
@@ -47,7 +47,7 @@ again -- not on this device, and not in RePod or AntennaPod on another one.
 
 Downloaded files are renamed and re-tagged to a configurable template
 (`Der Podcast/20260714_Warum-Hamburg-immer-regnet.mp3`), because the filenames in someone else's
-player are the entire user experience of a download. Feeds are inconsistent about this; Podsilo
+player are the entire user experience of a download. Feeds are inconsistent about this; NextPod
 isn't.
 
 == What it is not
@@ -61,9 +61,25 @@ podcast's worth of undecided episodes in one go -- that's a command you issue, n
 behind you. Sync works the same way: there is no periodic pass, so state moves between the phone
 and Nextcloud when you pull to refresh, press _Sync now_, or make a decision -- never on a timer.
 * *Not a file manager.* Once a file lands in your folder it belongs to you and your player.
-Podsilo does not delete it, track it, or care whether it still exists.
+NextPod does not delete it, track it, or care whether it still exists.
 
 Personal project, single user, no cloud service, no telemetry, no ads.
+
+== Moving from Podsilo
+
+Until version 0.7.3 the app was called Podsilo. NextPod has a new application ID, so Android treats it as
+a different app: it installs next to Podsilo and starts empty. The data moves with a backup:
+
+. In Podsilo, open Activity and press _Sync now_, so Nextcloud has all your decisions. Then choose _Export
+database_ in the settings and keep the file.
+. Install NextPod and connect Nextcloud. Restoring a backup needs the connection.
+. In NextPod's settings, choose _Restore from backup_ and pick the file.
+. Choose the download folder and set the other settings again. They and the login are not in the backup.
+. Compare the episode list with Podsilo's. Only then remove Podsilo, and revoke its access in Nextcloud under
+Settings > Security.
+
+Don't use both apps side by side for longer: after the move they share one device ID and would drift apart.
+Until Podsilo is removed, it keeps all its data, so you can go back at any time.
 
 == Technologies
 
@@ -112,14 +128,14 @@ siblings. `./scripts/build-docs.sh` builds the site into `build/site/`. One cons
 worth knowing before clicking a link in here: pages reference each other with Antora's `xref:` macro,
 which GitHub's file view does not resolve, so cross-references work on the built site and not while
 browsing the repository. That site is published at
-https://drehtuer.github.io/podsiloApp[drehtuer.github.io/podsiloApp] on every push to `main` that touches
+https://drehtuer.github.io/NextPodApp[drehtuer.github.io/NextPodApp] on every push to `main` that touches
 the documentation, and it is the better place to read any of this: the links resolve and the 26
 Mermaid diagrams are rendered.
 
 Two further files sit outside `docs/` because they are addressed to the agent rather than to a
 reader: link:.claude/CLAUDE.adoc[`.claude/CLAUDE.adoc`] is the standing brief every session starts
 from -- scope, the non-goals, the mandated libraries, the definition of done -- and
-link:.claude/skills/run-podsilo/SKILL.md[`.claude/skills/run-podsilo/SKILL.md`] documents the driver
+link:.claude/skills/run-nextpod/SKILL.md[`.claude/skills/run-nextpod/SKILL.md`] documents the driver
 that boots the headless emulator, builds and installs the app, seeds it with podcasts, and taps
 through it by on-screen text.
 

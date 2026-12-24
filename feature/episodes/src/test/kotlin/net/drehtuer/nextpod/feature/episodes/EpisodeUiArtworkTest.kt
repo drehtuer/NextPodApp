@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
-import net.drehtuer.podsilo.core.model.port.EpisodeListItem
+import net.drehtuer.nextpod.core.model.port.EpisodeListItem
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

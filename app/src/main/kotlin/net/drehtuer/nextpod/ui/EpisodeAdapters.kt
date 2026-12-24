@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import android.content.Context
 import androidx.core.net.toUri
@@ -13,27 +13,27 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import net.drehtuer.podsilo.core.download.DownloadFolderAccess
-import net.drehtuer.podsilo.core.download.DownloadFolderState
-import net.drehtuer.podsilo.core.download.DownloadTarget
-import net.drehtuer.podsilo.core.download.DownloadWorker
-import net.drehtuer.podsilo.core.feed.FeedRefreshWorker
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.naming.DefaultNamingTemplateEngine
-import net.drehtuer.podsilo.core.naming.TitleCleanupRule
-import net.drehtuer.podsilo.feature.episodes.DownloadFolderLabel
-import net.drehtuer.podsilo.feature.episodes.DownloadFolderStatus
-import net.drehtuer.podsilo.feature.episodes.DownloadProgress
-import net.drehtuer.podsilo.feature.episodes.DownloadSpaceProbe
-import net.drehtuer.podsilo.feature.episodes.DownloadWork
-import net.drehtuer.podsilo.feature.episodes.DownloadWorkMonitor
-import net.drehtuer.podsilo.feature.episodes.EpisodeScheduler
-import net.drehtuer.podsilo.feature.episodes.FolderState
-import net.drehtuer.podsilo.feature.episodes.NamingPreview
-import net.drehtuer.podsilo.work.SyncWorker
-import net.drehtuer.podsilo.work.WorkScheduler
+import net.drehtuer.nextpod.core.download.DownloadFolderAccess
+import net.drehtuer.nextpod.core.download.DownloadFolderState
+import net.drehtuer.nextpod.core.download.DownloadTarget
+import net.drehtuer.nextpod.core.download.DownloadWorker
+import net.drehtuer.nextpod.core.feed.FeedRefreshWorker
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.naming.DefaultNamingTemplateEngine
+import net.drehtuer.nextpod.core.naming.TitleCleanupRule
+import net.drehtuer.nextpod.feature.episodes.DownloadFolderLabel
+import net.drehtuer.nextpod.feature.episodes.DownloadFolderStatus
+import net.drehtuer.nextpod.feature.episodes.DownloadProgress
+import net.drehtuer.nextpod.feature.episodes.DownloadSpaceProbe
+import net.drehtuer.nextpod.feature.episodes.DownloadWork
+import net.drehtuer.nextpod.feature.episodes.DownloadWorkMonitor
+import net.drehtuer.nextpod.feature.episodes.EpisodeScheduler
+import net.drehtuer.nextpod.feature.episodes.FolderState
+import net.drehtuer.nextpod.feature.episodes.NamingPreview
+import net.drehtuer.nextpod.work.SyncWorker
+import net.drehtuer.nextpod.work.WorkScheduler
 
 /**
  * The screens' ports, implemented over the adapters `:app` already owns. These exist so
@@ -142,7 +142,7 @@ constructor() : NamingPreview {
         // A user-authored cleanup rule is a raw regex and can be malformed. The preview is one
         // line on a checklist card; it must never take the home screen down with it.
         runCatching { resolve(settings) }.getOrElse {
-            android.util.Log.w("Podsilo", "naming preview failed", it)
+            android.util.Log.w("NextPod", "naming preview failed", it)
             "—"
         }
 

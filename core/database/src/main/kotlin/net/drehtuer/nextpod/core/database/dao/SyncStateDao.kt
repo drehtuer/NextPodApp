@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database.dao
+package net.drehtuer.nextpod.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
-import net.drehtuer.podsilo.core.database.entity.SyncStateEntity
+import net.drehtuer.nextpod.core.database.entity.SyncStateEntity
 
 @Dao
 interface SyncStateDao {

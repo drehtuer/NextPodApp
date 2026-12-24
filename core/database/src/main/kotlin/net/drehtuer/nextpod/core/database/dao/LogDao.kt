@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database.dao
+package net.drehtuer.nextpod.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import net.drehtuer.podsilo.core.database.entity.LogEntryEntity
+import net.drehtuer.nextpod.core.database.entity.LogEntryEntity
 
 /**
  * DAO for the error log. The collapse and eviction rules live here **as queries**, not as UI logic

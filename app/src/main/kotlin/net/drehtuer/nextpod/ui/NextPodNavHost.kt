@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
@@ -25,25 +25,25 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.flow.Flow
-import net.drehtuer.podsilo.feature.episodes.EpisodeDetailEffect
-import net.drehtuer.podsilo.feature.episodes.EpisodeDetailSheet
-import net.drehtuer.podsilo.feature.episodes.EpisodeDetailViewModel
-import net.drehtuer.podsilo.feature.episodes.EpisodeListEffect
-import net.drehtuer.podsilo.feature.episodes.EpisodeListEvent
-import net.drehtuer.podsilo.feature.episodes.EpisodeListScreen
-import net.drehtuer.podsilo.feature.episodes.EpisodeListViewModel
-import net.drehtuer.podsilo.feature.episodes.EpisodeUiAction
-import net.drehtuer.podsilo.feature.episodes.PodcastListEffect
-import net.drehtuer.podsilo.feature.episodes.PodcastListScreen
-import net.drehtuer.podsilo.feature.episodes.PodcastListViewModel
-import net.drehtuer.podsilo.feature.episodes.SnackbarText
+import net.drehtuer.nextpod.feature.episodes.EpisodeDetailEffect
+import net.drehtuer.nextpod.feature.episodes.EpisodeDetailSheet
+import net.drehtuer.nextpod.feature.episodes.EpisodeDetailViewModel
+import net.drehtuer.nextpod.feature.episodes.EpisodeListEffect
+import net.drehtuer.nextpod.feature.episodes.EpisodeListEvent
+import net.drehtuer.nextpod.feature.episodes.EpisodeListScreen
+import net.drehtuer.nextpod.feature.episodes.EpisodeListViewModel
+import net.drehtuer.nextpod.feature.episodes.EpisodeUiAction
+import net.drehtuer.nextpod.feature.episodes.PodcastListEffect
+import net.drehtuer.nextpod.feature.episodes.PodcastListScreen
+import net.drehtuer.nextpod.feature.episodes.PodcastListViewModel
+import net.drehtuer.nextpod.feature.episodes.SnackbarText
 
 /**
  * All eight of `UI.adoc`'s screens, and every route between them.
  *
  */
 @Composable
-fun PodsiloNavHost(
+fun NextPodNavHost(
     factory: EpisodeViewModelFactory,
     actions: HostActions,
     modifier: Modifier = Modifier,

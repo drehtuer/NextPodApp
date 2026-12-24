@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.feed
+package net.drehtuer.nextpod.core.feed
 
 import android.util.Log
 import java.time.Clock
 import kotlinx.coroutines.CancellationException
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
 
 private const val TAG = "FeedRefresher"
 private const val HTTP_SERVER_ERROR_FLOOR = 500

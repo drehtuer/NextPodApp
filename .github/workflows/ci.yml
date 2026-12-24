@@ -34,12 +34,12 @@
 #
 # ARTIFACTS
 #
-# Both variants are built. `podsilo-<version>-debug.apk` is installable as-is,
-# signed with the project's shared debug key (`PODSILO_DEBUG_KEYSTORE_BASE64`)
+# Both variants are built. `nextpod-<version>-debug.apk` is installable as-is,
+# signed with the project's shared debug key (`NEXTPOD_DEBUG_KEYSTORE_BASE64`)
 # so that it can be upgraded in place by a locally built debug APK and vice
 # versa — which was impossible while AGP signed it with the runner's own
 # generated keystore. See dev-environment.adoc §10.
-# `podsilo-<version>.apk` is the real release: R8-minified and resource-shrunk,
+# `nextpod-<version>.apk` is the real release: R8-minified and resource-shrunk,
 # roughly a twelfth the size, and **signed only when the keystore secrets are
 # configured** — see dev-environment.adoc §9. Without them it still builds,
 # but unsigned, and an unsigned APK cannot be installed. That is why the release
@@ -260,9 +260,9 @@ jobs:
       - name: Decode debug keystore
         id: debug-keystore
         env:
-          KEYSTORE: ${{ secrets.PODSILO_DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE: ${{ secrets.NEXTPOD_DEBUG_KEYSTORE_BASE64 }}
         run: |
-          jks="$RUNNER_TEMP/podsilo-debug.jks"
+          jks="$RUNNER_TEMP/nextpod-debug.jks"
           if [ -z "$KEYSTORE" ]; then
               echo "No debug keystore secret configured — AGP's generated debug key will be used."
               exit 0
@@ -270,8 +270,8 @@ jobs:
 
           if ! printf '%s' "$KEYSTORE" | tr -d '[:space:]' | base64 -d > "$jks" 2>/dev/null || [ ! -s "$jks" ]; then
               rm -f "$jks"
-              message="::warning::PODSILO_DEBUG_KEYSTORE_BASE64 could not be decoded — falling back to AGP's"
-              message="$message generated debug key. Regenerate with: base64 -w0 keystore/podsilo-debug.jks"
+              message="::warning::NEXTPOD_DEBUG_KEYSTORE_BASE64 could not be decoded — falling back to AGP's"
+              message="$message generated debug key. Regenerate with: base64 -w0 keystore/nextpod-debug.jks"
               echo "$message"
               exit 0
           fi
@@ -281,7 +281,7 @@ jobs:
 
       # The keystore never exists in the repository. It is written from a secret
       # into the runner's workspace for the length of the job, and the workspace
-      # is discarded with the runner. `PODSILO_KEYSTORE_BASE64` is the .jks
+      # is discarded with the runner. `NEXTPOD_KEYSTORE_BASE64` is the .jks
       # base64-encoded; the other three are its passwords and alias.
       # Emptiness is handled inside the script rather than by a step-level `if`:
       # a step's own `env:` block is not in scope for its `if`, which is a quiet
@@ -289,9 +289,9 @@ jobs:
       - name: Decode release keystore
         id: keystore
         env:
-          KEYSTORE: ${{ secrets.PODSILO_KEYSTORE_BASE64 }}
+          KEYSTORE: ${{ secrets.NEXTPOD_KEYSTORE_BASE64 }}
         run: |
-          jks="$RUNNER_TEMP/podsilo-release.jks"
+          jks="$RUNNER_TEMP/nextpod-release.jks"
           if [ -z "$KEYSTORE" ]; then
               echo "No keystore secret configured — the release APK will be unsigned."
               exit 0
@@ -304,8 +304,8 @@ jobs:
           # truth is "your paste had newlines in it".
           if ! printf '%s' "$KEYSTORE" | tr -d '[:space:]' | base64 -d > "$jks" 2>/dev/null || [ ! -s "$jks" ]; then
               rm -f "$jks"
-              message="::warning::PODSILO_KEYSTORE_BASE64 could not be decoded — the release APK will be unsigned."
-              message="$message Regenerate the secret with: base64 -w0 podsilo-release.jks"
+              message="::warning::NEXTPOD_KEYSTORE_BASE64 could not be decoded — the release APK will be unsigned."
+              message="$message Regenerate the secret with: base64 -w0 nextpod-release.jks"
               echo "$message"
               exit 0
           fi
@@ -318,14 +318,14 @@ jobs:
 
       - name: Assemble debug and release APKs
         env:
-          PODSILO_KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
-          PODSILO_KEYSTORE_PASSWORD: ${{ secrets.PODSILO_KEYSTORE_PASSWORD }}
-          PODSILO_KEY_ALIAS: ${{ secrets.PODSILO_KEY_ALIAS }}
-          PODSILO_KEY_PASSWORD: ${{ secrets.PODSILO_KEY_PASSWORD }}
-          PODSILO_DEBUG_KEYSTORE_FILE: ${{ steps.debug-keystore.outputs.path }}
-          PODSILO_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.PODSILO_DEBUG_KEYSTORE_PASSWORD }}
-          PODSILO_DEBUG_KEY_ALIAS: ${{ secrets.PODSILO_DEBUG_KEY_ALIAS }}
-          PODSILO_DEBUG_KEY_PASSWORD: ${{ secrets.PODSILO_DEBUG_KEY_PASSWORD }}
+          NEXTPOD_KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
+          NEXTPOD_KEYSTORE_PASSWORD: ${{ secrets.NEXTPOD_KEYSTORE_PASSWORD }}
+          NEXTPOD_KEY_ALIAS: ${{ secrets.NEXTPOD_KEY_ALIAS }}
+          NEXTPOD_KEY_PASSWORD: ${{ secrets.NEXTPOD_KEY_PASSWORD }}
+          NEXTPOD_DEBUG_KEYSTORE_FILE: ${{ steps.debug-keystore.outputs.path }}
+          NEXTPOD_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.NEXTPOD_DEBUG_KEYSTORE_PASSWORD }}
+          NEXTPOD_DEBUG_KEY_ALIAS: ${{ secrets.NEXTPOD_DEBUG_KEY_ALIAS }}
+          NEXTPOD_DEBUG_KEY_PASSWORD: ${{ secrets.NEXTPOD_DEBUG_KEY_PASSWORD }}
         run: ./gradlew assembleDebug assembleRelease
 
       # The R8 mapping goes with them. A stack trace from a minified build is
@@ -335,10 +335,10 @@ jobs:
       - name: Upload APK build artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: podsilo-apks
+          name: nextpod-apks
           path: |
-            app/build/outputs/apk/debug/podsilo-*.apk
-            app/build/outputs/apk/release/podsilo-*.apk
+            app/build/outputs/apk/debug/nextpod-*.apk
+            app/build/outputs/apk/release/nextpod-*.apk
             app/build/outputs/mapping/release/mapping.txt
           retention-days: 7
 
@@ -372,12 +372,12 @@ jobs:
               exit 1
           fi
 
-          gh release upload "$TAG" app/build/outputs/apk/debug/podsilo-*-debug.apk --clobber
+          gh release upload "$TAG" app/build/outputs/apk/debug/nextpod-*-debug.apk --clobber
 
           # `apksigner verify`, NOT a grep for META-INF/*.RSA. That file is produced by v1 (JAR)
           # signing, which is off here — a correctly v2/v3-signed APK contains no such entry, so the
           # obvious check rejects exactly the APKs it is meant to pass. Caught by building one.
-          release_apk="$(find app/build/outputs/apk/release -maxdepth 1 -name 'podsilo-*.apk' 2>/dev/null | head -1)"
+          release_apk="$(find app/build/outputs/apk/release -maxdepth 1 -name 'nextpod-*.apk' 2>/dev/null | head -1)"
           apksigner="$(find "$ANDROID_HOME"/build-tools -mindepth 2 -maxdepth 2 -name apksigner | sort -V | tail -1)"
           if [ -n "$release_apk" ] && "$apksigner" verify "$release_apk" >/dev/null 2>&1; then
               gh release upload "$TAG" "$release_apk" --clobber

@@ -21,7 +21,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "podsilo"
+rootProject.name = "nextpod"
 
 include(":app")
 include(":core:model")

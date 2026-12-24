@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,12 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import net.drehtuer.podsilo.core.model.port.SwipeAction
-import net.drehtuer.podsilo.core.model.port.SwipeDirection
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.model.port.SwipeAction
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /** `UI.adoc` §12.1: a swipe must pass ~40 % of the row before it commits, so a flick cannot. */
 private const val COMMIT_THRESHOLD = 0.4f
@@ -157,14 +157,14 @@ private fun SwipeBackground(action: SwipeAction?, alignment: Alignment) {
                     MaterialTheme.colorScheme.primaryContainer,
                     MaterialTheme.colorScheme.onPrimaryContainer,
                     "Download",
-                    PodsiloIcons.Download,
+                    NextPodIcons.Download,
                 )
             else ->
                 SwipeVisual(
                     MaterialTheme.colorScheme.secondaryContainer,
                     MaterialTheme.colorScheme.onSecondaryContainer,
                     "Mark as played",
-                    PodsiloIcons.Played,
+                    NextPodIcons.Played,
                 )
         }
 
@@ -174,7 +174,7 @@ private fun SwipeBackground(action: SwipeAction?, alignment: Alignment) {
         if (alignment == Alignment.CenterEnd) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PodsiloIcon(visual.icon, contentDescription = null, tint = visual.onColour)
+        NextPodIcon(visual.icon, contentDescription = null, tint = visual.onColour)
         Text(
             text = visual.label,
             style = MaterialTheme.typography.labelLarge,

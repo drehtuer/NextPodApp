@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import android.net.Uri
 

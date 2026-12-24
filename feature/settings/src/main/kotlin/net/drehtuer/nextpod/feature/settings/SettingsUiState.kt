@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SwipeAction
-import net.drehtuer.podsilo.core.model.port.SwipeDirection
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
-import net.drehtuer.podsilo.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SwipeAction
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.ThemePreference
 
 /**
  * S4 — settings (`UI.adoc` §B5).
@@ -197,12 +197,12 @@ interface SettingsCounts {
 }
 
 /** Where the source lives. GPL-3.0 obliges us to be able to point at it; this is that pointer. */
-const val PODSILO_REPOSITORY_URL: String = "https://github.com/drehtuer/podsiloApp"
+const val NEXTPOD_REPOSITORY_URL: String = "https://github.com/drehtuer/NextPodApp"
 
 /**
  * The two directional passes, as a port (`decisions/0025`).
  *
- * A screen asks for work and never performs it — same rule as [net.drehtuer.podsilo.core.model.port.SyncTrigger],
+ * A screen asks for work and never performs it — same rule as [net.drehtuer.nextpod.core.model.port.SyncTrigger],
  * and a separate interface because these are *different requests*, not a parameter on the ordinary
  * one: confusing "sync now" with "overwrite the server with my state" is exactly the mistake worth
  * making structurally impossible.

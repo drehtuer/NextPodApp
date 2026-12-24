@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.system
+package net.drehtuer.nextpod.system
 
 import android.content.Context
 import android.net.ConnectivityManager
@@ -15,8 +15,8 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import net.drehtuer.podsilo.core.model.port.Connectivity
-import net.drehtuer.podsilo.core.model.port.ConnectivityMonitor
+import net.drehtuer.nextpod.core.model.port.Connectivity
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
 
 /**
  * [ConnectivityMonitor] over `ConnectivityManager` (`UI.adoc` §12.10).

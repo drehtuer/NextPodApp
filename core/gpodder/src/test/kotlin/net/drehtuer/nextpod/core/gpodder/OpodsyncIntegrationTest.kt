@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionType
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -19,7 +19,7 @@ import org.junit.Test
  * spun up by `.devcontainer/docker-compose.yml` (CLAUDE.md section 4: don't test sync against the
  * author's real Nextcloud).
  *
- * **Skips itself unless `PODSILO_OPODSYNC_URL` is set.** CLAUDE.md section 7 is explicit that Tier 1
+ * **Skips itself unless `NEXTPOD_OPODSYNC_URL` is set.** CLAUDE.md section 7 is explicit that Tier 1
  * tests must be deterministic and offline, so `./gradlew test` must never require a server to be
  * running. Set the variable (see `.env.example`) to opt in.
  *
@@ -36,17 +36,17 @@ import org.junit.Test
 class OpodsyncIntegrationTest {
     private lateinit var client: RetrofitGpodderClient
 
-    private val baseUrl: String? get() = System.getenv("PODSILO_OPODSYNC_URL")?.takeIf { it.isNotBlank() }
+    private val baseUrl: String? get() = System.getenv("NEXTPOD_OPODSYNC_URL")?.takeIf { it.isNotBlank() }
 
     @Before
     fun setUp() {
         val url = baseUrl
-        assumeTrue("PODSILO_OPODSYNC_URL not set — skipping opodsync integration test", url != null)
+        assumeTrue("NEXTPOD_OPODSYNC_URL not set — skipping opodsync integration test", url != null)
 
         val credentials =
             GpodderCredentials(
-                username = System.getenv("OPODSYNC_USER") ?: "podsilo",
-                password = System.getenv("OPODSYNC_PASSWORD") ?: "podsilo-test-password",
+                username = System.getenv("OPODSYNC_USER") ?: "nextpod",
+                password = System.getenv("OPODSYNC_PASSWORD") ?: "nextpod-test-password",
             )
         client = RetrofitGpodderClient.create(baseUrl = requireNotNull(url), credentials = credentials)
     }
@@ -93,7 +93,7 @@ class OpodsyncIntegrationTest {
 
             // Whether an action for a feed we are NOT subscribed to comes back is version-dependent:
             // 0009 recorded opodsync inner-joining actions against subscriptions, but 0.5.3 returned
-            // them anyway. Podsilo tolerates either, so only assert the round-trip when it happens.
+            // them anyway. NextPod tolerates either, so only assert the round-trip when it happens.
             if (echoed != null) {
                 assertEquals(EpisodeActionType.PLAY, echoed.action)
                 assertEquals(1800, echoed.total)

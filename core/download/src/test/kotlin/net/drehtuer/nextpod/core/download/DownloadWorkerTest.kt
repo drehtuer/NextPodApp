@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import android.content.Context
 import androidx.work.Data
@@ -22,13 +22,13 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

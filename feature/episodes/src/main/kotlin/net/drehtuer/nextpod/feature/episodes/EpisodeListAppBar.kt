@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.sizeIn
@@ -23,9 +23,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
 
 /**
  * S2's app bar (`UI.adoc` §5) — **the screen shipped without one at all**, alone among the eight.
@@ -70,7 +70,7 @@ internal fun EpisodeListAppBar(state: EpisodeListUiState, onEvent: (EpisodeListE
                 onClick = { onEvent(EpisodeListEvent.BackClicked) },
                 modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
             ) {
-                PodsiloIcon(PodsiloIcons.Back, contentDescription = "Back")
+                NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
             }
         },
         actions = {
@@ -80,7 +80,7 @@ internal fun EpisodeListAppBar(state: EpisodeListUiState, onEvent: (EpisodeListE
                 onClick = { onEvent(EpisodeListEvent.ActivityClicked) },
                 modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
             ) {
-                PodsiloIcon(PodsiloIcons.Activity, contentDescription = "Activity")
+                NextPodIcon(NextPodIcons.Activity, contentDescription = "Activity")
             }
             DownloadAllOverflow(state, onEvent)
         },
@@ -118,7 +118,7 @@ private fun SelectionAppBar(selection: Selection, onEvent: (EpisodeListEvent) ->
                 onClick = { onEvent(EpisodeListEvent.SelectionCleared) },
                 modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
             ) {
-                PodsiloIcon(PodsiloIcons.Close, contentDescription = "Leave selection mode")
+                NextPodIcon(NextPodIcons.Close, contentDescription = "Leave selection mode")
             }
         },
         actions = {
@@ -126,13 +126,13 @@ private fun SelectionAppBar(selection: Selection, onEvent: (EpisodeListEvent) ->
                 onClick = { onEvent(EpisodeListEvent.SelectionActionRequested(EpisodeUiAction.DOWNLOAD)) },
                 modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
             ) {
-                PodsiloIcon(PodsiloIcons.Download, contentDescription = "Download selected")
+                NextPodIcon(NextPodIcons.Download, contentDescription = "Download selected")
             }
             IconButton(
                 onClick = { onEvent(EpisodeListEvent.SelectionActionRequested(EpisodeUiAction.MARK_AS_PLAYED)) },
                 modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
             ) {
-                PodsiloIcon(PodsiloIcons.Played, contentDescription = "Mark selected as played")
+                NextPodIcon(NextPodIcons.Played, contentDescription = "Mark selected as played")
             }
             // Scoped to the current filter — `allInFilter` is the count the view model computed from
             // the rows actually on screen, never "every episode in the feed".
@@ -173,7 +173,7 @@ internal fun SelectionActionDialog(
             if (!download) {
                 Column {
                     Text(
-                        "They stay in your download folder — Podsilo never deletes files.",
+                        "They stay in your download folder — NextPod never deletes files.",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Text(
@@ -216,7 +216,7 @@ private fun DownloadAllOverflow(state: EpisodeListUiState, onEvent: (EpisodeList
         onClick = { expanded = true },
         modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
     ) {
-        PodsiloIcon(PodsiloIcons.Overflow, contentDescription = "More actions")
+        NextPodIcon(NextPodIcons.Overflow, contentDescription = "More actions")
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         val paused = state.queueStatus as? QueueStatus.Paused

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
 import java.io.IOException
 import java.time.Clock
@@ -8,12 +8,12 @@ import java.time.Instant
 import java.time.ZoneOffset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.SyncOutcome
-import net.drehtuer.podsilo.core.model.port.GpodderException
-import net.drehtuer.podsilo.core.model.port.GpodderFailure
-import net.drehtuer.podsilo.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.SyncOutcome
+import net.drehtuer.nextpod.core.model.port.GpodderException
+import net.drehtuer.nextpod.core.model.port.GpodderFailure
+import net.drehtuer.nextpod.core.model.port.LogCategory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue

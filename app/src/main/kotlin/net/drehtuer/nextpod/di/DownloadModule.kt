@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.di
+package net.drehtuer.nextpod.di
 
 import android.content.Context
 import dagger.Module
@@ -11,15 +11,15 @@ import dagger.hilt.components.SingletonComponent
 import java.io.File
 import java.time.Clock
 import javax.inject.Singleton
-import net.drehtuer.podsilo.core.download.ArtworkFetcher
-import net.drehtuer.podsilo.core.download.AudioTagWriter
-import net.drehtuer.podsilo.core.download.DownloadFolderAccess
-import net.drehtuer.podsilo.core.download.DownloadNotifications
-import net.drehtuer.podsilo.core.download.DownloadTarget
-import net.drehtuer.podsilo.core.download.EnclosureDownloader
-import net.drehtuer.podsilo.core.download.EpisodeDownloader
-import net.drehtuer.podsilo.core.download.SafDownloadTarget
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.download.ArtworkFetcher
+import net.drehtuer.nextpod.core.download.AudioTagWriter
+import net.drehtuer.nextpod.core.download.DownloadFolderAccess
+import net.drehtuer.nextpod.core.download.DownloadNotifications
+import net.drehtuer.nextpod.core.download.DownloadTarget
+import net.drehtuer.nextpod.core.download.EnclosureDownloader
+import net.drehtuer.nextpod.core.download.EpisodeDownloader
+import net.drehtuer.nextpod.core.download.SafDownloadTarget
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
 import okhttp3.OkHttpClient
 
 /** Sub-directory of the app cache the download pipeline stages files in before the SAF copy. */

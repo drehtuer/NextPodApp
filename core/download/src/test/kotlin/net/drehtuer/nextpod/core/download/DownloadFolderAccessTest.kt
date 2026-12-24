@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import android.content.Context
 import android.net.Uri
@@ -8,13 +8,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.NextcloudAccount
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
-import net.drehtuer.podsilo.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.NextcloudAccount
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.ThemePreference
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test

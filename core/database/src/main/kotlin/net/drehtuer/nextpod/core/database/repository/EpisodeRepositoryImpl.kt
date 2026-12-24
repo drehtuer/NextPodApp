@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database.repository
+package net.drehtuer.nextpod.core.database.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import net.drehtuer.podsilo.core.database.dao.EpisodeDao
-import net.drehtuer.podsilo.core.database.toDomain
-import net.drehtuer.podsilo.core.database.toEntity
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.database.dao.EpisodeDao
+import net.drehtuer.nextpod.core.database.toDomain
+import net.drehtuer.nextpod.core.database.toEntity
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
 
 /** Room-backed [EpisodeRepository]. Bound to the port via Hilt `@Binds` in `:app` (Tier 4c). */
 class EpisodeRepositoryImpl(private val episodeDao: EpisodeDao) : EpisodeRepository {

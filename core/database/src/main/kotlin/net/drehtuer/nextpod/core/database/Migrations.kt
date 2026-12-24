@@ -4,7 +4,7 @@
 // it belongs to — MIGRATION_1_2 goes 1 -> 2.
 @file:Suppress("MagicNumber")
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -101,4 +101,4 @@ val MIGRATION_4_5: Migration =
     }
 
 /** Every migration, in order — what `:app` hands to `Room.databaseBuilder().addMigrations(...)`. */
-val PODSILO_MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+val NEXTPOD_MIGRATIONS: List<Migration> = listOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)

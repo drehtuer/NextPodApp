@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import androidx.room.Room
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
@@ -21,13 +21,13 @@ import org.robolectric.RuntimeEnvironment
  */
 @RunWith(RobolectricTestRunner::class)
 abstract class RoomTestBase {
-    protected lateinit var db: PodsiloDatabase
+    protected lateinit var db: NextPodDatabase
 
     @Before
     fun setUpDb() {
         db =
             Room
-                .inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), PodsiloDatabase::class.java)
+                .inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), NextPodDatabase::class.java)
                 .allowMainThreadQueries()
                 .build()
     }

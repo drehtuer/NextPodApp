@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  The notification small icon: the Podsilo mark, white on transparency, on a 24-unit canvas.
-  Converted from `assets/logos/podsilo-notification.svg`.
+  The notification small icon: the NextPod mark, white on transparency, on a 24-unit canvas.
+  Converted from `assets/logos/nextpod-notification.svg`.
 
   This is the one place the brand mark carries a functional load (docs/logo.md §3). That is
   acceptable only because Android gives no alternative — every notification the download service

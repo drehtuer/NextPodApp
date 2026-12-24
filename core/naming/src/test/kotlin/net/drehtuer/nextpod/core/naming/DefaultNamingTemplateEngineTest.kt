@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.naming
+package net.drehtuer.nextpod.core.naming
 
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.Feed
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.Feed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

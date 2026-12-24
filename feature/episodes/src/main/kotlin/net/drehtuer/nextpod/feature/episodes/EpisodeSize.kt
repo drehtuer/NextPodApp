@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 /**
  * The advertised download size, rendered for a decision rather than for accounting.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +33,7 @@ import org.robolectric.RobolectricTestRunner
  * restates the `if` would pass whatever the `if` said.
  */
 @RunWith(RobolectricTestRunner::class)
-class PodsiloLogoTest {
+class NextPodLogoTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -47,37 +47,37 @@ class PodsiloLogoTest {
 
     @Test
     fun `the lockup announces the product name once, not once per part`() {
-        // §6 asks for a "Podsilo" description on the empty-state lockup because it expected a
+        // §6 asks for a "NextPod" description on the empty-state lockup because it expected a
         // text-free image. Built from live type it is not text-free — the wordmark is the
-        // announcement, and a description on top of it is the "Podsilo Podsilo" §6 was avoiding.
-        render { PodsiloLockup(orientation = LockupOrientation.STACKED) }
+        // announcement, and a description on top of it is the "NextPod NextPod" §6 was avoiding.
+        render { NextPodLockup(orientation = LockupOrientation.STACKED) }
 
-        compose.onNodeWithText("podsilo").assertIsDisplayed()
-        compose.onAllNodesWithContentDescription("Podsilo").assertCountEquals(0)
+        compose.onNodeWithText("NextPod").assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("NextPod").assertCountEquals(0)
     }
 
     @Test
     fun `the wordmark is lowercase, never title-cased`() {
         // §2. It is the one rule about the wordmark that a well-meaning edit reliably undoes.
-        render { PodsiloLockup() }
+        render { NextPodLockup() }
 
-        compose.onNodeWithText("podsilo").assertIsDisplayed()
+        compose.onNodeWithText("NextPod").assertIsDisplayed()
     }
 
     @Test
     fun `the mark beside its own wordmark is not announced at all`() {
         // §6: `null` in S1's app bar, where the title says it. The lockup is the only text-free
         // instance and therefore the only one that describes itself.
-        render { PodsiloMark(contentDescription = null) }
+        render { NextPodMark(contentDescription = null) }
 
-        compose.onAllNodesWithContentDescription("Podsilo").assertCountEquals(0)
+        compose.onAllNodesWithContentDescription("NextPod").assertCountEquals(0)
     }
 
     @Test
     fun `the standalone mark can still describe itself when nothing else does`() {
-        render { PodsiloMark(contentDescription = "Podsilo") }
+        render { NextPodMark(contentDescription = "NextPod") }
 
-        compose.onNodeWithContentDescription("Podsilo").assertIsDisplayed()
+        compose.onNodeWithContentDescription("NextPod").assertIsDisplayed()
     }
 
     @Test
@@ -97,8 +97,8 @@ class PodsiloLogoTest {
     fun `the mark renders on a dark scheme as well as a light one`() {
         // Not which drawable — only that a dark surface does not crash or drop the mark. The
         // two-colour build's ink vessel is invisible there, which is why the selection exists.
-        render(dark = true) { PodsiloMark(contentDescription = "Podsilo") }
+        render(dark = true) { NextPodMark(contentDescription = "NextPod") }
 
-        compose.onNodeWithContentDescription("Podsilo").assertIsDisplayed()
+        compose.onNodeWithContentDescription("NextPod").assertIsDisplayed()
     }
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo
+package net.drehtuer.nextpod
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -24,13 +24,13 @@ import androidx.core.net.toUri
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.launch
-import net.drehtuer.podsilo.core.download.DownloadFolderAccess
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.ThemePreference
-import net.drehtuer.podsilo.ui.EpisodeViewModelFactory
-import net.drehtuer.podsilo.ui.HostActions
-import net.drehtuer.podsilo.ui.PodsiloNavHost
-import net.drehtuer.podsilo.ui.theme.PodsiloTheme
+import net.drehtuer.nextpod.core.download.DownloadFolderAccess
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.ThemePreference
+import net.drehtuer.nextpod.ui.EpisodeViewModelFactory
+import net.drehtuer.nextpod.ui.HostActions
+import net.drehtuer.nextpod.ui.NextPodNavHost
+import net.drehtuer.nextpod.ui.theme.NextPodTheme
 
 /** What the export is written as, and the first filter the restore picker offers. */
 private const val ZIP_MIME = "application/zip"
@@ -55,7 +55,7 @@ private const val ZIP_MIME = "application/zip"
  * all-or-nothing and reports a typed failure — so the filter is about finding the file, not about
  * trusting it.
  *
- * **Measured on 2026-08-14**, which is what turned this from reasoning into a fact: a real Podsilo
+ * **Measured on 2026-08-14**, which is what turned this from reasoning into a fact: a real NextPod
  * backup sitting in a Pixel 10a's Downloads folder is reported by the provider as `application/zip`
  * — the first entry below, so the picker shows it. The other three stay as the cheap insurance they
  * were: `EXTRA_MIME_TYPES` is a union, so a spelling that never matches costs nothing.
@@ -122,8 +122,8 @@ class MainActivity : ComponentActivity() {
             val backupOpener =
                 rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { deliver(it) }
 
-            PodsiloTheme(preference = preference) {
-                PodsiloNavHost(
+            NextPodTheme(preference = preference) {
+                NextPodNavHost(
                     factory = viewModelFactory,
                     actions =
                     HostActions(
@@ -148,7 +148,7 @@ class MainActivity : ComponentActivity() {
     /** S8's *copy all*. The log is plain text and never contains a credential — see `LogRepository`. */
     private fun copyToClipboard(text: String) {
         val clipboard = getSystemService(ClipboardManager::class.java)
-        clipboard?.setPrimaryClip(ClipData.newPlainText("Podsilo error log", text))
+        clipboard?.setPrimaryClip(ClipData.newPlainText("NextPod error log", text))
     }
 
     /** S8's *share*. A chooser, so the destination is the user's choice and nothing is uploaded. */
@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            Log.w("Podsilo", "No activity can open $url", e)
+            Log.w("NextPod", "No activity can open $url", e)
             Toast.makeText(this, "No app can open this link", Toast.LENGTH_SHORT).show()
         }
     }

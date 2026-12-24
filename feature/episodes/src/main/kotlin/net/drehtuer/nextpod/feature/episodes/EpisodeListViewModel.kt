@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,22 +24,22 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.BulkScopeKind
-import net.drehtuer.podsilo.core.model.port.ConnectivityMonitor
-import net.drehtuer.podsilo.core.model.port.EpisodeListItem
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogEntry
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SwipeDirection
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.BulkScopeKind
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
+import net.drehtuer.nextpod.core.model.port.EpisodeListItem
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogEntry
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
 
 /** `WhileSubscribed` grace period: survives a rotation without restarting the query. */
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database.dao
+package net.drehtuer.nextpod.core.database.dao
 
 import androidx.room.Embedded
-import net.drehtuer.podsilo.core.database.entity.EpisodeEntity
-import net.drehtuer.podsilo.core.database.entity.EpisodeLedgerEntity
+import net.drehtuer.nextpod.core.database.entity.EpisodeEntity
+import net.drehtuer.nextpod.core.database.entity.EpisodeLedgerEntity
 
 /**
  * Query result for the UI episode list: an [EpisodeEntity] plus its [EpisodeLedgerEntity] if one

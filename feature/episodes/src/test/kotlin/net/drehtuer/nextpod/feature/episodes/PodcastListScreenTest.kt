@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -118,11 +118,11 @@ class PodcastListScreenTest {
 
     @Test
     fun `the app bar carries the mark without announcing the name twice`() {
-        // §4.1: the mark is `null`-described because "Podsilo" is live type beside it.
+        // §4.1: the mark is `null`-described because "NextPod" is live type beside it.
         render(PodcastListUiState(content = PodcastListUiState.Content.Feeds(emptyList())))
 
-        compose.onNodeWithText("Podsilo").assertIsDisplayed()
-        compose.onAllNodesWithContentDescription("Podsilo").assertCountEquals(0)
+        compose.onNodeWithText("NextPod").assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("NextPod").assertCountEquals(0)
     }
 
     @Test

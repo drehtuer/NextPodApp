@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
-import net.drehtuer.podsilo.core.model.Episode
+import net.drehtuer.nextpod.core.model.Episode
 
 /** A podcast's contribution to a pending bulk action, for the confirmation dialog's breakdown. */
 data class FeedBreakdown(val feedUrl: String, val count: Int)

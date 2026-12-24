@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import android.content.Context
 import android.content.Intent
@@ -12,30 +12,30 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import net.drehtuer.podsilo.core.download.DownloadFolderAccess
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogEntry
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
-import net.drehtuer.podsilo.core.model.port.NextcloudAccount
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
-import net.drehtuer.podsilo.core.model.port.ThemePreference
-import net.drehtuer.podsilo.feature.episodes.FolderState as EpisodesFolderState
-import net.drehtuer.podsilo.feature.settings.FolderState as SettingsFolderState
-import net.drehtuer.podsilo.work.WorkScheduler
+import net.drehtuer.nextpod.core.download.DownloadFolderAccess
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogEntry
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.model.port.NextcloudAccount
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.ThemePreference
+import net.drehtuer.nextpod.feature.episodes.FolderState as EpisodesFolderState
+import net.drehtuer.nextpod.feature.settings.FolderState as SettingsFolderState
+import net.drehtuer.nextpod.work.WorkScheduler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before

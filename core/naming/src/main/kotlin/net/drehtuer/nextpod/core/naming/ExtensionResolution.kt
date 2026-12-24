@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.naming
+package net.drehtuer.nextpod.core.naming
 
 /** Used when the URL carries no plausible extension -- podcasts are not always MP3, but it's the safest default. */
 const val DEFAULT_EXTENSION = "mp3"

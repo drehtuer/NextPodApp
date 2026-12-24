@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +31,7 @@ class LogRedactionTest {
                 "https://host/e.mp3?app_password=abc123" to "https://host/e.mp3?app_password=<redacted>",
                 // The scheme word is consumed with the token, whichever scheme and casing it is.
                 "AUTHORIZATION: bearer eyJhbGciOiJIUzI1NiJ9" to "AUTHORIZATION: <redacted>",
-                "Authorization: Digest username=podsilo" to "Authorization: <redacted>",
+                "Authorization: Digest username=nextpod" to "Authorization: <redacted>",
                 "https://host/f.xml?apikey=k1&api_key=k2&passwd=p" to
                     "https://host/f.xml?apikey=<redacted>&api_key=<redacted>&passwd=<redacted>",
             )
@@ -64,7 +64,7 @@ class LogRedactionTest {
                 category = LogCategory.SYNC,
                 feedUrl = "https://cloud.example.org/feed.xml",
                 episodeKey = "guid-1",
-                message = "Sync failed for https://podsilo:$secret@cloud.example.org",
+                message = "Sync failed for https://nextpod:$secret@cloud.example.org",
                 detail = "Authorization: Basic ${secret.encodeLikeBasic()}",
             ).redacted()
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.download
+package net.drehtuer.nextpod.download
 
 import android.content.Context
 import androidx.core.net.toUri
@@ -9,7 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.download.SafDownloadTarget
+import net.drehtuer.nextpod.core.download.SafDownloadTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -37,7 +37,7 @@ class SafDownloadTargetInstrumentedTest {
     private lateinit var target: SafDownloadTarget
 
     /** A folder of our own per run, so a failure never leaves rubbish in the real download folder. */
-    private val folder = "PodsiloInstrumentedTest"
+    private val folder = "NextPodInstrumentedTest"
 
     @Before
     fun setUp() {
@@ -65,7 +65,7 @@ class SafDownloadTargetInstrumentedTest {
 
     @Test
     fun deliversAFileIntoTheChosenFolder() {
-        val payload = "podsilo instrumented payload".toByteArray()
+        val payload = "nextpod instrumented payload".toByteArray()
         val source = sourceFile("deliver", payload)
 
         val result = runBlocking { target.deliver(folder, "delivered.mp3", source) }

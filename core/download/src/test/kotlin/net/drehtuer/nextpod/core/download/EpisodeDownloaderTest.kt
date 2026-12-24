@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import java.io.File
 import java.time.ZoneId
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.TitleCleanupRuleSetting
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.TitleCleanupRuleSetting
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse

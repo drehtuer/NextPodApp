@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
@@ -18,7 +18,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.time.Instant
-import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
+import net.drehtuer.nextpod.core.ui.NEXTPOD_MARK_TEST_TAG
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,18 +66,18 @@ class LogoRenderConformanceTest {
     fun theAboutLockupRendersOnceAndIsWorthLookingAt() {
         renderSettings(dark = false)
 
-        compose.onAllNodesWithTag(PODSILO_MARK_TEST_TAG).assertCountEquals(1)
+        compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG).assertCountEquals(1)
         save("s4-settings-light", compose.onRoot().captureToImage().asAndroidBitmap())
     }
 
     @Test
     fun theAboutLockupRendersInTheDarkSchemeToo() {
-        // The ink vessel would vanish here if `PodsiloMark` picked the wrong drawable, and the
+        // The ink vessel would vanish here if `NextPodMark` picked the wrong drawable, and the
         // wordmark would vanish if it were baked art rather than `onSurface` type. Both are the
         // point of §6, and both are only true or false in pixels.
         renderSettings(dark = true)
 
-        compose.onAllNodesWithTag(PODSILO_MARK_TEST_TAG).assertCountEquals(1)
+        compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG).assertCountEquals(1)
         save("s4-settings-dark", compose.onRoot().captureToImage().asAndroidBitmap())
     }
 }

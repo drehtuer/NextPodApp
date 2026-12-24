@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import net.drehtuer.podsilo.core.database.dao.EpisodeDao
-import net.drehtuer.podsilo.core.database.dao.EpisodeLedgerDao
-import net.drehtuer.podsilo.core.database.dao.EpisodeListDao
-import net.drehtuer.podsilo.core.database.dao.FeedDao
-import net.drehtuer.podsilo.core.database.dao.LogDao
-import net.drehtuer.podsilo.core.database.dao.SyncStateDao
-import net.drehtuer.podsilo.core.database.entity.EpisodeEntity
-import net.drehtuer.podsilo.core.database.entity.EpisodeLedgerEntity
-import net.drehtuer.podsilo.core.database.entity.FeedEntity
-import net.drehtuer.podsilo.core.database.entity.LogEntryEntity
-import net.drehtuer.podsilo.core.database.entity.SyncStateEntity
+import net.drehtuer.nextpod.core.database.dao.EpisodeDao
+import net.drehtuer.nextpod.core.database.dao.EpisodeLedgerDao
+import net.drehtuer.nextpod.core.database.dao.EpisodeListDao
+import net.drehtuer.nextpod.core.database.dao.FeedDao
+import net.drehtuer.nextpod.core.database.dao.LogDao
+import net.drehtuer.nextpod.core.database.dao.SyncStateDao
+import net.drehtuer.nextpod.core.database.entity.EpisodeEntity
+import net.drehtuer.nextpod.core.database.entity.EpisodeLedgerEntity
+import net.drehtuer.nextpod.core.database.entity.FeedEntity
+import net.drehtuer.nextpod.core.database.entity.LogEntryEntity
+import net.drehtuer.nextpod.core.database.entity.SyncStateEntity
 
 /**
  * The schema of `architecture.adoc` §4 — deliberately not a typical podcast app's. Foreign-key
@@ -41,7 +41,7 @@ import net.drehtuer.podsilo.core.database.entity.SyncStateEntity
     version = 5,
     exportSchema = true,
 )
-abstract class PodsiloDatabase : RoomDatabase() {
+abstract class NextPodDatabase : RoomDatabase() {
     abstract fun feedDao(): FeedDao
 
     abstract fun episodeDao(): EpisodeDao
@@ -55,6 +55,6 @@ abstract class PodsiloDatabase : RoomDatabase() {
     abstract fun logDao(): LogDao
 
     companion object {
-        const val DATABASE_NAME: String = "podsilo.db"
+        const val DATABASE_NAME: String = "nextpod.db"
     }
 }

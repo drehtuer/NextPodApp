@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -34,18 +34,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
-import net.drehtuer.podsilo.core.ui.ArtworkSize
-import net.drehtuer.podsilo.core.ui.ChipRowPadding
-import net.drehtuer.podsilo.core.ui.LogoGap
-import net.drehtuer.podsilo.core.ui.MaxContentWidth
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloArtwork
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.PodsiloMark
-import net.drehtuer.podsilo.core.ui.RowPadding
-import net.drehtuer.podsilo.core.ui.chromeGutterPadding
-import net.drehtuer.podsilo.core.ui.listGutterPadding
+import net.drehtuer.nextpod.core.ui.ArtworkSize
+import net.drehtuer.nextpod.core.ui.ChipRowPadding
+import net.drehtuer.nextpod.core.ui.LogoGap
+import net.drehtuer.nextpod.core.ui.MaxContentWidth
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodArtwork
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.NextPodMark
+import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.chromeGutterPadding
+import net.drehtuer.nextpod.core.ui.listGutterPadding
 
 /**
  * S1 — the podcast list, and the app's home (`UI.adoc` §4).
@@ -74,8 +74,8 @@ fun PodcastListScreen(
                         onClick = { onEvent(PodcastListEvent.ActivityClicked) },
                         modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
                     ) {
-                        PodsiloIcon(
-                            icon = PodsiloIcons.Activity,
+                        NextPodIcon(
+                            icon = NextPodIcons.Activity,
                             contentDescription = if (state.activityBadge) "Activity, running" else "Activity",
                         )
                     }
@@ -83,7 +83,7 @@ fun PodcastListScreen(
                         onClick = { onEvent(PodcastListEvent.SettingsClicked) },
                         modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
                     ) {
-                        PodsiloIcon(PodsiloIcons.Settings, contentDescription = "Settings")
+                        NextPodIcon(NextPodIcons.Settings, contentDescription = "Settings")
                     }
                 },
             )
@@ -137,9 +137,9 @@ private fun PodcastListTitle() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LogoGap),
     ) {
-        // null: the word "Podsilo" is right there. Describing the mark too reads the name twice.
-        PodsiloMark(contentDescription = null)
-        Text("Podsilo")
+        // null: the word "NextPod" is right there. Describing the mark too reads the name twice.
+        NextPodMark(contentDescription = null)
+        Text("NextPod")
     }
 }
 
@@ -257,7 +257,7 @@ private fun PodcastRow(feed: FeedUi, now: Instant, onEvent: (PodcastListEvent) -
     ) {
         // The row reserved `ArtworkSize` height from the day it was written and never drew anything
         // into it — Coil was in the catalog, approved (UI.adoc §18), and used by no module at all.
-        PodsiloArtwork(url = feed.artworkUrl, title = feed.displayTitle)
+        NextPodArtwork(url = feed.artworkUrl, title = feed.displayTitle)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 // The URL until the first fetch supplies a title — never "Unknown podcast".
@@ -283,7 +283,7 @@ private fun PodcastRow(feed: FeedUi, now: Instant, onEvent: (PodcastListEvent) -
             },
         )
         // The whole row is the tap target; this is the affordance, not a control (§18).
-        PodsiloIcon(PodsiloIcons.ChevronRight, contentDescription = null)
+        NextPodIcon(NextPodIcons.ChevronRight, contentDescription = null)
     }
 }
 

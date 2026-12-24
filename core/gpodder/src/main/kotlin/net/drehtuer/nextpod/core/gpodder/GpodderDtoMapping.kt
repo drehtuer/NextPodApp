@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionPage
-import net.drehtuer.podsilo.core.model.port.EpisodeActionType
-import net.drehtuer.podsilo.core.model.port.SubscriptionDelta
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionPage
+import net.drehtuer.nextpod.core.model.port.EpisodeActionType
+import net.drehtuer.nextpod.core.model.port.SubscriptionDelta
 
 /**
  * `nextcloud-gpodder` writes `-1` into `started`/`position`/`total` when a client didn't supply

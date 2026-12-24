@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 /**
  * Nextcloud credentials for HTTP Basic auth. [password] must be a Nextcloud **app password**, not

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model
+package net.drehtuer.nextpod.core.model
 
 /**
- * A read-only mirror of one entry in the server's subscription list (CLAUDE.md §1/§5). Podsilo
+ * A read-only mirror of one entry in the server's subscription list (CLAUDE.md §1/§5). NextPod
  * never creates, edits, or removes a [Feed] locally in response to user action — the whole table
  * is wholesale-replaced from [port.GpodderClient.fetchSubscriptions] each sync pass.
  *

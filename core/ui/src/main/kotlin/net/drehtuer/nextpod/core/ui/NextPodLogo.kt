@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 
 // The brand mark and its lockups (`UI.adoc` Part C).
 //
-// This is NOT an icon, and it deliberately does not live in `PodsiloIcons`. That object is an
+// This is NOT an icon, and it deliberately does not live in `NextPodIcons`. That object is an
 // allow-list of *functional* glyphs, each standing for an action or a state; the mark stands for
 // nothing, is never tappable, and has exactly the placements `UI.adoc` §C4 lists. Putting it in
 // the allow-list would invite call sites to use the logo as a glyph, which is how a brand becomes
@@ -52,7 +52,7 @@ val LogoGap = 8.dp
  * writing down if something checks them. Without this tag, "the logo is not in S2–S8's app bars"
  * cannot be asserted at all, and a stray mark would be caught by a human eye or not at all.
  */
-const val PODSILO_MARK_TEST_TAG = "podsilo-mark"
+const val NEXTPOD_MARK_TEST_TAG = "nextpod-mark"
 
 /**
  * The wordmark's cap height against the mark's height, taken from the exported lockup SVGs: a
@@ -95,19 +95,19 @@ internal fun requireLegibleMarkSize(size: Dp) {
  *   TalkBack read the product name twice. It stays a parameter for a mark that one day stands alone.
  */
 @Composable
-fun PodsiloMark(modifier: Modifier = Modifier, size: Dp = MarkSizeAppBar, contentDescription: String? = null) {
+fun NextPodMark(modifier: Modifier = Modifier, size: Dp = MarkSizeAppBar, contentDescription: String? = null) {
     requireLegibleMarkSize(size)
     val onDarkGround = MaterialTheme.colorScheme.surface.luminance() < DARK_GROUND_LUMINANCE
     Image(
-        painter = painterResource(if (onDarkGround) R.drawable.ic_podsilo_mark_inverse else R.drawable.ic_podsilo_mark),
+        painter = painterResource(if (onDarkGround) R.drawable.ic_nextpod_mark_inverse else R.drawable.ic_nextpod_mark),
         contentDescription = contentDescription,
-        modifier = modifier.size(size).testTag(PODSILO_MARK_TEST_TAG),
+        modifier = modifier.size(size).testTag(NEXTPOD_MARK_TEST_TAG),
     )
 }
 
 private const val DARK_GROUND_LUMINANCE = 0.5f
 
-/** Which way a [PodsiloLockup] stacks. Both are flush left; neither is ever centred. */
+/** Which way a [NextPodLockup] stacks. Both are flush left; neither is ever centred. */
 enum class LockupOrientation {
     /** Mark + wordmark on one line — the About row (`UI.adoc` §C4.3). */
     HORIZONTAL,
@@ -131,7 +131,7 @@ enum class LockupOrientation {
  * where §2's "outline the wordmark first" still applies.
  */
 @Composable
-fun PodsiloLockup(
+fun NextPodLockup(
     modifier: Modifier = Modifier,
     orientation: LockupOrientation = LockupOrientation.HORIZONTAL,
     markSize: Dp =
@@ -141,9 +141,9 @@ fun PodsiloLockup(
         },
 ) {
     // No content description on the pair, and none on the mark inside it. `UI.adoc` §C6 asks for
-    // `"Podsilo"` on the empty-state lockup because it is "the only text-free instance" — but a
+    // `"NextPod"` on the empty-state lockup because it is "the only text-free instance" — but a
     // lockup built from live type is not text-free, so the wordmark *is* the announcement. Adding a
-    // description on top is exactly the "Podsilo Podsilo" the rule was written to prevent.
+    // description on top is exactly the "NextPod NextPod" the rule was written to prevent.
     when (orientation) {
         LockupOrientation.HORIZONTAL ->
             Row(
@@ -151,7 +151,7 @@ fun PodsiloLockup(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(LogoGap),
             ) {
-                PodsiloMark(size = markSize)
+                NextPodMark(size = markSize)
                 Wordmark(markSize)
             }
 
@@ -161,22 +161,23 @@ fun PodsiloLockup(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(LogoGap),
             ) {
-                PodsiloMark(size = markSize)
+                NextPodMark(size = markSize)
                 Wordmark(markSize)
             }
     }
 }
 
 /**
- * `podsilo` — all lowercase, heavy, tight, flush left (`UI.adoc` §C2).
+ * `NextPod` — heavy, tight, flush left (`UI.adoc` §C2), and never centred.
  *
- * Never title-cased and never centred. The size is in `sp` and therefore grows with the user's font
- * setting, which is the point: this is the product's name being said, not a picture of it.
+ * Written like the name everywhere else, as in the other Next apps. The size is in `sp` and
+ * therefore grows with the user's font setting, which is the point: this is the product's name being
+ * said, not a picture of it.
  */
 @Composable
 private fun Wordmark(markSize: Dp) {
     Text(
-        text = "podsilo",
+        text = "NextPod",
         style =
         MaterialTheme.typography.headlineMedium.copy(
             fontSize = (markSize.value * WORDMARK_RATIO).sp,

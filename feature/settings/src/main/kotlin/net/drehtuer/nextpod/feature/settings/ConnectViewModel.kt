@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,16 +13,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.LoginFlow
-import net.drehtuer.podsilo.core.model.port.LoginFlowException
-import net.drehtuer.podsilo.core.model.port.LoginFlowFailure
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.NextcloudLoginFlowClient
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.LoginFlow
+import net.drehtuer.nextpod.core.model.port.LoginFlowException
+import net.drehtuer.nextpod.core.model.port.LoginFlowFailure
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.NextcloudLoginFlowClient
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
 
 /**
  * S5 — the Nextcloud connection dialog (`UI.adoc` §8).

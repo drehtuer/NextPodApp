@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import kotlinx.coroutines.test.runTest
-import net.drehtuer.podsilo.core.database.repository.EpisodeLedgerRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.EpisodeListRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.EpisodeRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.FeedRepositoryImpl
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.BulkScopeKind
-import net.drehtuer.podsilo.core.model.port.FeedUndecidedCount
+import net.drehtuer.nextpod.core.database.repository.EpisodeLedgerRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.EpisodeListRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.EpisodeRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.FeedRepositoryImpl
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.BulkScopeKind
+import net.drehtuer.nextpod.core.model.port.FeedUndecidedCount
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

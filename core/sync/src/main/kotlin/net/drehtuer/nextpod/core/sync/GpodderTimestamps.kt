@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -23,7 +23,7 @@ import java.time.temporal.ChronoField
  *   section 11 documents -- stale relative to the servers, but still worth accepting
  *
  * A bare timestamp carries no zone information at all, so *something* has to be assumed for it;
- * Podsilo assumes UTC ([ASSUMED_ZONE]) so that every device agrees on what the number means
+ * NextPod assumes UTC ([ASSUMED_ZONE]) so that every device agrees on what the number means
  * regardless of its own zone setting. Inventing per-device local time would silently break
  * last-write-wins ordering between devices in different zones.
  */

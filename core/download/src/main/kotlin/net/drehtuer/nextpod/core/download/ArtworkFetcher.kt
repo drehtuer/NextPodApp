@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import okhttp3.OkHttpClient
 import okhttp3.Request

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.work
+package net.drehtuer.nextpod.work
 
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
 import java.util.concurrent.TimeUnit
-import net.drehtuer.podsilo.core.feed.FeedRefreshWorker
+import net.drehtuer.nextpod.core.feed.FeedRefreshWorker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before

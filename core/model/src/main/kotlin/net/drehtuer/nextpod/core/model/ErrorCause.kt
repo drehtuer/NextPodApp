@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model
+package net.drehtuer.nextpod.core.model
 
 /**
  * Why something failed, classified **where the failure happened** and stored, rather than re-derived
@@ -41,7 +41,7 @@ enum class ErrorCause {
      * device, and every retry is refused identically — and because the sentence a user needs is
      * about the *feed*, not about their connection.
      *
-     * **Podsilo does not rewrite the URL to `https://` to get around it.** An enclosure URL is not
+     * **NextPod does not rewrite the URL to `https://` to get around it.** An enclosure URL is not
      * decoration: it is `episodeKey`'s fallback when a feed omits `<guid>`, and it is the `episode`
      * field of every action posted to the shared GPodder log (`architecture.adoc` §4/§6). A
      * rewritten one is a *different episode* to AntennaPod and to Nextcloud, which is the one kind

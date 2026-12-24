@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui.errorlog
+package net.drehtuer.nextpod.ui.errorlog
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,13 +32,13 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogEntry
-import net.drehtuer.podsilo.core.ui.MaxContentWidth
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogEntry
+import net.drehtuer.nextpod.core.ui.MaxContentWidth
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
  * S8 — the error log (`UI.adoc` §11).
@@ -62,7 +62,7 @@ fun ErrorLogScreen(
                 title = { Text("Error log") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-                        PodsiloIcon(PodsiloIcons.Back, contentDescription = "Back")
+                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
                     }
                 },
                 actions = {
@@ -71,15 +71,15 @@ fun ErrorLogScreen(
                     IconButton(
                         onClick = { onEvent(ErrorLogEvent.CopyAllClicked) },
                         enabled = state.canClear,
-                    ) { PodsiloIcon(PodsiloIcons.Copy, contentDescription = "Copy all") }
+                    ) { NextPodIcon(NextPodIcons.Copy, contentDescription = "Copy all") }
                     IconButton(
                         onClick = { onEvent(ErrorLogEvent.ShareClicked) },
                         enabled = state.canClear,
-                    ) { PodsiloIcon(PodsiloIcons.Share, contentDescription = "Share") }
+                    ) { NextPodIcon(NextPodIcons.Share, contentDescription = "Share") }
                     IconButton(
                         onClick = { onEvent(ErrorLogEvent.ClearRequested) },
                         enabled = state.canClear,
-                    ) { PodsiloIcon(PodsiloIcons.Clear, contentDescription = "Clear") }
+                    ) { NextPodIcon(NextPodIcons.Clear, contentDescription = "Clear") }
                 },
             )
         },
@@ -131,7 +131,7 @@ private fun NothingFailed() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        PodsiloIcon(PodsiloIcons.AllDone, contentDescription = null)
+        NextPodIcon(NextPodIcons.AllDone, contentDescription = null)
         Text("Nothing has failed.", style = MaterialTheme.typography.bodyLarge)
         Text(
             "Keeps the last 200 entries · nothing leaves the device",
@@ -171,7 +171,7 @@ private fun EntryRow(entry: LogEntry, isExpanded: Boolean, onEvent: (ErrorLogEve
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // A user-fixable input problem, or a condition the app is in — never interchangeable
             // (UI.adoc §18).
-            PodsiloIcon(entry.category.icon, contentDescription = null)
+            NextPodIcon(entry.category.icon, contentDescription = null)
             Text(entry.header(zone), style = MaterialTheme.typography.labelMedium)
         }
         // The plain sentence first: it is what the user reads (UI.adoc §11).
@@ -188,7 +188,7 @@ private fun EntryRow(entry: LogEntry, isExpanded: Boolean, onEvent: (ErrorLogEve
                 onClick = { onEvent(ErrorLogEvent.DetailToggled(entry.id)) },
                 modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
             ) {
-                PodsiloIcon(PodsiloIcons.ChevronRight, contentDescription = null)
+                NextPodIcon(NextPodIcons.ChevronRight, contentDescription = null)
                 Text(if (isExpanded) "Hide technical detail" else "Show technical detail")
             }
             if (isExpanded) {
@@ -206,8 +206,8 @@ private fun EntryRow(entry: LogEntry, isExpanded: Boolean, onEvent: (ErrorLogEve
 internal val LogCategory.icon: Int
     get() =
         when (this) {
-            LogCategory.STORAGE, LogCategory.DOWNLOAD -> PodsiloIcons.Warning
-            LogCategory.SYNC, LogCategory.FEED, LogCategory.AUTH -> PodsiloIcons.InputError
+            LogCategory.STORAGE, LogCategory.DOWNLOAD -> NextPodIcons.Warning
+            LogCategory.SYNC, LogCategory.FEED, LogCategory.AUTH -> NextPodIcons.InputError
         }
 
 /** Absolute and local: a relative time is useless when correlating with a server log. */

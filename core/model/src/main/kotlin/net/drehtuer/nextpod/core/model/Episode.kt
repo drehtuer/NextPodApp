@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model
+package net.drehtuer.nextpod.core.model
 
 /**
  * A disposable cache of one parsed RSS/Atom item (CLAUDE.md §5). The GPodder API has no episode

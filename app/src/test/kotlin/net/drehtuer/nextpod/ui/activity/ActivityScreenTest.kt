@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui.activity
+package net.drehtuer.nextpod.ui.activity
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,13 +14,13 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import java.time.Instant
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.feature.episodes.DownloadProgress
-import net.drehtuer.podsilo.feature.episodes.EpisodeUi
-import net.drehtuer.podsilo.feature.episodes.FailureUi
-import net.drehtuer.podsilo.feature.episodes.FolderState
-import net.drehtuer.podsilo.feature.episodes.QueueStatus
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.feature.episodes.DownloadProgress
+import net.drehtuer.nextpod.feature.episodes.EpisodeUi
+import net.drehtuer.nextpod.feature.episodes.FailureUi
+import net.drehtuer.nextpod.feature.episodes.FolderState
+import net.drehtuer.nextpod.feature.episodes.QueueStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -178,7 +178,7 @@ class ActivityScreenTest {
 
     /**
      * Recently downloaded shows what was written and nothing that would make S7 a file manager
-     * (README: Podsilo does not delete files, open them, or check whether they still exist).
+     * (README: NextPod does not delete files, open them, or check whether they still exist).
      *
      * *Clear list* empties the delivered list and **must not read as deleting anything**: the list
      * is projected from `DOWNLOADED` ledger rows, which are the record that stops an episode being

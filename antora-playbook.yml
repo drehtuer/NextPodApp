@@ -4,9 +4,9 @@
 # `url: .` builds from this working tree rather than cloning, which is what makes a
 # local preview show uncommitted edits; CI passes `--fetch` and a branch instead.
 site:
-  title: Podsilo
-  url: https://drehtuer.github.io/podsiloApp
-  start_page: podsilo::index.adoc
+  title: NextPod
+  url: https://drehtuer.github.io/NextPodApp
+  start_page: nextpod::index.adoc
 
 # Build-time only: rewrites [source,mermaid] to [mermaid] so Kroki renders it, while
 # the files on disk keep the spelling GitHub renders. See the extension for why.

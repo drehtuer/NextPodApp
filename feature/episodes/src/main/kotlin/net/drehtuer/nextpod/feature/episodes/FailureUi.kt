@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import kotlinx.coroutines.flow.Flow
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.ErrorCause
 
 /**
  * A failure as a row renders it (`UI.adoc` §B1).
@@ -81,7 +81,7 @@ enum class FolderState { NOT_CHOSEN, GRANTED, REVOKED }
  * already failed for space", not "space looks tight".
  */
 fun queueStatusFor(folder: FolderState, rows: List<EpisodeUi>): QueueStatus {
-    val queued = rows.count { it.ledgerState == net.drehtuer.podsilo.core.model.LedgerState.QUEUED }
+    val queued = rows.count { it.ledgerState == net.drehtuer.nextpod.core.model.LedgerState.QUEUED }
     return when {
         folder == FolderState.NOT_CHOSEN -> QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_NOT_CHOSEN, queued)
         folder == FolderState.REVOKED -> QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_REVOKED, queued)

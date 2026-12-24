@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.naming
+package net.drehtuer.nextpod.core.naming
 
 import java.time.Instant
 import java.time.ZoneId
@@ -17,7 +17,7 @@ const val DEFAULT_DATE_PATTERN = "yyyyMMdd"
  *
  * This is the module's own defensive fallback for a `null` `pubDate` reaching it directly; the
  * primary fallback chain CLAUDE.md section 6 describes (other date field -> date first seen
- * locally) is `:core:feed`'s responsibility -- by the time an [net.drehtuer.podsilo.core.model.Episode]
+ * locally) is `:core:feed`'s responsibility -- by the time an [net.drehtuer.nextpod.core.model.Episode]
  * reaches this module, `pubDate` is expected to already carry the best available value.
  */
 const val FALLBACK_DATE = "00000000"

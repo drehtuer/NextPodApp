@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import java.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.drehtuer.podsilo.core.model.SyncState
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.model.SyncState
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

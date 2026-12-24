@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.naming
+package net.drehtuer.nextpod.core.naming
 
 /**
  * One user-defined find/replace rule (CLAUDE.md section 6), e.g. stripping a `^Ep\.? ?\d+ *[-–—:] *`

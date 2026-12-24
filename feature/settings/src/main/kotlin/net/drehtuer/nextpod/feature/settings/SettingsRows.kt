@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,10 +20,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
  * The shared pieces every group in S4 is built from, plus the two label mappings. Split from the
@@ -61,7 +61,7 @@ internal fun SettingsRow(
             SettingsRowBody(title, subtitle, onClick.takeIf { enabled }, isWarning)
         }
         // The affordance, not a control — the whole row is the tap target (UI.adoc §18).
-        if (onClick != null) PodsiloIcon(PodsiloIcons.ChevronRight, contentDescription = null)
+        if (onClick != null) NextPodIcon(NextPodIcons.ChevronRight, contentDescription = null)
     }
 }
 

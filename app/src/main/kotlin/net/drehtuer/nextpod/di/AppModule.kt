@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.di
+package net.drehtuer.nextpod.di
 
 import android.content.Context
 import androidx.work.WorkManager
@@ -15,16 +15,16 @@ import javax.inject.Named
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
-import net.drehtuer.podsilo.BuildConfig
-import net.drehtuer.podsilo.core.gpodder.RetrofitGpodderClientFactory
-import net.drehtuer.podsilo.core.gpodder.RetrofitNextcloudLoginFlowClient
-import net.drehtuer.podsilo.core.model.port.ConnectivityMonitor
-import net.drehtuer.podsilo.core.model.port.GpodderClientFactory
-import net.drehtuer.podsilo.core.model.port.NextcloudLoginFlowClient
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
-import net.drehtuer.podsilo.feature.settings.DirectionalSync
-import net.drehtuer.podsilo.system.AndroidConnectivityMonitor
-import net.drehtuer.podsilo.work.WorkScheduler
+import net.drehtuer.nextpod.BuildConfig
+import net.drehtuer.nextpod.core.gpodder.RetrofitGpodderClientFactory
+import net.drehtuer.nextpod.core.gpodder.RetrofitNextcloudLoginFlowClient
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
+import net.drehtuer.nextpod.core.model.port.GpodderClientFactory
+import net.drehtuer.nextpod.core.model.port.NextcloudLoginFlowClient
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.feature.settings.DirectionalSync
+import net.drehtuer.nextpod.system.AndroidConnectivityMonitor
+import net.drehtuer.nextpod.work.WorkScheduler
 import okhttp3.OkHttpClient
 
 /** Process-wide singletons every other module builds on: HTTP, the clock, WorkManager. */

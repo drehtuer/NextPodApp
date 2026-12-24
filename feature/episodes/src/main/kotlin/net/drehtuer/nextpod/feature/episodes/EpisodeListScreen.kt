@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -34,14 +34,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
-import net.drehtuer.podsilo.core.ui.ChipRowPadding
-import net.drehtuer.podsilo.core.ui.MaxContentWidth
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
-import net.drehtuer.podsilo.core.ui.chromeGutterPadding
-import net.drehtuer.podsilo.core.ui.listGutterPadding
+import net.drehtuer.nextpod.core.ui.ChipRowPadding
+import net.drehtuer.nextpod.core.ui.MaxContentWidth
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.chromeGutterPadding
+import net.drehtuer.nextpod.core.ui.listGutterPadding
 
 internal const val SNIPPET_LINES = 2
 internal const val TITLE_LINES = 2
@@ -148,7 +148,7 @@ private fun PausedBanner(status: QueueStatus.Paused, onEvent: (EpisodeListEvent)
     ) {
         // weight, and the button unwrapped: without these the message takes the whole row and the
         // action wraps to one word per line ("Choos / e / folder"), seen on the first device run.
-        PodsiloIcon(PodsiloIcons.Warning, contentDescription = null)
+        NextPodIcon(NextPodIcons.Warning, contentDescription = null)
         Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         TextButton(
             onClick = { onEvent(EpisodeListEvent.PausedBannerActionClicked) },
@@ -180,7 +180,7 @@ private fun FeedErrorBanner(message: String, onEvent: (EpisodeListEvent) -> Unit
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PodsiloIcon(PodsiloIcons.InputError, contentDescription = null)
+        NextPodIcon(NextPodIcons.InputError, contentDescription = null)
         Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         TextButton(
             onClick = { onEvent(EpisodeListEvent.RetryFeedClicked) },
@@ -200,7 +200,7 @@ private fun OfflineBanner() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PodsiloIcon(PodsiloIcons.Offline, contentDescription = null)
+        NextPodIcon(NextPodIcons.Offline, contentDescription = null)
         Text("No network connection", style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -264,8 +264,8 @@ private fun EmptyState(filter: EpisodeFilter, onEvent: (EpisodeListEvent) -> Uni
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        PodsiloIcon(
-            icon = if (filter == EpisodeFilter.TO_DECIDE) PodsiloIcons.AllDone else PodsiloIcons.Empty,
+        NextPodIcon(
+            icon = if (filter == EpisodeFilter.TO_DECIDE) NextPodIcons.AllDone else NextPodIcons.Empty,
             contentDescription = null,
         )
         Text(

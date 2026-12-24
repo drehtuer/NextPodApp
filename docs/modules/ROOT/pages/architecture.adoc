@@ -1,8 +1,8 @@
-= Podsilo Architecture
+= NextPod Architecture
 :idprefix:
 :idseparator: -
 
-This document is the implementation reference for Podsilo. It turns CLAUDE.md's requirements (§5, §6)
+This document is the implementation reference for NextPod. It turns CLAUDE.md's requirements (§5, §6)
 into a concrete module design, database schema, interface contracts, and sequence diagrams. Follow
 CLAUDE.md's build order (§10) for _when_ to build each piece; use this document for _what_ to build
 and _how the pieces fit together_. The checklist at the end cross-references both.
@@ -33,7 +33,7 @@ GitHub is where these are read, so GitHub's spelling wins; a generated site woul
 
 == 1. System context
 
-Podsilo talks to three external systems and one external human process (the user's own audio
+NextPod talks to three external systems and one external human process (the user's own audio
 player, which we never call into -- it just reads the folder). Nothing here is optional or
 swappable; all three integrations are core requirements from CLAUDE.md §1.
 
@@ -41,23 +41,23 @@ swappable; all three integrations are core requirements from CLAUDE.md §1.
 ----
 graph LR
     User((Author))
-    Podsilo["Podsilo\n(this app)"]
+    NextPod["NextPod\n(this app)"]
     Nextcloud["Nextcloud\ngpoddersync API"]
     Feeds["Podcast RSS/Atom feeds\n(one server per feed)"]
     Folder["User's download folder\n(SAF tree, e.g. SD card)"]
     Player["User's audio player\n(external app, not ours)"]
     OtherClients["Other gpodder clients\n(AntennaPod, RePod, ...)"]
 
-    User -- triages episodes --> Podsilo
-    Podsilo -- "GET subscriptions\nGET/POST episode_action" --> Nextcloud
-    Podsilo -- "GET feed XML" --> Feeds
-    Podsilo -- "write files (SAF)" --> Folder
+    User -- triages episodes --> NextPod
+    NextPod -- "GET subscriptions\nGET/POST episode_action" --> Nextcloud
+    NextPod -- "GET feed XML" --> Feeds
+    NextPod -- "write files (SAF)" --> Folder
     Player -- "reads files" --> Folder
     Nextcloud -- "episode actions" --> OtherClients
     OtherClients -- "episode actions" --> Nextcloud
 ----
 
-Podsilo never writes to the subscription list (no `subscription_change/create`, ever -- CLAUDE.md
+NextPod never writes to the subscription list (no `subscription_change/create`, ever -- CLAUDE.md
 §1/§5) and never talks to the user's audio player. The only two-way relationship with another system
 is the GPodder episode-action log, and that's mediated entirely through Nextcloud, not directly with
 other clients.
@@ -117,7 +117,7 @@ follows from it.
 
 | `:core:gpodder`
 | *JVM* (converted from Android library -- §2)
-| Retrofit client for the three GPodder endpoints Podsilo calls; *implements* `GpodderClient` from `:core:model`.
+| Retrofit client for the three GPodder endpoints NextPod calls; *implements* `GpodderClient` from `:core:model`.
 
 | `:core:download`
 | Android library
@@ -493,7 +493,7 @@ tables with a shared key convention, not a Room `@ForeignKey`.
 | Lets us recognise our own echoed-back actions in the remote action stream.
 |===
 
-*Built so far (Tier 4a):* `:core:database` implements this schema in Room (`PodsiloDatabase`,
+*Built so far (Tier 4a):* `:core:database` implements this schema in Room (`NextPodDatabase`,
 version 1, schema exported under `core/database/schemas/`) and the four repository ports (extended
 in Tier 4b with the read-side methods the workers need -- `FeedRepository.getAll`/`get`/
 `updateRefreshMetadata`, `EpisodeRepository.get`, `EpisodeLedgerRepository.get`), with
@@ -809,7 +809,7 @@ round-trip explicitly (CLAUDE.md §11).
 ____
 *Corrected in Tier 3:* the per-action `timestamp` row above (and CLAUDE.md §11) describes an
 older reality. Both reference servers now emit an offset -- `nextcloud-gpodder` sends
-`2021-10-06T11:49:23+00:00` (PHP `format("c")`), `opodsync` sends a trailing `Z`. Podsilo parses
+`2021-10-06T11:49:23+00:00` (PHP `format("c")`), `opodsync` sends a trailing `Z`. NextPod parses
 all three forms and emits the bare one, which both servers read as UTC. See
 `decisions/0009` for the full verified contract and `0003` for the amended timestamp
 decision.
@@ -831,7 +831,7 @@ string. That guessing is what the typed failure replaces: it works until a serve
 
 ⚠️ *`POST episode_action/create` is not as reliable as a 2xx implies.* `nextcloud-gpodder` >=
 3.13.3 discards any non-`PLAY` action and still returns 200, so `DOWNLOAD` never lands on a real
-Nextcloud. Podsilo emits it regardless -- see `decisions/0008` before designing anything that
+Nextcloud. NextPod emits it regardless -- see `decisions/0008` before designing anything that
 depends on downloads being visible to other clients.
 
 === Sequence: full sync pass
@@ -907,7 +907,7 @@ sequenceDiagram
 |===
 
 Resolved per AntennaPod's own convention: verified against `SynchronizationQueueImpl.enqueueEpisodePlayed`, not guessed.
-Implemented in `net.drehtuer.podsilo.core.sync.toOutboundAction()` (`:core:sync`).
+Implemented in `net.drehtuer.nextpod.core.sync.toOutboundAction()` (`:core:sync`).
 
 *The `1` is not a duration* (`decisions/0022`, amended 2026-08-14 -- this table said `0` until
 then). A reader decides _played_ from `position > 0 && total > 0 && position >= total`, so a `0/0`
@@ -1000,7 +1000,7 @@ One feed per `Feed.url`, fetched independently -- the GPodder API has no episode
 `http://` at `targetSdk` 28+, and feeds still publish artwork that way -- the author's `heute journal`
 does, which is why that podcast rendered a monogram instead of a cover. Both `imageUrl` fields are
 therefore stored with the scheme upgraded to `https://`: requesting the same path over TLS either
-works, or fails exactly as the blocked request did and `PodsiloArtwork` falls back to the monogram it
+works, or fails exactly as the blocked request did and `NextPodArtwork` falls back to the monogram it
 already draws, so there is no case where it is worse. That is the whole of the decision -- *no
 network-security config*, which would weaken every request in the app, and no per-domain allow-list
 to maintain.

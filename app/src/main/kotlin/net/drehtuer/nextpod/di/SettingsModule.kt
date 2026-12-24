@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.di
+package net.drehtuer.nextpod.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -11,11 +11,11 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import net.drehtuer.podsilo.core.datastore.AppPasswordCipher
-import net.drehtuer.podsilo.core.datastore.DataStoreSettingsRepository
-import net.drehtuer.podsilo.core.datastore.KeystoreAppPasswordCipher
-import net.drehtuer.podsilo.core.datastore.createSettingsDataStore
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.datastore.AppPasswordCipher
+import net.drehtuer.nextpod.core.datastore.DataStoreSettingsRepository
+import net.drehtuer.nextpod.core.datastore.KeystoreAppPasswordCipher
+import net.drehtuer.nextpod.core.datastore.createSettingsDataStore
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
 
 /**
  * Settings storage. The `@Singleton` on the [DataStore] is load-bearing, not decorative: DataStore

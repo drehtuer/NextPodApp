@@ -53,7 +53,7 @@ should lose to.
 on top (1.5 GB, downloaded again whenever the shared image's digest moves) because the device test
 set has only ever run on that one, and ATD images strip system apps such as DocumentsUI, which the
 SAF tests need. Worth a run of `./scripts/device-test.sh` on the ATD image
-(`AVD_NAME=podsilo-atd SYSTEM_IMAGE='system-images;android-37.0;google_atd;x86_64'
+(`AVD_NAME=nextpod-atd SYSTEM_IMAGE='system-images;android-37.0;google_atd;x86_64'
 ./scripts/emulator-start.sh` -- a new AVD name, because the script reuses an existing one whatever
 image is asked for); if it
 passes, the extra layer can go. `decisions/0031`.
@@ -78,7 +78,7 @@ already holds is in `dev-environment.adoc` §10; these are the gaps, in the orde
 
 * *No 512×512 PNG for the store listings.* Play and F-Droid both want a raster and neither
 reads it from the APK, so it belongs with the Fastlane metadata below. The dev container has no
-image tooling, so it has to be generated elsewhere; the source is `assets/logos/podsilo-icon.svg`,
+image tooling, so it has to be generated elsewhere; the source is `assets/logos/nextpod-icon.svg`,
 whose geometry does not change with scale.
 * *Outline the wordmark in the lockup SVGs.* `UI.adoc` §C2: anything leaving the app -- store
 listing, README, press -- must not depend on Archivo being installed. Nothing in-app is blocked,
@@ -92,12 +92,12 @@ short_description, full_description, changelogs, screenshots) straight from the 
 exists.
 * *No App Bundle.* Google Play has required `.aab` since 2021; we publish APKs. Correct for
 sideloading and F-Droid, and `bundleRelease` already exists if Play ever matters -- but as it
-stands, Podsilo cannot be submitted to Play.
+stands, NextPod cannot be submitted to Play.
 * *Reproducible builds are unverified.* `BuildConfig.BUILD_TIME` alone makes two builds of one
 commit differ. F-Droid does not require reproducibility, but it forecloses the verified-build
 badge, and the timestamp is the only obstacle.
 
-* *`run-podsilo`'s installer should fall back to uninstall-and-retry.* `driver.py`'s `install`
+* *`run-nextpod`'s installer should fall back to uninstall-and-retry.* `driver.py`'s `install`
 runs `adb install -r -t`, which cannot get past `INSTALL_FAILED_UPDATE_INCOMPATIBLE` — and the debug
 signing key added on 2026-09-12 makes exactly that happen once on any emulator or device still
 holding a previously-signed debug build. The fix is to catch that one failure, `adb uninstall`, and

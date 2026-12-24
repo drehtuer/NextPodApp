@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
-import net.drehtuer.podsilo.ui.activity.ActivityScreen
-import net.drehtuer.podsilo.ui.activity.ActivityUiState
-import net.drehtuer.podsilo.ui.errorlog.ErrorLogScreen
-import net.drehtuer.podsilo.ui.errorlog.ErrorLogUiState
+import net.drehtuer.nextpod.core.ui.NEXTPOD_MARK_TEST_TAG
+import net.drehtuer.nextpod.ui.activity.ActivityScreen
+import net.drehtuer.nextpod.ui.activity.ActivityUiState
+import net.drehtuer.nextpod.ui.errorlog.ErrorLogScreen
+import net.drehtuer.nextpod.ui.errorlog.ErrorLogUiState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,7 +30,7 @@ class LogoPlacementTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun marks() = compose.onAllNodesWithTag(PODSILO_MARK_TEST_TAG)
+    private fun marks() = compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG)
 
     @Test
     fun `S7 has no mark, idle or busy`() {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals

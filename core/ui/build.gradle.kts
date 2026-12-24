@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "net.drehtuer.podsilo.core.ui"
+    namespace = "net.drehtuer.nextpod.core.ui"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
@@ -39,7 +39,7 @@ dependencies {
     api(platform(libs.compose.bom))
     api(libs.compose.ui)
     api(libs.compose.material3)
-    // `api`, not `implementation`: PodsiloIcons returns painters built from this artifact's
+    // `api`, not `implementation`: NextPodIcons returns painters built from this artifact's
     // drawables, so every consumer needs it on the compile classpath.
     api(libs.lucide.icons)
     // Artwork comes from the network in every screen that has a slot, so the loader belongs here

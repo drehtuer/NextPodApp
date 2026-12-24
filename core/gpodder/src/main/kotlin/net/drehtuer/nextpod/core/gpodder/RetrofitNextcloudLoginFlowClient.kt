@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -16,12 +16,12 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import net.drehtuer.podsilo.core.model.port.LoginFlow
-import net.drehtuer.podsilo.core.model.port.LoginFlowException
-import net.drehtuer.podsilo.core.model.port.LoginFlowFailure
-import net.drehtuer.podsilo.core.model.port.LoginResult
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.NextcloudLoginFlowClient
+import net.drehtuer.nextpod.core.model.port.LoginFlow
+import net.drehtuer.nextpod.core.model.port.LoginFlowException
+import net.drehtuer.nextpod.core.model.port.LoginFlowFailure
+import net.drehtuer.nextpod.core.model.port.LoginResult
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.NextcloudLoginFlowClient
 import okhttp3.Credentials
 import okhttp3.FormBody
 import okhttp3.HttpUrl
@@ -220,7 +220,7 @@ class RetrofitNextcloudLoginFlowClient(
     companion object {
         const val MAX_POLL_ATTEMPTS: Int = 200
         private const val HTTP_UNAUTHORIZED = 401
-        private const val USER_AGENT = "Podsilo"
+        private const val USER_AGENT = "NextPod"
     }
 }
 

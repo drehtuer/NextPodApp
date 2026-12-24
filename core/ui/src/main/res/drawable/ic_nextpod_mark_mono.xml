@@ -3,7 +3,7 @@
 <!--
   The brand mark as a single-colour silhouette, for surfaces that tint it: the Android 13+ themed
   icon, and anywhere a caller needs the mark in one colour. Converted from
-  `assets/logos/podsilo-mark-mono.svg`, whose `currentColor` is not a thing either VectorDrawable or
+  `assets/logos/nextpod-mark-mono.svg`, whose `currentColor` is not a thing either VectorDrawable or
   ImageVector understands — the converter emits a literal colour and the call site overrides it with
   a tint (docs/UI_interface.md §17).
 

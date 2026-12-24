@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,11 +28,11 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
  * S3 — the episode detail sheet (`UI.adoc` §6).
@@ -74,7 +74,7 @@ fun EpisodeDetailSheet(
                         onClick = { onEvent(EpisodeDetailEvent.Dismissed) },
                         modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
                     ) {
-                        PodsiloIcon(PodsiloIcons.Back, contentDescription = "Back")
+                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
                     }
                 },
             )

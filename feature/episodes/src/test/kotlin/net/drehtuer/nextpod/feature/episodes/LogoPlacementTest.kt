@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
+import net.drehtuer.nextpod.core.ui.NEXTPOD_MARK_TEST_TAG
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +35,7 @@ class LogoPlacementTest {
 
     private val now = Instant.parse("2026-08-02T12:00:00Z")
 
-    private fun marks() = compose.onAllNodesWithTag(PODSILO_MARK_TEST_TAG)
+    private fun marks() = compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG)
 
     private fun renderS1(state: PodcastListUiState) {
         compose.setContent { PodcastListScreen(state = state, onEvent = {}, now = now) }
@@ -56,7 +56,8 @@ class LogoPlacementTest {
         renderS1(PodcastListUiState(content = PodcastListUiState.Content.NotConfigured))
 
         marks().assertCountEquals(2)
-        compose.onNodeWithText("podsilo").assertIsDisplayed()
+        // The title in the app bar, and the word in the lockup.
+        compose.onAllNodes(hasText("NextPod")).assertCountEquals(2)
     }
 
     @Test
@@ -87,7 +88,8 @@ class LogoPlacementTest {
         renderS1(PodcastListUiState(content = PodcastListUiState.Content.NoSubscriptions))
 
         marks().assertCountEquals(1)
-        compose.onAllNodes(hasText("podsilo")).assertCountEquals(0)
+        // The title in the app bar only: no lockup.
+        compose.onAllNodes(hasText("NextPod")).assertCountEquals(1)
     }
 
     @Test
@@ -103,7 +105,7 @@ class LogoPlacementTest {
         }
 
         marks().assertCountEquals(0)
-        compose.onAllNodes(hasText("podsilo")).assertCountEquals(0)
+        compose.onAllNodes(hasText("NextPod")).assertCountEquals(0)
     }
 
     @Test

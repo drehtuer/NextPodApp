@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -33,7 +33,7 @@ class SettingsConformanceTest {
     private val connectEvents = mutableListOf<ConnectEvent>()
 
     private val connected =
-        NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "podsilo")
+        NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "nextpod")
 
     private fun renderSettings(state: SettingsUiState) {
         compose.setContent {
@@ -109,8 +109,8 @@ class SettingsConformanceTest {
                 pendingBulk =
                 BulkConfirmation(
                     scope =
-                    net.drehtuer.podsilo.core.model.port.BulkScope(
-                        net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
+                    net.drehtuer.nextpod.core.model.port.BulkScope(
+                        net.drehtuer.nextpod.core.model.port.BulkScopeKind.ALL_UNDECIDED,
                     ),
                     perFeed = listOf(FeedCount("Der Podcast", 128), FeedCount("Lage der Nation", 94)),
                 ),

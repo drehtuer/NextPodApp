@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.work
+package net.drehtuer.nextpod.work
 
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.GpodderClientFactory
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
-import net.drehtuer.podsilo.core.sync.SyncOrchestrator
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.GpodderClientFactory
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.sync.SyncOrchestrator
 
 /**
  * Assembles a [SyncOrchestrator] for one sync pass.

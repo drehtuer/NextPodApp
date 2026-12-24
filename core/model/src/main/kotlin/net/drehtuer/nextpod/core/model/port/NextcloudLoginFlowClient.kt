@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 /**
  * Port for **Nextcloud Login Flow v2**, implemented in `:core:gpodder` (still a JVM module —
  * nothing here touches an Android API; launching the browser is the UI's concern, delivered as a
  * one-shot effect, `architecture.adoc` §2).
  *
- * This is the *only* way Podsilo obtains credentials. The app never sees, asks for, or stores a
+ * This is the *only* way NextPod obtains credentials. The app never sees, asks for, or stores a
  * user's Nextcloud password: the flow hands back an **app password**, which is what gets encrypted
  * and persisted (CLAUDE.md §5, `architecture.adoc` §2). There is no username/password form anywhere
  * in the UI and there must never be one.

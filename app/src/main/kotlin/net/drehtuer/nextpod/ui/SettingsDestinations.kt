@@ -1,24 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import net.drehtuer.podsilo.feature.settings.ConnectDialog
-import net.drehtuer.podsilo.feature.settings.ConnectEffect
-import net.drehtuer.podsilo.feature.settings.ConnectViewModel
-import net.drehtuer.podsilo.feature.settings.NamingScreen
-import net.drehtuer.podsilo.feature.settings.NamingViewModel
-import net.drehtuer.podsilo.feature.settings.SettingsEffect
-import net.drehtuer.podsilo.feature.settings.SettingsEvent
-import net.drehtuer.podsilo.feature.settings.SettingsScreen
-import net.drehtuer.podsilo.feature.settings.SettingsViewModel
+import net.drehtuer.nextpod.feature.settings.ConnectDialog
+import net.drehtuer.nextpod.feature.settings.ConnectEffect
+import net.drehtuer.nextpod.feature.settings.ConnectViewModel
+import net.drehtuer.nextpod.feature.settings.NamingScreen
+import net.drehtuer.nextpod.feature.settings.NamingViewModel
+import net.drehtuer.nextpod.feature.settings.SettingsEffect
+import net.drehtuer.nextpod.feature.settings.SettingsEvent
+import net.drehtuer.nextpod.feature.settings.SettingsScreen
+import net.drehtuer.nextpod.feature.settings.SettingsViewModel
 
 /**
- * S4, S5 and S6 as navigation destinations. Split from [PodsiloNavHost] so the host stays a list of
+ * S4, S5 and S6 as navigation destinations. Split from [NextPodNavHost] so the host stays a list of
  * routes rather than the sum of every screen's wiring.
  */
 @Composable

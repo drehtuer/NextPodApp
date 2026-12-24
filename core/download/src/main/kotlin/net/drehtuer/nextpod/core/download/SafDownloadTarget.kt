@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import android.content.Context
 import android.system.ErrnoException
@@ -10,7 +10,7 @@ import androidx.documentfile.provider.DocumentFile
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.flow.first
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
 
 /** MIME type for files we create through SAF; the real container is carried by the extension we chose. */
 private const val AUDIO_MIME_TYPE = "audio/*"

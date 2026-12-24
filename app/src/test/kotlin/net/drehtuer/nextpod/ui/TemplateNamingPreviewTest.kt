@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.TitleCleanupRuleSetting
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.TitleCleanupRuleSetting
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test

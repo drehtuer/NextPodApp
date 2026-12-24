@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 import javax.net.ssl.SSLHandshakeException
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.test.runTest
-import net.drehtuer.podsilo.core.model.port.LoginFlow
-import net.drehtuer.podsilo.core.model.port.LoginFlowException
-import net.drehtuer.podsilo.core.model.port.LoginFlowFailure
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.LoginFlow
+import net.drehtuer.nextpod.core.model.port.LoginFlowException
+import net.drehtuer.nextpod.core.model.port.LoginFlowFailure
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -64,6 +64,8 @@ class RetrofitNextcloudLoginFlowClientTest {
         val request = server.takeRequest()
         assertEquals("POST", request.method)
         assertEquals("/index.php/login/v2", request.path)
+        // Nextcloud lists the access under this name, which is how the user finds it to revoke it.
+        assertEquals("NextPod", request.getHeader("User-Agent"))
         assertEquals("tok-123", flow.token)
         // Taken verbatim from the response: a Nextcloud behind a reverse proxy can legitimately
         // answer on a different host than the one the user typed.

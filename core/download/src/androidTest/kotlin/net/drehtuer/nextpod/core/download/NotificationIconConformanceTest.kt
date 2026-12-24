@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -38,7 +38,7 @@ class NotificationIconConformanceTest {
      * nothing and would make every assertion below fail for the wrong reason.
      */
     private fun alphaMask(sizePx: Int): Bitmap {
-        val drawable = requireNotNull(context.getDrawable(R.drawable.ic_podsilo_notification))
+        val drawable = requireNotNull(context.getDrawable(R.drawable.ic_nextpod_notification))
         val mask = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         drawable.setBounds(0, 0, sizePx, sizePx)
         drawable.draw(Canvas(mask))

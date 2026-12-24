@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.naming
+package net.drehtuer.nextpod.core.naming
 
 /**
  * Windows reserved device names (CLAUDE.md section 6) -- invalid as a full filename/foldername

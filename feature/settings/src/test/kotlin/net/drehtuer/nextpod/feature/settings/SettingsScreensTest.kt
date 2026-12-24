@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -12,10 +12,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import java.time.Instant
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.BulkScopeKind
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.BulkScopeKind
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.ThemePreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -51,7 +51,7 @@ class SettingsScreensTest {
         // version string mean little without saying whose they are.
         renderSettings(SettingsUiState(version = "0.1.0"))
 
-        compose.onNodeWithText("podsilo").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("NextPod").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Version 0.1.0").performScrollTo().assertIsDisplayed()
     }
 
@@ -132,8 +132,8 @@ class SettingsScreensTest {
                 pendingBulk =
                 BulkConfirmation(
                     scope =
-                    net.drehtuer.podsilo.core.model.port.BulkScope(
-                        net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
+                    net.drehtuer.nextpod.core.model.port.BulkScope(
+                        net.drehtuer.nextpod.core.model.port.BulkScopeKind.ALL_UNDECIDED,
                     ),
                     perFeed = listOf(FeedCount("Der Podcast", 128), FeedCount("Lage der Nation", 94)),
                 ),
@@ -156,7 +156,7 @@ class SettingsScreensTest {
         renderSettings(
             SettingsUiState(
                 version = "0.1.0",
-                nextcloud = NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "podsilo"),
+                nextcloud = NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "nextpod"),
             ),
         )
 
@@ -171,7 +171,7 @@ class SettingsScreensTest {
             SettingsUiState(
                 version = "0.1.0",
                 restoreConfirmationVisible = true,
-                nextcloud = NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "podsilo"),
+                nextcloud = NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "nextpod"),
             ),
         )
 
@@ -200,7 +200,7 @@ class SettingsScreensTest {
             SettingsUiState(
                 version = "0.1.0",
                 archiveBusy = true,
-                nextcloud = NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "podsilo"),
+                nextcloud = NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "nextpod"),
             ),
         )
 
@@ -216,8 +216,8 @@ class SettingsScreensTest {
         val confirmation =
             BulkConfirmation(
                 scope =
-                net.drehtuer.podsilo.core.model.port.BulkScope(
-                    net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
+                net.drehtuer.nextpod.core.model.port.BulkScope(
+                    net.drehtuer.nextpod.core.model.port.BulkScopeKind.ALL_UNDECIDED,
                 ),
                 perFeed = many,
             )
@@ -258,13 +258,13 @@ class SettingsScreensTest {
     fun `the confirmation names the account and offers a way out of it`() {
         compose.setContent {
             ConnectDialog(
-                state = ConnectUiState(phase = ConnectUiState.Phase.ConfirmingAccount("podsilo")),
+                state = ConnectUiState(phase = ConnectUiState.Phase.ConfirmingAccount("nextpod")),
                 onEvent = { connectEvents += it },
             )
         }
 
         // The name is the question, not a detail buried in a sentence (`UI.adoc` §8).
-        compose.onNodeWithText("Connect as podsilo?").assertIsDisplayed()
+        compose.onNodeWithText("Connect as nextpod?").assertIsDisplayed()
         compose.onNode(hasText("your browser was signed in to", substring = true)).assertIsDisplayed()
 
         compose.onNodeWithText("Use a different account").performClick()

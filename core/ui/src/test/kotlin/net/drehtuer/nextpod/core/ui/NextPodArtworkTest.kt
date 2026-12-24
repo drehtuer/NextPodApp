@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,13 +21,13 @@ import org.robolectric.RobolectricTestRunner
  * real artwork, never 'no image'").
  */
 @RunWith(RobolectricTestRunner::class)
-class PodsiloArtworkTest {
+class NextPodArtworkTest {
     @get:Rule
     val compose = createComposeRule()
 
     @Test
     fun `a feed with no image yet renders its monogram, not an empty square`() {
-        compose.setContent { PodsiloArtwork(url = null, title = "Der Podcast") }
+        compose.setContent { NextPodArtwork(url = null, title = "Der Podcast") }
 
         compose.onNodeWithText("D").assertIsDisplayed()
         compose.onNodeWithContentDescription("cover art for Der Podcast").assertIsDisplayed()
@@ -37,14 +37,14 @@ class PodsiloArtworkTest {
     fun `real artwork describes itself exactly as the fallback does`() {
         // Never "no image", and never a different phrasing depending on whether the fetch worked —
         // the description says what the slot is, not how loading went.
-        compose.setContent { PodsiloArtwork(url = "https://example.org/a.jpg", title = "Der Podcast") }
+        compose.setContent { NextPodArtwork(url = "https://example.org/a.jpg", title = "Der Podcast") }
 
         compose.onNodeWithContentDescription("cover art for Der Podcast").assertIsDisplayed()
     }
 
     @Test
     fun `a blank url is treated as no url, not as a broken image`() {
-        compose.setContent { PodsiloArtwork(url = "   ", title = "Lage der Nation") }
+        compose.setContent { NextPodArtwork(url = "   ", title = "Lage der Nation") }
 
         compose.onNodeWithText("L").assertIsDisplayed()
     }
@@ -57,7 +57,7 @@ class PodsiloArtworkTest {
      */
     @Test
     fun `a url that cannot load still leaves the monogram showing`() {
-        compose.setContent { PodsiloArtwork(url = "http://blocked.invalid/a.jpg", title = "heute journal") }
+        compose.setContent { NextPodArtwork(url = "http://blocked.invalid/a.jpg", title = "heute journal") }
 
         compose.onNodeWithText("H").assertIsDisplayed()
         compose.onNodeWithContentDescription("cover art for heute journal").assertIsDisplayed()

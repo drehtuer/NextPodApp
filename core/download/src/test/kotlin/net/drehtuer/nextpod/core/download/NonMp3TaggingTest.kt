@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import java.io.File
 import java.nio.file.Files
@@ -14,7 +14,7 @@ import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
 
 /**
- * Tagging every container Podsilo can actually be handed, not just MP3.
+ * Tagging every container NextPod can actually be handed, not just MP3.
  *
  * CLAUDE.md §6 is explicit that "podcasts are not always MP3 — expect `m4a`, `aac`, `ogg`, `opus`",
  * and `:core:naming` resolves those extensions, but until now `audio/silence.mp3` was the only
@@ -75,7 +75,7 @@ class NonMp3TaggingTest(private val fixture: String) {
                 ?.use { it.readBytes() }
         requireNotNull(bytes) { "missing fixture: audio/$fixture" }
 
-        val tempFile = Files.createTempFile("podsilo-tag-test", "." + fixture.substringAfterLast('.')).toFile()
+        val tempFile = Files.createTempFile("nextpod-tag-test", "." + fixture.substringAfterLast('.')).toFile()
         tempFile.deleteOnExit()
         tempFile.writeBytes(bytes)
         return tempFile
@@ -91,7 +91,7 @@ class NonMp3TaggingTest(private val fixture: String) {
     )
 
     /**
-     * **Every container Podsilo accepts takes every tag it writes, artwork included** — measured,
+     * **Every container NextPod accepts takes every tag it writes, artwork included** — measured,
      * not assumed. `Success` rather than "did not fail" because that is what all four actually
      * report, and an assertion that tolerates `PartialSuccess` would not notice the day one of them
      * stopped taking a field.

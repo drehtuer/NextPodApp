@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.feed
+package net.drehtuer.nextpod.core.feed
 
 import com.prof18.rssparser.model.RssChannel
 import com.prof18.rssparser.model.RssItem
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.episodeKey
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.episodeKey
 
 /** The feed-level fields parsing can actually produce -- `firstSeenAt`/`lastRefreshedAt`/HTTP
  * validators are not derivable from feed bytes and are the caller's (Tier 4's `FeedRefreshWorker`)
- * job to merge into a stored [net.drehtuer.podsilo.core.model.Feed].
+ * job to merge into a stored [net.drehtuer.nextpod.core.model.Feed].
  */
 data class ParsedFeedMetadata(val title: String?, val imageUrl: String?)
 
@@ -26,7 +26,7 @@ private val RFC_822_DATE: DateTimeFormatter = DateTimeFormatter.RFC_1123_DATE_TI
  * Android blocks cleartext at `targetSdk` 28+, and feeds still advertise artwork over `http://` —
  * the author's own `heute journal` does, which is why that podcast rendered a monogram instead of a
  * cover. Requesting the same path over TLS either works, or fails exactly as the blocked request
- * did and `PodsiloArtwork` falls back to the monogram it already draws. There is no case where this
+ * did and `NextPodArtwork` falls back to the monogram it already draws. There is no case where this
  * is worse, which is what makes it preferable to a network-security config that would weaken every
  * request in the app.
  *

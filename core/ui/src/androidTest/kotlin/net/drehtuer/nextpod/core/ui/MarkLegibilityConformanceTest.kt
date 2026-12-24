@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -67,7 +67,7 @@ class MarkLegibilityConformanceTest {
 
     @Test
     fun theMarkStillSeparatesAtTheAppBarSize() {
-        val bitmap = raster(R.drawable.ic_podsilo_mark, DP_APP_BAR)
+        val bitmap = raster(R.drawable.ic_nextpod_mark, DP_APP_BAR)
         save("mark-24dp", bitmap)
 
         val runs = separationsDownTheCentre(bitmap)
@@ -81,7 +81,7 @@ class MarkLegibilityConformanceTest {
     fun theMarkStillSeparatesAtItsAbsoluteFloor() {
         // The floor is a promise: §1 says 16 dp is usable and below it is not. Nothing in the app
         // draws the mark this small, but the constant permits it, so it is checked.
-        val bitmap = raster(R.drawable.ic_podsilo_mark, DP_FLOOR)
+        val bitmap = raster(R.drawable.ic_nextpod_mark, DP_FLOOR)
         save("mark-16dp", bitmap)
 
         val runs = separationsDownTheCentre(bitmap)
@@ -92,8 +92,8 @@ class MarkLegibilityConformanceTest {
     fun theInverseBuildIsTheSameFigure() {
         // The dark-surface build is a separate file, so it is a separate opportunity to get the
         // geometry wrong. It must be the same figure, not a redrawn approximation of one.
-        val twoColour = separationsDownTheCentre(raster(R.drawable.ic_podsilo_mark, DP_APP_BAR))
-        val inverse = raster(R.drawable.ic_podsilo_mark_inverse, DP_APP_BAR)
+        val twoColour = separationsDownTheCentre(raster(R.drawable.ic_nextpod_mark, DP_APP_BAR))
+        val inverse = raster(R.drawable.ic_nextpod_mark_inverse, DP_APP_BAR)
         save("mark-24dp-inverse", inverse)
 
         assertEquals(
@@ -107,8 +107,8 @@ class MarkLegibilityConformanceTest {
     fun theMonoBuildIsTheSameFigureToo() {
         // The tintable silhouette is what the themed launcher icon becomes, and it loses colour
         // entirely — so its gaps are all it has.
-        val twoColour = separationsDownTheCentre(raster(R.drawable.ic_podsilo_mark, DP_APP_BAR))
-        val mono = raster(R.drawable.ic_podsilo_mark_mono, DP_APP_BAR)
+        val twoColour = separationsDownTheCentre(raster(R.drawable.ic_nextpod_mark, DP_APP_BAR))
+        val mono = raster(R.drawable.ic_nextpod_mark_mono, DP_APP_BAR)
         save("mark-24dp-mono", mono)
 
         assertEquals(

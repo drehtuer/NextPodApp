@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-= Podsilo documentation
+= NextPod documentation
 :idprefix:
 :idseparator: -
 
-Podsilo is an Android *podcast catcher*: it follows the podcast subscriptions stored in a self-hosted
+NextPod is an Android *podcast catcher*: it follows the podcast subscriptions stored in a self-hosted
 Nextcloud, lists their episodes for manual triage, and downloads what you choose into a folder you
 control. It deliberately does not play anything.
 
 This is the documentation site. The code, the README and the issue tracker live at
-https://github.com/drehtuer/podsiloApp[github.com/drehtuer/podsiloApp].
+https://github.com/drehtuer/NextPodApp[github.com/drehtuer/NextPodApp].
 
 == Where to start
 
@@ -33,7 +33,7 @@ xref:backlog.adoc[*Backlog*]:: What is deliberately not being built, and why. No
 committed to.
 
 xref:third-party.adoc[*Third-party code*]:: Every dependency's licence, and every place code was
-adapted from another project. Podsilo is GPL-3.0-or-later, so this is a constraint rather than a
+adapted from another project. NextPod is GPL-3.0-or-later, so this is a constraint rather than a
 courtesy.
 
 xref:security.adoc[*Security policy*]:: How to report a vulnerability privately, what is in scope,

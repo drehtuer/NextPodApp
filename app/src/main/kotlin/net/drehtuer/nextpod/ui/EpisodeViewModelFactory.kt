@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -8,25 +8,25 @@ import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
-import net.drehtuer.podsilo.core.model.port.ConnectivityMonitor
-import net.drehtuer.podsilo.core.model.port.DatabaseArchive
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.NextcloudLoginFlowClient
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
-import net.drehtuer.podsilo.feature.episodes.EpisodeDetailViewModel
-import net.drehtuer.podsilo.feature.episodes.EpisodeListViewModel
-import net.drehtuer.podsilo.feature.episodes.PodcastListViewModel
-import net.drehtuer.podsilo.feature.episodes.TriageWriter
-import net.drehtuer.podsilo.feature.settings.ConnectViewModel
-import net.drehtuer.podsilo.feature.settings.DirectionalSync
-import net.drehtuer.podsilo.feature.settings.NamingViewModel
-import net.drehtuer.podsilo.feature.settings.SettingsViewModel
-import net.drehtuer.podsilo.ui.activity.ActivityViewModel
-import net.drehtuer.podsilo.ui.errorlog.ErrorLogViewModel
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
+import net.drehtuer.nextpod.core.model.port.DatabaseArchive
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.NextcloudLoginFlowClient
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.feature.episodes.EpisodeDetailViewModel
+import net.drehtuer.nextpod.feature.episodes.EpisodeListViewModel
+import net.drehtuer.nextpod.feature.episodes.PodcastListViewModel
+import net.drehtuer.nextpod.feature.episodes.TriageWriter
+import net.drehtuer.nextpod.feature.settings.ConnectViewModel
+import net.drehtuer.nextpod.feature.settings.DirectionalSync
+import net.drehtuer.nextpod.feature.settings.NamingViewModel
+import net.drehtuer.nextpod.feature.settings.SettingsViewModel
+import net.drehtuer.nextpod.ui.activity.ActivityViewModel
+import net.drehtuer.nextpod.ui.errorlog.ErrorLogViewModel
 
 /**
  * Builds the three episode view models.
@@ -62,7 +62,7 @@ constructor(
     private val loginFlowClient: NextcloudLoginFlowClient,
     private val syncTrigger: SyncTrigger,
     private val directionalSync: DirectionalSync,
-    private val logRepository: net.drehtuer.podsilo.core.model.port.LogRepository,
+    private val logRepository: net.drehtuer.nextpod.core.model.port.LogRepository,
     @Named("appVersion") private val appVersion: String,
     @Named("appBuild") private val appBuild: String,
 ) {

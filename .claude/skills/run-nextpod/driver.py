@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-Podsilo run-driver — build, install, seed and *drive* the app on an emulator or device.
+NextPod run-driver — build, install, seed and *drive* the app on an emulator or device.
 
 Agent tooling, not product surface: this is how a future agent (or the author) gets from a clean
 container to a screenshot of a real screen with real rows in it, without a Nextcloud account and
@@ -9,10 +9,10 @@ without waiting on `connectedAndroidTest`.
 
 Everything goes through adb. Nothing here belongs in the app, and nothing in the app depends on it.
 
-    python3 .claude/skills/run-podsilo/driver.py up          # boot + build + install + seed + launch
-    python3 .claude/skills/run-podsilo/driver.py shot home
-    python3 .claude/skills/run-podsilo/driver.py dump
-    python3 .claude/skills/run-podsilo/driver.py tap "Der Test Podcast"
+    python3 .claude/skills/run-nextpod/driver.py up          # boot + build + install + seed + launch
+    python3 .claude/skills/run-nextpod/driver.py shot home
+    python3 .claude/skills/run-nextpod/driver.py dump
+    python3 .claude/skills/run-nextpod/driver.py tap "Der Test Podcast"
 
 Run it from the repository root (it resolves the repo from its own location, so any cwd works).
 """
@@ -28,14 +28,14 @@ import sys
 import time
 from pathlib import Path
 
-PKG = "net.drehtuer.podsilo"
+PKG = "net.drehtuer.nextpod"
 ACTIVITY = f"{PKG}/.MainActivity"
-DB = "databases/podsilo.db"
+DB = "databases/nextpod.db"
 # core/datastore/SettingsDataStore.kt: SETTINGS_DATASTORE_NAME + androidx's own ".preferences_pb".
-DATASTORE = "files/datastore/podsilo_settings.preferences_pb"
+DATASTORE = "files/datastore/nextpod_settings.preferences_pb"
 
 REPO = Path(__file__).resolve().parents[3]
-SHOTS = REPO / "build" / "run-podsilo"
+SHOTS = REPO / "build" / "run-nextpod"
 
 
 # --------------------------------------------------------------------------------------- plumbing
@@ -145,8 +145,8 @@ ATTR_RE = re.compile(r'(\w[\w-]*)="([^"]*)"')
 def ui_nodes() -> list[dict[str, str]]:
     """Parse a uiautomator dump. Compose renders as one AndroidComposeView whose semantics land in
     `text` / `content-desc` on generic android.view.View nodes — so match on those, not on ids."""
-    shell("uiautomator dump /sdcard/podsilo-ui.xml", check=False)
-    xml = adb("exec-out", "cat", "/sdcard/podsilo-ui.xml")
+    shell("uiautomator dump /sdcard/nextpod-ui.xml", check=False)
+    xml = adb("exec-out", "cat", "/sdcard/nextpod-ui.xml")
     return [dict(ATTR_RE.findall(m.group(0))) for m in NODE_RE.finditer(xml)]
 
 
@@ -218,7 +218,7 @@ def cmd_logs(args) -> None:
     if pid:
         print(adb("logcat", "-d", "-t", str(args.lines), "--pid", pid))
     else:
-        print(adb("logcat", "-d", "-t", str(args.lines), "-s", "Podsilo:*", "AndroidRuntime:E"))
+        print(adb("logcat", "-d", "-t", str(args.lines), "-s", "NextPod:*", "AndroidRuntime:E"))
 
 
 def cmd_sql(args) -> None:
@@ -417,7 +417,7 @@ def cmd_seed(args) -> None:
             }
         )
         prefs = preferences_pb(merged)
-        local = SHOTS / "podsilo_settings.preferences_pb"
+        local = SHOTS / "nextpod_settings.preferences_pb"
         SHOTS.mkdir(parents=True, exist_ok=True)
         local.write_bytes(prefs)
         push_private(local, DATASTORE)
@@ -425,12 +425,12 @@ def cmd_seed(args) -> None:
     sql = SHOTS / "seed.sql"
     SHOTS.mkdir(parents=True, exist_ok=True)
     sql.write_text(seed_sql(args.feeds, args.episodes, args.audio_url))
-    adb("push", str(sql), "/sdcard/podsilo-seed.sql")
+    adb("push", str(sql), "/sdcard/nextpod-seed.sql")
     # Must be a pipe. `run-as ... sqlite3 db < /sdcard/file` exits 0 and does *nothing* — the
     # redirected stdin does not survive into the run-as'd process, so sqlite3 reads EOF and quits
     # happily. The pipe does survive.
-    shell(f"cat /sdcard/podsilo-seed.sql | run-as {PKG} sqlite3 {DB}")
-    shell("rm /sdcard/podsilo-seed.sql")
+    shell(f"cat /sdcard/nextpod-seed.sql | run-as {PKG} sqlite3 {DB}")
+    shell("rm /sdcard/nextpod-seed.sql")
     feeds = shell(f"run-as {PKG} sqlite3 {DB} 'SELECT count(*) FROM feeds'").strip()
     eps = shell(f"run-as {PKG} sqlite3 {DB} 'SELECT count(*) FROM episodes'").strip()
     print(f"seeded: {feeds} feeds, {eps} episodes")
@@ -531,7 +531,7 @@ def main() -> None:
     add("restart", cmd_restart, "force-stop then start (required after `seed`)")
     add("reset", cmd_reset, "pm clear — wipes app data including the ledger")
 
-    p = add("shot", cmd_shot, "screenshot into build/run-podsilo/<name>.png")
+    p = add("shot", cmd_shot, "screenshot into build/run-nextpod/<name>.png")
     p.add_argument("name", nargs="?", default="screen")
 
     p = add("dump", cmd_dump, "print every labelled UI node with its bounds")

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 import kotlinx.coroutines.flow.Flow
 
@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.Flow
  * Port for the error log (S8, `UI.adoc` §11), implemented in `:core:database` over an
  * `error_log` table.
  *
- * This exists because everything that fails in Podsilo is currently returned as a value
+ * This exists because everything that fails in NextPod is currently returned as a value
  * (`FeedFetchResult`, `Result`, `SyncOutcome`, `EpisodeLedgerRow.lastError`) and then discarded
  * once handled — nothing keeps a chronological, categorised history. For a single-user self-hosted
  * setup that is the difference between debugging a failed sync on the phone and needing a laptop

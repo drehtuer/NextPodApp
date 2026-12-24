@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.naming
+package net.drehtuer.nextpod.core.naming
 
 /** One piece of a tokenized folder/file template. */
 sealed interface TemplateToken {
@@ -12,7 +12,7 @@ sealed interface TemplateToken {
 /**
  * `{podcast}`, `{title}`, `{date}` (optionally `{date:pattern}`), `{guid_short}`, and `{description}`
  * (CLAUDE.md section 6). `{ext}` is deliberately not resolved here: the extension is always
- * appended by the caller from [net.drehtuer.podsilo.core.model.port.ResolvedName.extension]
+ * appended by the caller from [net.drehtuer.nextpod.core.model.port.ResolvedName.extension]
  * ("templates need not include it"), so a literal `{ext}` in a template is left untouched rather
  * than double-resolved.
  */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.di
+package net.drehtuer.nextpod.di
 
 import dagger.Module
 import dagger.Provides
@@ -8,17 +8,17 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import javax.inject.Singleton
-import net.drehtuer.podsilo.core.feed.FeedFetcher
-import net.drehtuer.podsilo.core.feed.FeedRefresher
-import net.drehtuer.podsilo.core.feed.FeedXmlParser
-import net.drehtuer.podsilo.core.feed.MarkOldEpisodesRule
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.core.feed.FeedFetcher
+import net.drehtuer.nextpod.core.feed.FeedRefresher
+import net.drehtuer.nextpod.core.feed.FeedXmlParser
+import net.drehtuer.nextpod.core.feed.MarkOldEpisodesRule
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
 import okhttp3.OkHttpClient
 
 /** Feed fetching and parsing. Note there is no GPodder dependency here — refreshing never syncs. */

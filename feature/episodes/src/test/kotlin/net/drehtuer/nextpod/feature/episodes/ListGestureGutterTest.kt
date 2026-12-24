@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.ui.ListGutter
+import net.drehtuer.nextpod.core.ui.ListGutter
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.naming
+package net.drehtuer.nextpod.core.naming
 
 import java.time.ZoneId
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.port.NamingTemplateEngine
-import net.drehtuer.podsilo.core.model.port.ResolvedName
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.NamingTemplateEngine
+import net.drehtuer.nextpod.core.model.port.ResolvedName
 
 /** Typical FAT32/exFAT/NTFS limit per path component -- the strictest plausible target (CLAUDE.md section 6). */
 const val DEFAULT_MAX_COMPONENT_BYTES = 255

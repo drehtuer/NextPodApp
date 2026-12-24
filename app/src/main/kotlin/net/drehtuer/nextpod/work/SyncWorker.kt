@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.work
+package net.drehtuer.nextpod.work
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
@@ -16,9 +16,9 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
-import net.drehtuer.podsilo.core.model.SyncOutcome
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.sync.SyncOrchestrator
+import net.drehtuer.nextpod.core.model.SyncOutcome
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.sync.SyncOrchestrator
 
 private const val BACKOFF_SECONDS = 60L
 private const val MAX_ATTEMPTS = 5
@@ -64,7 +64,7 @@ constructor(
     }
 
     companion object {
-        const val UNIQUE_WORK_NAME: String = "podsilo-sync"
+        const val UNIQUE_WORK_NAME: String = "nextpod-sync"
 
         /** Absent means the ordinary pass, so every existing enqueue keeps working untouched. */
         const val KEY_SYNC_MODE: String = "sync_mode"
@@ -77,7 +77,7 @@ constructor(
          * builder that used to is gone: a builder for work nobody schedules is an invitation to
          * schedule it again by accident.
          */
-        const val PERIODIC_WORK_NAME: String = "podsilo-sync-periodic"
+        const val PERIODIC_WORK_NAME: String = "nextpod-sync-periodic"
 
         private val networkConstraint =
             Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()

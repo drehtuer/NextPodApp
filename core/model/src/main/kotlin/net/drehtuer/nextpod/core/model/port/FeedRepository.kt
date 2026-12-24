@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 import kotlinx.coroutines.flow.Flow
-import net.drehtuer.podsilo.core.model.Feed
+import net.drehtuer.nextpod.core.model.Feed
 
 /**
  * Port for the local mirror of the server's subscription list. Implemented in `:core:database`

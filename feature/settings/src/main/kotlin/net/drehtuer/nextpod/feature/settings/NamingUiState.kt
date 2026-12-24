@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
-import net.drehtuer.podsilo.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.NamingSettings
 
 /**
  * S6 — the naming template editor (`UI.adoc` §B5).

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,8 +17,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.LedgerState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

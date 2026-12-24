@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
@@ -9,8 +9,8 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.TitleCleanupRuleSetting
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.TitleCleanupRuleSetting
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,7 +36,7 @@ class NamingViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel(recent: net.drehtuer.podsilo.core.model.Episode? = null) =
+    private fun viewModel(recent: net.drehtuer.nextpod.core.model.Episode? = null) =
         NamingViewModel(settings, { recent }, ZoneOffset.UTC)
 
     @Test

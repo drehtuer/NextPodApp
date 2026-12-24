@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database.repository
+package net.drehtuer.nextpod.core.database.repository
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import net.drehtuer.podsilo.core.database.dao.EpisodeLedgerDao
-import net.drehtuer.podsilo.core.database.toDomain
-import net.drehtuer.podsilo.core.database.toEntity
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LedgerFilterState
+import net.drehtuer.nextpod.core.database.dao.EpisodeLedgerDao
+import net.drehtuer.nextpod.core.database.toDomain
+import net.drehtuer.nextpod.core.database.toEntity
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LedgerFilterState
 
 /**
  * Room-backed [EpisodeLedgerRepository] + outbox. Reads only the ledger table; the joins a screen

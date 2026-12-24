@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -11,8 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
  * *Mark all as played*, on the **Downloaded** filter only.
@@ -45,7 +45,7 @@ internal fun MarkAllDialog(keys: List<String>, onEvent: (EpisodeListEvent) -> Un
         text = {
             Column {
                 Text(
-                    "They stay in your download folder — Podsilo never deletes files.",
+                    "They stay in your download folder — NextPod never deletes files.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import java.io.File
 import java.nio.file.Files
@@ -22,7 +22,7 @@ class AudioTagWriterTest {
                 ?.use { it.readBytes() }
         requireNotNull(bytes) { "missing fixture: audio/silence.mp3" }
 
-        val tempFile = Files.createTempFile("podsilo-tag-test", ".mp3").toFile()
+        val tempFile = Files.createTempFile("nextpod-tag-test", ".mp3").toFile()
         tempFile.deleteOnExit()
         tempFile.writeBytes(bytes)
         return tempFile
@@ -70,7 +70,7 @@ class AudioTagWriterTest {
 
     @Test
     fun `an unreadable file yields Failure, not an exception`() {
-        val notAudio = Files.createTempFile("podsilo-tag-test", ".mp3").toFile()
+        val notAudio = Files.createTempFile("nextpod-tag-test", ".mp3").toFile()
         notAudio.deleteOnExit()
         notAudio.writeBytes("this is not an mp3 file".toByteArray())
 
@@ -121,7 +121,7 @@ class AudioTagWriterTest {
 
     private fun copyOfFixture(name: String): File {
         val bytes = requireNotNull(javaClass.classLoader?.getResourceAsStream("audio/$name")?.use { it.readBytes() })
-        return Files.createTempFile("podsilo-tag-test", "." + name.substringAfterLast('.')).toFile().apply {
+        return Files.createTempFile("nextpod-tag-test", "." + name.substringAfterLast('.')).toFile().apply {
             deleteOnExit()
             writeBytes(bytes)
         }

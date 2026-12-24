@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionType
-import net.drehtuer.podsilo.core.model.port.GpodderException
-import net.drehtuer.podsilo.core.model.port.GpodderFailure
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionType
+import net.drehtuer.nextpod.core.model.port.GpodderException
+import net.drehtuer.nextpod.core.model.port.GpodderFailure
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

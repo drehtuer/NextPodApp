@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +21,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import net.drehtuer.podsilo.core.ui.ArtworkSize
-import net.drehtuer.podsilo.core.ui.LockupOrientation
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.PodsiloLockup
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.ArtworkSize
+import net.drehtuer.nextpod.core.ui.LockupOrientation
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.NextPodLockup
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
  * S1's chrome and its four empty states — every condition the home screen can be in that is not a
@@ -59,7 +59,7 @@ internal fun PodcastPausedBanner(status: QueueStatus.Paused, onEvent: (PodcastLi
         // action wraps to one word per line ("Choos / e / folder"), seen on the first device run.
         // A condition the queue is in, never user input to fix — the two icons are not
         // interchangeable (UI.adoc §18).
-        PodsiloIcon(PodsiloIcons.Warning, contentDescription = null)
+        NextPodIcon(NextPodIcons.Warning, contentDescription = null)
         Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         TextButton(
             onClick = { onEvent(PodcastListEvent.PausedBannerActionClicked) },
@@ -79,7 +79,7 @@ internal fun PodcastOfflineBanner() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PodsiloIcon(PodsiloIcons.Offline, contentDescription = null)
+        NextPodIcon(NextPodIcons.Offline, contentDescription = null)
         Text("No network connection", style = MaterialTheme.typography.bodyMedium)
     }
 }
@@ -119,11 +119,11 @@ private const val SHIMMER_ROWS = 3
 @Composable
 internal fun NotConfiguredState(onEvent: (PodcastListEvent) -> Unit) {
     CentredEmptyState(
-        message = "Podsilo follows the podcast subscriptions in your Nextcloud.",
+        message = "NextPod follows the podcast subscriptions in your Nextcloud.",
         actionLabel = "Connect Nextcloud",
         onAction = { onEvent(PodcastListEvent.ConnectNextcloudClicked) },
         // The only text-free instance of the lockup, so this is the one that announces itself.
-        leading = { PodsiloLockup(orientation = LockupOrientation.STACKED) },
+        leading = { NextPodLockup(orientation = LockupOrientation.STACKED) },
     )
 }
 
@@ -135,7 +135,7 @@ internal fun NoSubscriptionsState(onEvent: (PodcastListEvent) -> Unit) {
         message = "No subscriptions found — add feeds in Nextcloud.",
         actionLabel = "Refresh",
         onAction = { onEvent(PodcastListEvent.PullToRefresh) },
-        leading = { PodsiloIcon(PodsiloIcons.Empty, contentDescription = null) },
+        leading = { NextPodIcon(NextPodIcons.Empty, contentDescription = null) },
     )
 }
 

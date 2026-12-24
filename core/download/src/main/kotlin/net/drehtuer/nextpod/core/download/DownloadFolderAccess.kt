@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import android.content.Context
 import android.content.Intent
@@ -8,7 +8,7 @@ import android.net.Uri
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
 
 /** State of the user's download-folder grant. Re-derived from the system on every check, never cached. */
 sealed interface DownloadFolderState {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.work
+package net.drehtuer.nextpod.work
 
 import android.content.Context
 import androidx.work.Configuration
@@ -12,7 +12,7 @@ import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
-import net.drehtuer.podsilo.core.download.DownloadWorker
+import net.drehtuer.nextpod.core.download.DownloadWorker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -134,12 +134,12 @@ class WorkSchedulerTest {
 
         val all =
             infosFor(
-                net.drehtuer.podsilo.core.feed.FeedRefreshWorker
+                net.drehtuer.nextpod.core.feed.FeedRefreshWorker
                     .uniqueWorkName(null),
             )
         val one =
             infosFor(
-                net.drehtuer.podsilo.core.feed.FeedRefreshWorker
+                net.drehtuer.nextpod.core.feed.FeedRefreshWorker
                     .uniqueWorkName("https://example.org/feed.xml"),
             )
         assertEquals(1, all.size)

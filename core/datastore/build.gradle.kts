@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "net.drehtuer.podsilo.core.datastore"
+    namespace = "net.drehtuer.nextpod.core.datastore"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

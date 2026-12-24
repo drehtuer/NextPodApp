@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
 import java.time.Instant
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.EpisodeActionType
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.EpisodeActionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -139,7 +139,7 @@ class OutboundEpisodeActionTest {
     }
 
     /**
-     * What we send has to mean, to a second Podsilo device reading it back, what we meant: a download
+     * What we send has to mean, to a second NextPod device reading it back, what we meant: a download
      * or a skip is *handled*, an unplayed mark is not. Asserted through the real reading rule rather
      * than restated, so the two halves cannot drift apart.
      */

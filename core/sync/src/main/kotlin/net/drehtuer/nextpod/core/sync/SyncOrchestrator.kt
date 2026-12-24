@@ -1,28 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
 import java.io.IOException
 import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.SyncOutcome
-import net.drehtuer.podsilo.core.model.SyncState
-import net.drehtuer.podsilo.core.model.episodeKey
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.GpodderClient
-import net.drehtuer.podsilo.core.model.port.GpodderException
-import net.drehtuer.podsilo.core.model.port.GpodderFailure
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LedgerFilterState
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.SyncOutcome
+import net.drehtuer.nextpod.core.model.SyncState
+import net.drehtuer.nextpod.core.model.episodeKey
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.GpodderClient
+import net.drehtuer.nextpod.core.model.port.GpodderException
+import net.drehtuer.nextpod.core.model.port.GpodderFailure
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LedgerFilterState
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 
 /**
  * How far back the `since` cursor is rewound on every pull, in seconds — **one day**.

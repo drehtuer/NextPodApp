@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.material3.Icon
@@ -26,7 +26,7 @@ import com.composables.icons.lucide.R as LucideR
  * `painterResource`, which is why they are `Int`s and not `ImageVector`s. Everything UI.adoc §18
  * decided still holds; only the call site differs.
  */
-object PodsiloIcons {
+object NextPodIcons {
     /** Up navigation on S2, S4, S6, S7, S8. */
     @DrawableRes val Back: Int = LucideR.drawable.lucide_ic_arrow_left
 
@@ -51,7 +51,7 @@ object PodsiloIcons {
     /**
      * The **played** state badge and the mark-as-played swipe background.
      *
-     * Never playback: Podsilo does not play audio (README). It appears beside the word, never alone.
+     * Never playback: NextPod does not play audio (README). It appears beside the word, never alone.
      */
     @DrawableRes val Played: Int = LucideR.drawable.lucide_ic_play
 
@@ -98,7 +98,7 @@ object PodsiloIcons {
     // `server` was here, for S1's not-configured empty state. That state now leads with the brand
     // lockup instead (`UI.adoc` §C4.2), leaving the glyph with no call site — and this object is
     // an allow-list, not an inventory, so an entry nobody renders is an invitation to find it a job.
-    // The brand mark is deliberately *not* added in its place: it is not a glyph. See PodsiloLogo.kt.
+    // The brand mark is deliberately *not* added in its place: it is not a glyph. See NextPodLogo.kt.
 
     /** Filter-empty states. */
     @DrawableRes val Empty: Int = LucideR.drawable.lucide_ic_inbox
@@ -128,7 +128,7 @@ object PodsiloIcons {
  * (`UI.adoc` §12.12).
  */
 @Composable
-fun PodsiloIcon(
+fun NextPodIcon(
     @DrawableRes icon: Int,
     contentDescription: String?,
     modifier: Modifier = Modifier,

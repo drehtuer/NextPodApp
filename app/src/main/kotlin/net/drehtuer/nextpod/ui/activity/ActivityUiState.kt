@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui.activity
+package net.drehtuer.nextpod.ui.activity
 
 import java.time.Instant
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.feature.episodes.EpisodeUi
-import net.drehtuer.podsilo.feature.episodes.QueueStatus
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.feature.episodes.EpisodeUi
+import net.drehtuer.nextpod.feature.episodes.QueueStatus
 
 /**
  * S7 — activity (`UI.adoc` §B6). The one place that answers *what is the app doing, and
  * what is stuck?*
  *
  * @property recent the last ~20 delivered files. It exists to answer "did it actually land?" and
- *   nothing else — there is **no** delete, no open-file and no existence check. Podsilo is not a
+ *   nothing else — there is **no** delete, no open-file and no existence check. NextPod is not a
  *   file manager (README), and file presence must never drive logic (CLAUDE.md §11).
  */
 data class ActivityUiState(

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  The Podsilo brand mark, two-colour, for a light ground. Converted from
-  `assets/logos/podsilo-mark.svg` — Android renders no SVG at runtime, so the SVG is source
+  The NextPod brand mark, two-colour, for a light ground. Converted from
+  `assets/logos/nextpod-mark.svg` — Android renders no SVG at runtime, so the SVG is source
   material and this is the shipped asset (docs/UI_interface.md §17).
 
   Do NOT tint this drawable. Flattening the bars into the vessel destroys the figure; a surface that
-  needs one colour takes `ic_podsilo_mark_mono` instead (docs/logo.md §6). On ink and on the accent
-  field the mark is all-white — that is `ic_podsilo_mark_inverse`, which `PodsiloMark` selects.
+  needs one colour takes `ic_nextpod_mark_mono` instead (docs/logo.md §6). On ink and on the accent
+  field the mark is all-white — that is `ic_nextpod_mark_inverse`, which `NextPodMark` selects.
 
   Geometry is docs/logo.md §1: a 100-unit square, 10-unit stroke, no curve and no radius anywhere,
   so the mark's stroke and a 2 dp app-bar rule read as the same weight.

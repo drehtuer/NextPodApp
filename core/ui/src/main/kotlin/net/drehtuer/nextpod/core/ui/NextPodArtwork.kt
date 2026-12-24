@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -35,7 +35,7 @@ import coil3.compose.AsyncImage
  * @param title the podcast (or episode) name, used for the monogram letter and the description.
  */
 @Composable
-fun PodsiloArtwork(url: String?, title: String, modifier: Modifier = Modifier, size: Dp = ArtworkSize) {
+fun NextPodArtwork(url: String?, title: String, modifier: Modifier = Modifier, size: Dp = ArtworkSize) {
     val description = "cover art for $title"
 
     // The monogram is drawn *underneath* and the image on top of it, rather than the image having

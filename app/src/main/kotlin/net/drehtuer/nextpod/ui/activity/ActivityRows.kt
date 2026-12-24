@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui.activity
+package net.drehtuer.nextpod.ui.activity
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +21,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
-import net.drehtuer.podsilo.feature.episodes.EpisodeUi
-import net.drehtuer.podsilo.feature.episodes.FailureRemedy
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.feature.episodes.EpisodeUi
+import net.drehtuer.nextpod.feature.episodes.FailureRemedy
 
 /**
  * S7's four kinds of row. Split from the screen because the screen's job is which groups exist and
@@ -131,7 +131,7 @@ internal fun DeliveredRow(delivered: DeliveredUi, onEvent: (ActivityEvent) -> Un
             .padding(RowPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        PodsiloIcon(PodsiloIcons.Check, contentDescription = null)
+        NextPodIcon(NextPodIcons.Check, contentDescription = null)
         Column {
             Text(delivered.fileName, style = MaterialTheme.typography.bodyMedium)
             delivered.folderLabel?.let {

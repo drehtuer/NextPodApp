@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
@@ -9,10 +9,10 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LoginFlowException
-import net.drehtuer.podsilo.core.model.port.LoginFlowFailure
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LoginFlowException
+import net.drehtuer.nextpod.core.model.port.LoginFlowFailure
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
@@ -20,7 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import java.time.Instant
-import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
+import net.drehtuer.nextpod.core.ui.NEXTPOD_MARK_TEST_TAG
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -71,7 +71,7 @@ class LogoRenderConformanceTest {
      * distinguishes a drawn figure from an empty box, and it is the one Robolectric cannot answer.
      */
     private fun assertMarkActuallyDrew(name: String) {
-        val bitmap = compose.onNodeWithTag(PODSILO_MARK_TEST_TAG).captureToImage().asAndroidBitmap()
+        val bitmap = compose.onNodeWithTag(NEXTPOD_MARK_TEST_TAG).captureToImage().asAndroidBitmap()
         save(name, bitmap)
 
         assertTrue("the mark rendered at zero size", bitmap.width > 0 && bitmap.height > 0)
@@ -99,7 +99,7 @@ class LogoRenderConformanceTest {
     @Test
     fun theAppBarMarkIsDrawnOnADarkSurfaceToo() {
         // §1: on ink the whole mark is white. The two-colour build's vessel would be invisible here,
-        // so this is the assertion that the luminance switch in `PodsiloMark` picked the other
+        // so this is the assertion that the luminance switch in `NextPodMark` picked the other
         // drawable — on a real canvas, where "invisible" is a pixel fact rather than a code path.
         s1(PodcastListUiState(content = PodcastListUiState.Content.Feeds(emptyList())), dark = true)
 
@@ -113,7 +113,7 @@ class LogoRenderConformanceTest {
         // at.
         s1(PodcastListUiState(content = PodcastListUiState.Content.NotConfigured))
 
-        compose.onAllNodesWithTag(PODSILO_MARK_TEST_TAG).assertCountEquals(2)
+        compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG).assertCountEquals(2)
         save("s1-first-run-light", compose.onRoot().captureToImage().asAndroidBitmap())
     }
 
@@ -143,7 +143,7 @@ class LogoRenderConformanceTest {
             ),
         )
 
-        compose.onAllNodesWithTag(PODSILO_MARK_TEST_TAG).assertCountEquals(1)
+        compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG).assertCountEquals(1)
         save("s1-populated-light", compose.onRoot().captureToImage().asAndroidBitmap())
     }
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,24 +18,24 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.EpochTime
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.ArchiveFailure
-import net.drehtuer.podsilo.core.model.port.ArchiveOutcome
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.BulkScopeKind
-import net.drehtuer.podsilo.core.model.port.DatabaseArchive
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LedgerFilterState
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.EpochTime
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.ArchiveFailure
+import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.BulkScopeKind
+import net.drehtuer.nextpod.core.model.port.DatabaseArchive
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LedgerFilterState
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
 
 /** Matches the episode screens' grace period, so navigating away and back does not restart queries. */
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
@@ -145,7 +145,7 @@ class SettingsViewModel(
             is SettingsEvent.BulkPreviewRequested -> viewModelScope.launch { preview(event.scope) }
             SettingsEvent.BulkConfirmed -> viewModelScope.launch { applyBulk() }
             SettingsEvent.BulkCancelled -> pendingBulk.value = null
-            SettingsEvent.SourceCodeClicked -> emit(SettingsEffect.OpenUrl(PODSILO_REPOSITORY_URL))
+            SettingsEvent.SourceCodeClicked -> emit(SettingsEffect.OpenUrl(NEXTPOD_REPOSITORY_URL))
             SettingsEvent.ExportDatabaseClicked -> emit(SettingsEffect.CreateBackupFile(backupFileName()))
             SettingsEvent.RestoreDatabaseClicked -> viewModelScope.launch { requestRestore() }
             SettingsEvent.RestoreCancelled -> archiveUi.update { it.copy(confirmingRestore = false) }
@@ -227,7 +227,7 @@ class SettingsViewModel(
      * Dated, so successive backups sit next to each other in the file picker instead of one
      * silently replacing the last. The picker still lets the user rename it.
      */
-    private fun backupFileName(): String = "podsilo-backup-${LocalDate.now(clock.withZone(zone))}.zip"
+    private fun backupFileName(): String = "nextpod-backup-${LocalDate.now(clock.withZone(zone))}.zip"
 
     private suspend fun runArchive(operation: suspend () -> ArchiveOutcome) {
         archiveUi.update { it.copy(busy = true) }
@@ -237,7 +237,7 @@ class SettingsViewModel(
     }
 
     /**
-     * Failures name the next step rather than the exception: "not a Podsilo backup" and "update the
+     * Failures name the next step rather than the exception: "not a NextPod backup" and "update the
      * app" are different instructions, and an error the user cannot act on is noise.
      */
     private fun ArchiveOutcome.message(): String = when (this) {
@@ -247,8 +247,8 @@ class SettingsViewModel(
             "Restored ${contents.feeds} podcasts and ${contents.ledgerRows} handled episodes."
         is ArchiveOutcome.Failed ->
             when (reason) {
-                ArchiveFailure.NOT_AN_ARCHIVE -> "That file isn't a Podsilo backup."
-                ArchiveFailure.NEWER_SCHEMA -> "That backup was made by a newer Podsilo. Update the app first."
+                ArchiveFailure.NOT_AN_ARCHIVE -> "That file isn't a NextPod backup."
+                ArchiveFailure.NEWER_SCHEMA -> "That backup was made by a newer NextPod. Update the app first."
                 ArchiveFailure.UNREADABLE -> "That backup couldn't be read. Nothing was changed."
                 ArchiveFailure.WRITE_FAILED -> "The backup couldn't be written."
             }
@@ -339,9 +339,9 @@ class SettingsViewModel(
 
     private data class Preferences(
         val allowMobileData: Boolean,
-        val swipeMapping: net.drehtuer.podsilo.core.model.port.SwipeMapping,
+        val swipeMapping: net.drehtuer.nextpod.core.model.port.SwipeMapping,
         val olderThan: OlderThan,
-        val theme: net.drehtuer.podsilo.core.model.port.ThemePreference,
+        val theme: net.drehtuer.nextpod.core.model.port.ThemePreference,
     )
 }
 

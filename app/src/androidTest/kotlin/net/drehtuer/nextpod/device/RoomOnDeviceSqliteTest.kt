@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.device
+package net.drehtuer.nextpod.device
 
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.database.PODSILO_MIGRATIONS
-import net.drehtuer.podsilo.core.database.PodsiloDatabase
-import net.drehtuer.podsilo.core.database.entity.EpisodeEntity
-import net.drehtuer.podsilo.core.database.entity.EpisodeLedgerEntity
-import net.drehtuer.podsilo.core.database.entity.FeedEntity
+import net.drehtuer.nextpod.core.database.NEXTPOD_MIGRATIONS
+import net.drehtuer.nextpod.core.database.NextPodDatabase
+import net.drehtuer.nextpod.core.database.entity.EpisodeEntity
+import net.drehtuer.nextpod.core.database.entity.EpisodeLedgerEntity
+import net.drehtuer.nextpod.core.database.entity.FeedEntity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -35,7 +35,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class RoomOnDeviceSqliteTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
-    private lateinit var db: PodsiloDatabase
+    private lateinit var db: NextPodDatabase
     private lateinit var file: File
 
     @Before
@@ -45,8 +45,8 @@ class RoomOnDeviceSqliteTest {
         file = File.createTempFile("device-schema", ".db", context.cacheDir)
         db =
             Room
-                .databaseBuilder(context, PodsiloDatabase::class.java, file.absolutePath)
-                .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
+                .databaseBuilder(context, NextPodDatabase::class.java, file.absolutePath)
+                .apply { NEXTPOD_MIGRATIONS.forEach { addMigrations(it) } }
                 .build()
     }
 

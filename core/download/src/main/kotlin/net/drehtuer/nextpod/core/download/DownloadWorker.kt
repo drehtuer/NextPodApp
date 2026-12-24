@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import android.content.Context
 import android.content.pm.ServiceInfo
@@ -22,19 +22,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
 
 /** 1 Hz — one tick drives the notification *and* `WorkInfo.progress`, so they cannot disagree. */
 private const val PROGRESS_INTERVAL_MS = 1_000L
@@ -352,10 +352,10 @@ constructor(
 
         private const val MILLIS_PER_SECOND = 1_000L
 
-        private const val EPISODE_TAG_PREFIX = "podsilo-download-episode:"
+        private const val EPISODE_TAG_PREFIX = "nextpod-download-episode:"
 
         /** One unique work item per episode, so a double tap can't start two downloads of the same file. */
-        fun uniqueWorkName(episodeKey: String): String = "podsilo-download:$episodeKey"
+        fun uniqueWorkName(episodeKey: String): String = "nextpod-download:$episodeKey"
 
         /**
          * The tag that lets an observer map a `WorkInfo` back to its episode.

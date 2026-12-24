@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.naming.DefaultNamingTemplateEngine
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.naming.DefaultNamingTemplateEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

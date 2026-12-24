@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import androidx.room.Room
 import java.time.Clock
@@ -9,10 +9,10 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.drehtuer.podsilo.core.database.dao.LogDao
-import net.drehtuer.podsilo.core.database.repository.LogRepositoryImpl
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.database.dao.LogDao
+import net.drehtuer.nextpod.core.database.repository.LogRepositoryImpl
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,7 +26,7 @@ import org.robolectric.RuntimeEnvironment
 /** S8's backing store: the collapse rule, eviction, and the promise that no credential is ever written. */
 @RunWith(RobolectricTestRunner::class)
 class LogRepositoryTest {
-    private lateinit var db: PodsiloDatabase
+    private lateinit var db: NextPodDatabase
     private var now = Instant.parse("2026-08-01T12:00:00Z")
 
     private val log by lazy {
@@ -48,7 +48,7 @@ class LogRepositoryTest {
     fun setUp() {
         db =
             Room
-                .inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), PodsiloDatabase::class.java)
+                .inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), NextPodDatabase::class.java)
                 .build()
     }
 
@@ -209,7 +209,7 @@ class LogRepositoryTest {
         log.record(
             NewLogEntry(
                 category = LogCategory.AUTH,
-                message = "Sync failed for https://podsilo:$appPassword@cloud.example.org",
+                message = "Sync failed for https://nextpod:$appPassword@cloud.example.org",
                 detail = "Authorization: Basic cG9kc2lsbzphQmNEMw==",
             ),
         )
@@ -235,7 +235,7 @@ class LogRepositoryTest {
             log.record(
                 NewLogEntry(
                     category = LogCategory.AUTH,
-                    message = "Sync failed for https://podsilo:secret-pw@cloud.example.org",
+                    message = "Sync failed for https://nextpod:secret-pw@cloud.example.org",
                 ),
             )
         }

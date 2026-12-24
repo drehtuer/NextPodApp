@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.datastore
+package net.drehtuer.nextpod.core.datastore
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.security.KeyStore
@@ -72,7 +72,7 @@ class KeystoreAppPasswordCipherTest {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         assertTrue(
             "the key is not in the Android Keystore, so it is not hardware-backed",
-            keyStore.containsAlias("podsilo_nextcloud_app_password"),
+            keyStore.containsAlias("nextpod_nextcloud_app_password"),
         )
     }
 

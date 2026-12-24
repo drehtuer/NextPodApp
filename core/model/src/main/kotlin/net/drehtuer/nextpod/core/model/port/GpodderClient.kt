@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 /**
- * Port for the three GPodder endpoints Podsilo actually calls. Implemented in `:core:gpodder`
+ * Port for the three GPodder endpoints NextPod actually calls. Implemented in `:core:gpodder`
  * (Retrofit/OkHttp). `subscription_change/create` — the fourth endpoint the API exposes — is
  * permanently out of scope and has deliberately no method here (CLAUDE.md §1/§5): the app is a
  * read-only follower of the server's subscription list.
@@ -91,7 +91,7 @@ enum class EpisodeActionType { DOWNLOAD, PLAY, DELETE, NEW }
 
 /**
  * One entry in the GPodder episode-action log — either outbound (built from an
- * [net.drehtuer.podsilo.core.model.EpisodeLedgerRow]) or inbound (received from
+ * [net.drehtuer.nextpod.core.model.EpisodeLedgerRow]) or inbound (received from
  * [GpodderClient.fetchEpisodeActions]).
  *
  * @property podcast Feed URL (`Feed.url` / `EpisodeLedgerRow.feedUrl`).
@@ -101,7 +101,7 @@ enum class EpisodeActionType { DOWNLOAD, PLAY, DELETE, NEW }
  *   the two confused doesn't crash anything, it silently breaks incremental sync (CLAUDE.md §11).
  * @property started `PLAY` only: playback start position, in seconds.
  * @property position `PLAY` only: playback stop position, in seconds. `position == total` encodes
- *   "fully played" — see `docs/decisions/` for Podsilo's skip-as-`PLAY` convention.
+ *   "fully played" — see `docs/decisions/` for NextPod's skip-as-`PLAY` convention.
  * @property total `PLAY` only: episode duration, in seconds.
  */
 data class EpisodeAction(

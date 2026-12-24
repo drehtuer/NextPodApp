@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -33,13 +33,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.ui.MinRowHeight
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloArtwork
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.ui.MinRowHeight
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodArtwork
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
  * One episode row and everything it renders — split from the screen because a Compose file is a
@@ -103,14 +103,14 @@ internal fun EpisodeRow(
         // the ordinary list keeps its artwork-first anatomy; `square`/`square-check` have been on
         // §18's allow-list for exactly this since it was written, with no call site until now.
         if (inSelectionMode) {
-            PodsiloIcon(
-                icon = if (selected) PodsiloIcons.Checked else PodsiloIcons.Unchecked,
+            NextPodIcon(
+                icon = if (selected) NextPodIcons.Checked else NextPodIcons.Unchecked,
                 contentDescription = if (selected) "Selected" else "Not selected",
             )
         }
         // Leading artwork, per UI.adoc §5's row anatomy — the episode's own image when the feed
         // supplied one, otherwise the podcast's. `EpisodeUi.artworkUrl` already resolves that.
-        PodsiloArtwork(url = episode.artworkUrl, title = episode.title)
+        NextPodArtwork(url = episode.artworkUrl, title = episode.title)
         EpisodeRowBody(episode, zone, Modifier.weight(1f))
         // Trailing `⋮`, closing §5's row anatomy. Hidden in selection mode, where the row's job is
         // to be selected and a per-row menu would compete with the selection bar's actions.
@@ -141,7 +141,7 @@ private fun EpisodeOverflow(episode: EpisodeUi, onEvent: (EpisodeListEvent) -> U
         onClick = { expanded = true },
         modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
     ) {
-        PodsiloIcon(PodsiloIcons.Overflow, contentDescription = "Actions for ${episode.title}")
+        NextPodIcon(NextPodIcons.Overflow, contentDescription = "Actions for ${episode.title}")
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         episode.actions.forEach { action ->
@@ -197,7 +197,7 @@ private fun EpisodeRowBody(episode: EpisodeUi, zone: ZoneId, modifier: Modifier 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                episode.statusIcon()?.let { PodsiloIcon(it, contentDescription = null) }
+                episode.statusIcon()?.let { NextPodIcon(it, contentDescription = null) }
                 Text(
                     status,
                     style = MaterialTheme.typography.bodySmall,

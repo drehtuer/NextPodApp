@@ -71,11 +71,11 @@ below differ enormously in how well-proven they are.
 
 | *Tier 2 -- emulator booting in-container*
 | ✅ *Verified*
-| 2026-08-02: `scripts/emulator-start.sh` creates + boots `podsilo-ci` headless in ~28 s from nothing
+| 2026-08-02: `scripts/emulator-start.sh` creates + boots `nextpod-ci` headless in ~28 s from nothing
 
 | *Tier 2 -- `connectedAndroidTest`*
 | ✅ *Verified*
-| 2026-08-02: 6 tests green on `podsilo-ci(AVD) - 15` across `:app` and `:feature:episodes`
+| 2026-08-02: 6 tests green on `nextpod-ci(AVD) - 15` across `:app` and `:feature:episodes`
 
 | *Tier 3 -- a real device over adb from the container*
 | ✅ *Verified*
@@ -111,7 +111,7 @@ below differ enormously in how well-proven they are.
 
 | `KeystoreAppPasswordCipher` round-trip
 | ✅ *Verified*
-| 2026-08-02: 6 instrumented tests green on `podsilo-ci(AVD)`, incl. a second instance decrypting the first's output (architecture §2)
+| 2026-08-02: 6 instrumented tests green on `nextpod-ci(AVD)`, incl. a second instance decrypting the first's output (architecture §2)
 
 | `SafDownloadTarget` (the actual SAF write)
 | ✅ *Verified on hardware*
@@ -151,7 +151,7 @@ below differ enormously in how well-proven they are.
 
 | *The documentation site, deployed*
 | ✅ *Verified*
-| 2026-08-23, first push to `main` after #107: `deploy` green in 10s and the site answers at https://drehtuer.github.io/podsiloApp[drehtuer.github.io/podsiloApp] -- 20 pages in the sitemap, and the diagrams are served as site assets, so nothing points at the build-time Kroki
+| 2026-08-23, first push to `main` after #107: `deploy` green in 10s and the site answers at https://drehtuer.github.io/NextPodApp[drehtuer.github.io/NextPodApp] -- 20 pages in the sitemap, and the diagrams are served as site assets, so nothing points at the build-time Kroki
 |===
 
 *In short: Tier 1 is the everyday path, Tier 2 covers what cannot run headless, and Tier 3 works
@@ -169,8 +169,8 @@ Assuming the <<3-host-prerequisites-windows-wsl2-docker,host prerequisites>> are
 
 [,bash]
 ----
-git clone https://github.com/drehtuer/podsiloApp.git
-cd podsiloApp
+git clone https://github.com/drehtuer/NextPodApp.git
+cd NextPodApp
 code .          # then: "Reopen in Container" when VS Code offers it
 ----
 
@@ -293,7 +293,7 @@ bind mount, so that would change it on the host too. It is builder's only sudo r
 the container needs belongs in `.devcontainer/Dockerfile`.
 
 The volumes start out owned by builder. `android-user` (`~/.android`: AVDs, adb keys) is the same
-for every repository on the shared images. `podsilo-gradle` (`~/.gradle`) is this repository's own:
+for every repository on the shared images. `nextpod-gradle` (`~/.gradle`) is this repository's own:
 Gradle releases a cache lock only when the holder hears a request over UDP on localhost, and each
 container has its own localhost, so a Gradle home shared with another devcontainer makes parallel
 builds wait and fail with "Timeout waiting to lock". Until 2026-11 it was the shared `gradle-cache`.
@@ -389,7 +389,7 @@ git ls-files -z '*.adoc' | xargs -0 -r asciidoctor --failure-level=WARN -o /dev/
 |===
 
 The 3 skips are `OpodsyncIntegrationTest`, which self-skips via JUnit's `assumeTrue` unless
-`PODSILO_OPODSYNC_URL` is set. That is deliberate: CLAUDE.md §7 requires Tier 1 to be offline and
+`NEXTPOD_OPODSYNC_URL` is set. That is deliberate: CLAUDE.md §7 requires Tier 1 to be offline and
 deterministic, so `./gradlew test` must never need a server running. See <<7-the-opodsync-test-sync-server,§7>>.
 
 ⚠️ *Caveat on the word "verified":* that run happened in an already-provisioned container with a
@@ -586,7 +586,7 @@ Three things follow from choosing Antora, and the first is a real cost:
   inside the zip (`~/.cache/antora/ui/*.zip`).
 
 *Publishing is `.github/workflows/docs.yml`*, and the site is at
-https://drehtuer.github.io/podsiloApp[drehtuer.github.io/podsiloApp]. Pages' own build step only knows
+https://drehtuer.github.io/NextPodApp[drehtuer.github.io/NextPodApp]. Pages' own build step only knows
 Jekyll, so AsciiDoc has to arrive as a finished artifact: the workflow installs the same two npm
 packages the container carries, runs Kroki as a pair of service containers, builds, and uploads
 `build/site/` for `deploy-pages`. Three things about it are worth knowing before touching it:
@@ -671,7 +671,7 @@ Boot takes ≈28 s on this host despite the nested-virtualisation warning.
 used to produce an AVD the emulator rejected with:
 
 ----
-Error: Missing system image for Google APIs x86_64 podsilo-test.
+Error: Missing system image for Google APIs x86_64 nextpod-test.
 ----
 
 The system image was installed all along. The cause was that the old image kept the command-line
@@ -836,14 +836,14 @@ own uninstall/reinstall is what removes the grant -- so the six tests covering t
 were the six that never ran. The sequence that works:
 
 . `./scripts/device-test.sh` once. It installs the app and reports the six skips as usual.
-. Open Podsilo on the phone and pick a download folder (S1's *Choose folder*, or Settings).
+. Open NextPod on the phone and pick a download folder (S1's *Choose folder*, or Settings).
 . Re-run just the instrumentation, *without* reinstalling -- the install is what would take the
 grant away again:
 +
 [,bash]
 ----
 adb shell am instrument -w -r \
-    net.drehtuer.podsilo.test/androidx.test.runner.AndroidJUnitRunner
+    net.drehtuer.nextpod.test/androidx.test.runner.AndroidJUnitRunner
 ----
 
 That ordering is the whole trick, and it is why this had never been done: any run that starts with
@@ -945,14 +945,14 @@ opodsync comes up as a *sibling* container on the host daemon, not a child. With
 it is reachable at `+http://localhost:8080+` from inside the dev container with no host-IP lookup.
 
 The entrypoint seeds a test user on first boot by calling opodsync's own `GPodder::subscribe()`, so
-no manual registration is needed. Defaults are `podsilo` / `podsilo-test-password`; override via
+no manual registration is needed. Defaults are `nextpod` / `nextpod-test-password`; override via
 `.env` (copy `.env.example`, which is gitignored -- CLAUDE.md §4 forbids secrets in git).
 
 Run the opt-in integration test:
 
 [,bash]
 ----
-PODSILO_OPODSYNC_URL=http://localhost:8080 \
+NEXTPOD_OPODSYNC_URL=http://localhost:8080 \
   ./gradlew :core:gpodder:test --tests '*OpodsyncIntegrationTest*'
 ----
 
@@ -1360,11 +1360,11 @@ paired once stays paired; only the port moves.
 | Build | File | What it is
 
 | `./gradlew assembleDebug`
-| `app/build/outputs/apk/debug/podsilo-<version>-debug.apk`
+| `app/build/outputs/apk/debug/nextpod-<version>-debug.apk`
 | Debuggable, unminified, ~58 MB. Signed with AGP's debug keystore, so it installs as-is. *This is the sideload build.*
 
 | `./gradlew assembleRelease`
-| `app/build/outputs/apk/release/podsilo-<version>.apk`
+| `app/build/outputs/apk/release/nextpod-<version>.apk`
 | R8-minified and resource-shrunk, ~4.8 MB. Signed *only* if a keystore is configured (below); unsigned APKs cannot be installed.
 |===
 
@@ -1442,8 +1442,8 @@ outright, so a key dropped in there under any name is covered; the older `*.jks`
 
 ----
 keystore/
-  podsilo-release.jks     the real signing key — irreplaceable, back it up
-  podsilo-debug.jks       the shared debug key — regenerable, not a secret
+  nextpod-release.jks     the real signing key — irreplaceable, back it up
+  nextpod-debug.jks       the shared debug key — regenerable, not a secret
   keystore.properties     credentials for both
 ----
 
@@ -1456,11 +1456,15 @@ signature.
 [,bash]
 ----
 keytool -genkeypair -v \
-  -keystore keystore/podsilo-release.jks \
+  -keystore keystore/nextpod-release.jks \
   -alias podsilo \
   -keyalg RSA -keysize 4096 -validity 10000 \
-  -dname "CN=Podsilo, O=drehtuer, C=DE"
+  -dname "CN=NextPod, O=drehtuer, C=DE"
 ----
+
+The alias says `podsilo` because the author's key is older than the app's name. A key is not renamed: its
+certificate is the app's identity (`decisions/0033`). With a new key, any alias will do, as long as
+`keystore.properties` and the secret name the same one.
 
 === Creating the debug keystore
 
@@ -1478,11 +1482,11 @@ accepting that everyone sharing it has to uninstall once.
 [,bash]
 ----
 keytool -genkeypair -v \
-  -keystore keystore/podsilo-debug.jks \
+  -keystore keystore/nextpod-debug.jks \
   -alias androiddebugkey \
   -keyalg RSA -keysize 4096 -validity 10000 \
   -storepass android -keypass android \
-  -dname "CN=Podsilo Debug, O=drehtuer, C=DE"
+  -dname "CN=NextPod Debug, O=drehtuer, C=DE"
 ----
 
 === `keystore/keystore.properties`
@@ -1492,12 +1496,12 @@ works from the dev container and the host -- they do not agree on absolute paths
 
 [,properties]
 ----
-storeFile=keystore/podsilo-release.jks
+storeFile=keystore/nextpod-release.jks
 storePassword=…
 keyAlias=podsilo
 keyPassword=…
 
-debugStoreFile=keystore/podsilo-debug.jks
+debugStoreFile=keystore/nextpod-debug.jks
 debugStorePassword=android
 debugKeyAlias=androiddebugkey
 debugKeyPassword=android
@@ -1511,8 +1515,8 @@ back to AGP's generated keystore, which is what this project did before a debug 
 [WARNING]
 ====
 *Introducing the debug key is a one-time uninstall.* An existing debug install was signed with AGP's
-per-machine keystore, so the first build signed with `podsilo-debug.jks` will be refused with
-`INSTALL_FAILED_UPDATE_INCOMPATIBLE`. `adb uninstall net.drehtuer.podsilo` first -- *which erases the
+per-machine keystore, so the first build signed with `nextpod-debug.jks` will be refused with
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE`. `adb uninstall net.drehtuer.nextpod` first -- *which erases the
 episode ledger, the Nextcloud login and the SAF folder grant.* Export a backup from Settings
 (`UI.adoc` §7) before doing it. This is paid once, and is the whole point: after it, debug builds
 from any machine holding the key interchange freely.
@@ -1525,34 +1529,34 @@ The workflow reads the same values from environment variables, populated from re
 |===
 | Secret | Value
 
-| `PODSILO_KEYSTORE_BASE64`
-| `base64 -w0 podsilo-release.jks` -- see the warning below
+| `NEXTPOD_KEYSTORE_BASE64`
+| `base64 -w0 nextpod-release.jks` -- see the warning below
 
-| `PODSILO_KEYSTORE_PASSWORD`
+| `NEXTPOD_KEYSTORE_PASSWORD`
 | `storePassword`
 
-| `PODSILO_KEY_ALIAS`
+| `NEXTPOD_KEY_ALIAS`
 | `podsilo`
 
-| `PODSILO_KEY_PASSWORD`
+| `NEXTPOD_KEY_PASSWORD`
 | `keyPassword`
 
-| `PODSILO_DEBUG_KEYSTORE_BASE64`
-| `base64 -w0 keystore/podsilo-debug.jks`
+| `NEXTPOD_DEBUG_KEYSTORE_BASE64`
+| `base64 -w0 keystore/nextpod-debug.jks`
 
-| `PODSILO_DEBUG_KEYSTORE_PASSWORD`
+| `NEXTPOD_DEBUG_KEYSTORE_PASSWORD`
 | `android`
 
-| `PODSILO_DEBUG_KEY_ALIAS`
+| `NEXTPOD_DEBUG_KEY_ALIAS`
 | `androiddebugkey`
 
-| `PODSILO_DEBUG_KEY_PASSWORD`
+| `NEXTPOD_DEBUG_KEY_PASSWORD`
 | `android`
 |===
 
 Both keystores are decoded into `$RUNNER_TEMP` for the length of the job and die with the runner.
 
-*The four `PODSILO_DEBUG_*` values are carried as secrets for symmetry, not because they are
+*The four `NEXTPOD_DEBUG_*` values are carried as secrets for symmetry, not because they are
 sensitive.* Only the first has to be: the alias and both passwords are the published Android debug
 convention, and are written out in full above precisely so that nobody reading the secret list
 mistakes them for the release credentials. Rotating them protects nothing.
@@ -1581,7 +1585,7 @@ real build and then refuses to install is worse than a missing file.
 
 === A CI-built debug APK was a one-way door, and no longer is
 
-*Fixed on 2026-09-12 by giving CI the project debug key* (`PODSILO_DEBUG_KEYSTORE_BASE64`, above).
+*Fixed on 2026-09-12 by giving CI the project debug key* (`NEXTPOD_DEBUG_KEYSTORE_BASE64`, above).
 A debug APK from a GitHub Release now carries the same signature as one built in this container or on
 the host, so the three interchange in place. The section is kept because the failure it describes is
 what you will see if that secret is ever removed, mis-encoded, or absent on a fork -- and because it
@@ -1589,7 +1593,7 @@ is the reason the debug key exists at all.
 
 What it used to do, and still does without the secret: AGP signs debug builds with
 `~/.android/debug.keystore`, which is *generated per machine* -- so the
-`podsilo-<version>-debug.apk` attached to a GitHub Release carried the _runner's_ keystore, not yours
+`nextpod-<version>-debug.apk` attached to a GitHub Release carried the _runner's_ keystore, not yours
 and not this container's:
 
  $ apksigner verify --print-certs installed.apk
@@ -1600,7 +1604,7 @@ Nothing built anywhere else can upgrade it in place -- not a local debug build, 
 and the failure names the symptom rather than the cause:
 
 ----
-INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package net.drehtuer.podsilo
+INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package net.drehtuer.nextpod
 signatures do not match newer version; ignoring!
 ----
 
@@ -1621,9 +1625,9 @@ link. When it hangs:
 
 [,bash]
 ----
-adb push app/build/outputs/apk/release/podsilo-<version>.apk /data/local/tmp/podsilo.apk
-adb shell pm install -r -g /data/local/tmp/podsilo.apk
-adb shell rm /data/local/tmp/podsilo.apk
+adb push app/build/outputs/apk/release/nextpod-<version>.apk /data/local/tmp/nextpod.apk
+adb shell pm install -r -g /data/local/tmp/nextpod.apk
+adb shell rm /data/local/tmp/nextpod.apk
 ----
 
 Same failure family as the UTP installer problem in <<the-device-test-set,§6>>, and the same fix.
@@ -1747,7 +1751,7 @@ at least 37.1; `targetSdk` takes no minor level and stays 37
 | `kroki` + `kroki-mermaid`, self-hosted. Renders the 26 Mermaid diagrams at build time
 |===
 
-Persisted as named Docker volumes: `podsilo-gradle` (`~/.gradle`, this repository's own) and
+Persisted as named Docker volumes: `nextpod-gradle` (`~/.gradle`, this repository's own) and
 `android-user` (`~/.android`: AVDs, adb keys, the debug keystore, shared with every other
 repository on the same images).
 The SDK is in the image, not a volume. Claude Code is not in the container at all: it runs on the

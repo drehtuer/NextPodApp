@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-= CLAUDE.adoc -- Podsilo
+= CLAUDE.adoc -- NextPod
 :idprefix:
 :idseparator: -
 
@@ -13,13 +13,14 @@ written as "CLAUDE.md §4", in the documents and in code comments -- mean §4 of
 
 == 1. What we are building
 
-*Podsilo* is an Android *podcast catcher* -- it subscribes to feeds, downloads episodes into a
+*NextPod* is an Android *podcast catcher* -- it subscribes to feeds, downloads episodes into a
 user-chosen folder, and syncs state with a self-hosted Nextcloud instance. It deliberately does
 *not* play audio. The user picks whatever audio player they like and points it at the download
 folder.
 
 Think of it as a silo: episodes flow in from feeds, pool in a folder the user controls, and are
-consumed by something else entirely.
+consumed by something else entirely. That is where its first name, Podsilo, came from; the app was
+renamed with version 0.8.0 (`decisions/0033`).
 
 === Must have
 
@@ -238,7 +239,7 @@ the wrapper.
 * `git`, `curl`, `unzip`, `ca-certificates`, `ripgrep`.
 * Persist `~/.gradle` and `~/.android` as named Docker volumes so rebuilds don't re-download
 gigabytes. Since `decisions/0031` the SDK is in the image. `~/.gradle` is this repository's own volume
-(`podsilo-gradle`): Gradle's lock handoff does not cross containers, so a shared one blocks
+(`nextpod-gradle`): Gradle's lock handoff does not cross containers, so a shared one blocks
 parallel builds. `android-user` is shared with the other repositories on the same image.
 
 === Host environment: Windows + WSL2 + Docker
@@ -525,7 +526,7 @@ the skip action on missing metadata, and do not invent a plausible-looking durat
 * [.line-through]#*`PLAY` is not emitted on download.*# *Amended 2026-08-14 (`decisions/0023`): a
 successful download emits `DOWNLOAD` _and_ `PLAY`.* The original rule reasoned that a `PLAY` the
 user did not perform asserts something untrue and can trigger auto-delete elsewhere. What it did
-not account for is that on this setup a download _is_ the end of the episode's life in Podsilo --
+not account for is that on this setup a download _is_ the end of the episode's life in NextPod --
 the file goes to a player that never reports back -- and that Nextcloud discards `DOWNLOAD` on
 arrival (`decisions/0008`), so a downloaded episode stayed new in every other client for ever.
 The author ruled that this is a bug rather than a design property.
@@ -816,7 +817,7 @@ Test round-tripping explicitly; getting this wrong silently breaks incremental s
 look like "sync just doesn't work".
  ** *Correction (verified Tier 3, `decisions/0009`):* this file originally said the per-action
 timestamp carries _no_ timezone offset (`2009-12-12T09:00:00`). That is no longer true of either
-reference server -- `nextcloud-gpodder` emits `+00:00`, `opodsync` emits `Z`. Podsilo parses all
+reference server -- `nextcloud-gpodder` emits `+00:00`, `opodsync` emits `Z`. NextPod parses all
 three forms and emits the bare one, which both servers read as UTC. Parse into an
 `OffsetDateTime`, never a `LocalDateTime`, which silently discards the offset.
 * *Server `timestamp` values are the server's clock, not ours.* Persist the `timestamp` the server

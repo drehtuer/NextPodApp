@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import android.content.Context
 import android.net.Uri
@@ -15,10 +15,10 @@ import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import net.drehtuer.podsilo.core.model.port.ArchiveContents
-import net.drehtuer.podsilo.core.model.port.ArchiveFailure
-import net.drehtuer.podsilo.core.model.port.ArchiveOutcome
-import net.drehtuer.podsilo.core.model.port.DatabaseArchive
+import net.drehtuer.nextpod.core.model.port.ArchiveContents
+import net.drehtuer.nextpod.core.model.port.ArchiveFailure
+import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
+import net.drehtuer.nextpod.core.model.port.DatabaseArchive
 
 /** Bumped only if the *layout of the zip* changes — not when the database schema does. */
 private const val ARCHIVE_FORMAT_VERSION = 1
@@ -51,11 +51,11 @@ private const val RESTORE_BATCH = 500
  *
  * **Why the raw database file rather than a JSON dump.** The user asked for "just dump the database
  * as zip", and taking that literally buys schema evolution for free: an archive written by an older
- * build opens through Room's own migrations ([PODSILO_MIGRATIONS]), so old backups keep working
+ * build opens through Room's own migrations ([NEXTPOD_MIGRATIONS]), so old backups keep working
  * without a second, hand-maintained serialisation format that would have to be migrated in parallel
  * with the real one. CLAUDE.md §3 — use the thing that already exists.
  *
- * **Why the restore copies rows instead of swapping the file.** Replacing `podsilo.db` underneath a
+ * **Why the restore copies rows instead of swapping the file.** Replacing `nextpod.db` underneath a
  * live Room instance means closing and rebuilding the singleton, and every `Flow` the UI is
  * collecting is attached to that instance. Reading the archive with a *second* Room instance and
  * copying its rows into the live one keeps a single database object for the app's lifetime, runs
@@ -65,7 +65,7 @@ private const val RESTORE_BATCH = 500
  */
 class DatabaseArchiveStore(
     private val context: Context,
-    private val database: PodsiloDatabase,
+    private val database: NextPodDatabase,
     // Defaulted, matching RetrofitNextcloudLoginFlowClient: injectable for tests, no DI qualifier
     // for one call site (CLAUDE.md §8 asks for injectable dispatchers, not a dispatcher module).
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -89,7 +89,7 @@ class DatabaseArchiveStore(
     }
 
     override suspend fun importFrom(sourceUri: String): ArchiveOutcome = withContext(ioDispatcher) {
-        val staged = File.createTempFile("podsilo-restore", ".db", context.cacheDir)
+        val staged = File.createTempFile("nextpod-restore", ".db", context.cacheDir)
         try {
             when (val extracted = extract(Uri.parse(sourceUri), staged)) {
                 is Extracted.Failure -> ArchiveOutcome.Failed(extracted.reason, extracted.detail)
@@ -115,7 +115,7 @@ class DatabaseArchiveStore(
      * Folds the write-ahead log back into the main file before it is copied.
      *
      * Room runs in WAL mode, so recent writes — very plausibly the ledger row for the download that
-     * just finished — live in `podsilo.db-wal` and not in `podsilo.db`. Zipping the main file alone
+     * just finished — live in `nextpod.db-wal` and not in `nextpod.db`. Zipping the main file alone
      * without this would silently produce a backup that is missing exactly the newest state, which
      * is the state most worth having.
      */
@@ -126,7 +126,7 @@ class DatabaseArchiveStore(
     }
 
     private fun writeArchive(destination: Uri, contents: ArchiveContents) {
-        val dbFile = context.getDatabasePath(PodsiloDatabase.DATABASE_NAME)
+        val dbFile = context.getDatabasePath(NextPodDatabase.DATABASE_NAME)
         val output =
             context.contentResolver.openOutputStream(destination)
                 ?: throw IOException("the picked document could not be opened for writing")
@@ -156,7 +156,7 @@ class DatabaseArchiveStore(
             }
         return java.io
             .ByteArrayOutputStream()
-            .also { properties.store(it, "Podsilo database backup") }
+            .also { properties.store(it, "NextPod database backup") }
             .toByteArray()
     }
 
@@ -177,7 +177,7 @@ class DatabaseArchiveStore(
         val properties = input.use { unzipInto(it, staged) }
         return when {
             properties == null ->
-                Extracted.Failure(ArchiveFailure.NOT_AN_ARCHIVE, "no Podsilo manifest in this zip")
+                Extracted.Failure(ArchiveFailure.NOT_AN_ARCHIVE, "no NextPod manifest in this zip")
             properties.schemaVersion() > currentSchemaVersion() ->
                 Extracted.Failure(ArchiveFailure.NEWER_SCHEMA, "archive schema ${properties.schemaVersion()}")
             !staged.looksLikeSqlite() ->
@@ -202,8 +202,8 @@ class DatabaseArchiveStore(
     private suspend fun restore(staged: File, manifest: Extracted.Manifest): ArchiveOutcome {
         val archived =
             Room
-                .databaseBuilder(context, PodsiloDatabase::class.java, staged.absolutePath)
-                .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
+                .databaseBuilder(context, NextPodDatabase::class.java, staged.absolutePath)
+                .apply { NEXTPOD_MIGRATIONS.forEach { addMigrations(it) } }
                 .build()
 
         return try {

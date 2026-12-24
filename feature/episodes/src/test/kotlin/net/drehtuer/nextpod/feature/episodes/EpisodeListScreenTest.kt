@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,8 +19,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.LedgerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -405,7 +405,7 @@ class EpisodeListScreenTest {
 
         compose.onNode(hasText("Mark 2 downloaded episodes as played?", substring = true)).assertIsDisplayed()
         compose.onNode(hasText("sent to Nextcloud", substring = true)).assertIsDisplayed()
-        // Podsilo never deletes a file, and the dialog has to say so or "mark as played" reads as tidy-up.
+        // NextPod never deletes a file, and the dialog has to say so or "mark as played" reads as tidy-up.
         compose.onNode(hasText("never deletes files", substring = true)).assertIsDisplayed()
     }
 

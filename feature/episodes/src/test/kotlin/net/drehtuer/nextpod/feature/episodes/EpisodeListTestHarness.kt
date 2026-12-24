@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import java.time.Clock
 import java.time.Instant
@@ -12,7 +12,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import net.drehtuer.podsilo.core.model.Episode
+import net.drehtuer.nextpod.core.model.Episode
 import org.junit.After
 import org.junit.Before
 

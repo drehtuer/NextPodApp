@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -11,9 +11,9 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.model.port.SwipeAction
-import net.drehtuer.podsilo.core.model.port.SwipeDirection
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.SwipeAction
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

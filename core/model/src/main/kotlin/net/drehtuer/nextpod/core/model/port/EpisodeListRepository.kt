@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 import kotlinx.coroutines.flow.Flow
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
 
 /**
  * Port for the **reads a screen makes** — episodes joined to their ledger state, and the counts
@@ -126,7 +126,7 @@ data class FeedUndecidedCount(val feedUrl: String, val count: Int)
  */
 data class EpisodeListItem(val episode: Episode, val ledger: EpisodeLedgerRow?)
 
-/** The states a [LedgerFilter] can select on — distinct from [net.drehtuer.podsilo.core.model.LedgerState]. */
+/** The states a [LedgerFilter] can select on — distinct from [net.drehtuer.nextpod.core.model.LedgerState]. */
 enum class LedgerFilterState { NEW, DOWNLOADED, SKIPPED, ALL }
 
 /**

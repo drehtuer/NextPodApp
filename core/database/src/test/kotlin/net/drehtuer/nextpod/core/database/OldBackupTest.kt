@@ -1,20 +1,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import android.content.Context
 import android.net.Uri
 import androidx.room.Room
+import java.io.File
+import java.util.zip.ZipFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.drehtuer.podsilo.core.database.entity.EpisodeEntity
-import net.drehtuer.podsilo.core.database.entity.EpisodeLedgerEntity
-import net.drehtuer.podsilo.core.database.entity.FeedEntity
-import net.drehtuer.podsilo.core.database.entity.SyncStateEntity
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.ArchiveContents
-import net.drehtuer.podsilo.core.model.port.ArchiveOutcome
+import net.drehtuer.nextpod.core.database.entity.EpisodeEntity
+import net.drehtuer.nextpod.core.database.entity.EpisodeLedgerEntity
+import net.drehtuer.nextpod.core.database.entity.FeedEntity
+import net.drehtuer.nextpod.core.database.entity.SyncStateEntity
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.ArchiveContents
+import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -22,8 +24,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
-import java.util.zip.ZipFile
 
 /**
  * Restores a backup that the app wrote while it was still called Podsilo.
@@ -35,12 +35,12 @@ import java.util.zip.ZipFile
 @RunWith(RobolectricTestRunner::class)
 class OldBackupTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
-    private lateinit var db: PodsiloDatabase
+    private lateinit var db: NextPodDatabase
     private lateinit var backup: File
 
     @Before
     fun setUp() {
-        db = Room.inMemoryDatabaseBuilder(context, PodsiloDatabase::class.java).build()
+        db = Room.inMemoryDatabaseBuilder(context, NextPodDatabase::class.java).build()
         backup = File(context.cacheDir, "any name.zip")
         checkNotNull(javaClass.getResourceAsStream("/backups/podsilo-0.7.3.zip")).use { input ->
             backup.outputStream().use { input.copyTo(it) }

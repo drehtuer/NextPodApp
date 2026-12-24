@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import java.io.File
 import java.io.FileOutputStream
@@ -41,7 +41,7 @@ sealed interface EnclosureDownloadResult {
      * Reported as a network error it retried on a backoff for ever and read as "the server did not
      * respond", which is the failure `backlog.adoc` predicted would arrive with no obvious cause.
      *
-     * Podsilo does **not** upgrade the URL to `https://` to get around this — see the note on
+     * NextPod does **not** upgrade the URL to `https://` to get around this — see the note on
      * `ErrorCause.CLEARTEXT_BLOCKED`.
      */
     data class CleartextBlocked(val reason: String) : EnclosureDownloadResult

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.feed
+package net.drehtuer.nextpod.core.feed
 
 import java.io.IOException
 import kotlinx.coroutines.CancellationException

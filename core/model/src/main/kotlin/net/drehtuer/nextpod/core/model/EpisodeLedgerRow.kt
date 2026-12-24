@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model
+package net.drehtuer.nextpod.core.model
 
 /**
  * "The one table that must never be lost" (CLAUDE.md §5) — the durable record of what has already

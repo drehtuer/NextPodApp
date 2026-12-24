@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.feed
+package net.drehtuer.nextpod.core.feed
 
 import android.content.Context
 import androidx.hilt.work.HiltWorker
@@ -43,8 +43,8 @@ constructor(
     }
 
     companion object {
-        const val UNIQUE_WORK_NAME: String = "podsilo-feed-refresh"
-        const val PERIODIC_WORK_NAME: String = "podsilo-feed-refresh-periodic"
+        const val UNIQUE_WORK_NAME: String = "nextpod-feed-refresh"
+        const val PERIODIC_WORK_NAME: String = "nextpod-feed-refresh-periodic"
 
         /**
          * Scopes a pass to one feed, for S2's pull-to-refresh. Absent means "all of them".

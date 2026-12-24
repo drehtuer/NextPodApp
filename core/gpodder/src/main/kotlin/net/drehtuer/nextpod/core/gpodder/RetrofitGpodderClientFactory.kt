@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
-import net.drehtuer.podsilo.core.model.port.GpodderClient
-import net.drehtuer.podsilo.core.model.port.GpodderClientFactory
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.GpodderClient
+import net.drehtuer.nextpod.core.model.port.GpodderClientFactory
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
 import okhttp3.OkHttpClient
 
 /**

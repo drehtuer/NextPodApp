@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import android.content.Context
 import android.net.Uri
@@ -11,13 +11,13 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import net.drehtuer.podsilo.core.database.entity.EpisodeEntity
-import net.drehtuer.podsilo.core.database.entity.EpisodeLedgerEntity
-import net.drehtuer.podsilo.core.database.entity.FeedEntity
-import net.drehtuer.podsilo.core.database.entity.LogEntryEntity
-import net.drehtuer.podsilo.core.database.entity.SyncStateEntity
-import net.drehtuer.podsilo.core.model.port.ArchiveFailure
-import net.drehtuer.podsilo.core.model.port.ArchiveOutcome
+import net.drehtuer.nextpod.core.database.entity.EpisodeEntity
+import net.drehtuer.nextpod.core.database.entity.EpisodeLedgerEntity
+import net.drehtuer.nextpod.core.database.entity.FeedEntity
+import net.drehtuer.nextpod.core.database.entity.LogEntryEntity
+import net.drehtuer.nextpod.core.database.entity.SyncStateEntity
+import net.drehtuer.nextpod.core.model.port.ArchiveFailure
+import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -38,12 +38,12 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class DatabaseArchiveStoreTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
-    private lateinit var db: PodsiloDatabase
+    private lateinit var db: NextPodDatabase
     private lateinit var archive: DatabaseArchiveStore
 
     @Before
     fun setUp() {
-        context.getDatabasePath(PodsiloDatabase.DATABASE_NAME).parentFile?.mkdirs()
+        context.getDatabasePath(NextPodDatabase.DATABASE_NAME).parentFile?.mkdirs()
         db = openLive()
         // A real dispatcher, not a TestDispatcher: this class does blocking file IO, and a test
         // dispatcher created here would bring a second scheduler into runTest's, which fails.
@@ -53,12 +53,12 @@ class DatabaseArchiveStoreTest {
     @After
     fun tearDown() {
         db.close()
-        context.getDatabasePath(PodsiloDatabase.DATABASE_NAME).delete()
+        context.getDatabasePath(NextPodDatabase.DATABASE_NAME).delete()
     }
 
-    private fun openLive(): PodsiloDatabase = Room
-        .databaseBuilder(context, PodsiloDatabase::class.java, PodsiloDatabase.DATABASE_NAME)
-        .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
+    private fun openLive(): NextPodDatabase = Room
+        .databaseBuilder(context, NextPodDatabase::class.java, NextPodDatabase.DATABASE_NAME)
+        .apply { NEXTPOD_MIGRATIONS.forEach { addMigrations(it) } }
         .build()
 
     @Test
@@ -160,11 +160,11 @@ class DatabaseArchiveStoreTest {
     }
 
     /**
-     * "Update Podsilo" is a different instruction from "that isn't a backup", and the user cannot
+     * "Update NextPod" is a different instruction from "that isn't a backup", and the user cannot
      * act on the right one if both arrive as the same sentence.
      */
     @Test
-    fun `a backup from a newer Podsilo says so instead of claiming the file is broken`() = runTest {
+    fun `a backup from a newer NextPod says so instead of claiming the file is broken`() = runTest {
         seed()
         val real = tempFile("real.zip")
         archive.exportTo(Uri.fromFile(real).toString())
@@ -253,7 +253,7 @@ class DatabaseArchiveStoreTest {
             SyncStateEntity(
                 id = SyncStateEntity.SINGLETON_ID,
                 lastEpisodeActionSyncTs = 715,
-                deviceId = "podsilo-test",
+                deviceId = "nextpod-test",
             ),
         )
         db.logDao().insert(

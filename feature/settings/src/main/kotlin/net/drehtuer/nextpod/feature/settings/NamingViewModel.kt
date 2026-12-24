@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,11 +10,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.naming.DefaultNamingTemplateEngine
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.naming.DefaultNamingTemplateEngine
 
 /**
  * S6 — the naming template editor (`UI.adoc` §9).
@@ -111,7 +111,7 @@ class NamingViewModel(
                 zoneId = zone,
                 titleCleanupRules =
                 settings.titleCleanupRules.map {
-                    net.drehtuer.podsilo.core.naming
+                    net.drehtuer.nextpod.core.naming
                         .TitleCleanupRule(Regex(it.pattern), it.replacement)
                 },
                 transliterate = settings.transliterate,

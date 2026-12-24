@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.di
+package net.drehtuer.nextpod.di
 
 import android.content.Context
 import androidx.room.Room
@@ -11,22 +11,22 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
 import javax.inject.Singleton
-import net.drehtuer.podsilo.core.database.DatabaseArchiveStore
-import net.drehtuer.podsilo.core.database.PODSILO_MIGRATIONS
-import net.drehtuer.podsilo.core.database.PodsiloDatabase
-import net.drehtuer.podsilo.core.database.repository.EpisodeLedgerRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.EpisodeListRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.EpisodeRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.FeedRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.LogRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.SyncStateRepositoryImpl
-import net.drehtuer.podsilo.core.model.port.DatabaseArchive
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.database.DatabaseArchiveStore
+import net.drehtuer.nextpod.core.database.NEXTPOD_MIGRATIONS
+import net.drehtuer.nextpod.core.database.NextPodDatabase
+import net.drehtuer.nextpod.core.database.repository.EpisodeLedgerRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.EpisodeListRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.EpisodeRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.FeedRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.LogRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.SyncStateRepositoryImpl
+import net.drehtuer.nextpod.core.model.port.DatabaseArchive
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 
 /**
  * Binds the four persistence ports from `:core:model` to their Room adapters — one of the few
@@ -40,46 +40,46 @@ import net.drehtuer.podsilo.core.model.port.SyncStateRepository
 object DatabaseModule {
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): PodsiloDatabase = Room
-        .databaseBuilder(context, PodsiloDatabase::class.java, PodsiloDatabase.DATABASE_NAME)
+    fun provideDatabase(@ApplicationContext context: Context): NextPodDatabase = Room
+        .databaseBuilder(context, NextPodDatabase::class.java, NextPodDatabase.DATABASE_NAME)
         // No fallbackToDestructiveMigration, deliberately: it would drop episode_ledger, and
         // every episode the author had already handled would come back as new — here and, after
         // the next sync, on every other client (CLAUDE.md section 5).
-        .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
+        .apply { NEXTPOD_MIGRATIONS.forEach { addMigrations(it) } }
         .build()
 
     @Provides
     @Singleton
-    fun provideFeedRepository(database: PodsiloDatabase): FeedRepository = FeedRepositoryImpl(database.feedDao())
+    fun provideFeedRepository(database: NextPodDatabase): FeedRepository = FeedRepositoryImpl(database.feedDao())
 
     @Provides
     @Singleton
-    fun provideEpisodeRepository(database: PodsiloDatabase): EpisodeRepository =
+    fun provideEpisodeRepository(database: NextPodDatabase): EpisodeRepository =
         EpisodeRepositoryImpl(database.episodeDao())
 
     @Provides
     @Singleton
-    fun provideEpisodeLedgerRepository(database: PodsiloDatabase): EpisodeLedgerRepository =
+    fun provideEpisodeLedgerRepository(database: NextPodDatabase): EpisodeLedgerRepository =
         EpisodeLedgerRepositoryImpl(database.episodeLedgerDao())
 
     @Provides
     @Singleton
-    fun provideEpisodeListRepository(database: PodsiloDatabase): EpisodeListRepository =
+    fun provideEpisodeListRepository(database: NextPodDatabase): EpisodeListRepository =
         EpisodeListRepositoryImpl(database.episodeListDao())
 
     @Provides
     @Singleton
-    fun provideSyncStateRepository(database: PodsiloDatabase): SyncStateRepository =
+    fun provideSyncStateRepository(database: NextPodDatabase): SyncStateRepository =
         SyncStateRepositoryImpl(database.syncStateDao())
 
     /** The zip backup of the whole database (`UI.adoc` §7). */
     @Provides
     @Singleton
-    fun provideDatabaseArchive(@ApplicationContext context: Context, database: PodsiloDatabase): DatabaseArchive =
+    fun provideDatabaseArchive(@ApplicationContext context: Context, database: NextPodDatabase): DatabaseArchive =
         DatabaseArchiveStore(context, database)
 
     @Provides
     @Singleton
-    fun provideLogRepository(database: PodsiloDatabase, clock: Clock): LogRepository =
+    fun provideLogRepository(database: NextPodDatabase, clock: Clock): LogRepository =
         LogRepositoryImpl(database.logDao(), clock)
 }

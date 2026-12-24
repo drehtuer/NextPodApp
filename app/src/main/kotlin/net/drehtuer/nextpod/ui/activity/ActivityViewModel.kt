@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui.activity
+package net.drehtuer.nextpod.ui.activity
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,26 +18,26 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.EpochTime
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.ConnectivityMonitor
-import net.drehtuer.podsilo.core.model.port.EpisodeListItem
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
-import net.drehtuer.podsilo.feature.episodes.DownloadFolderStatus
-import net.drehtuer.podsilo.feature.episodes.DownloadWork
-import net.drehtuer.podsilo.feature.episodes.DownloadWorkMonitor
-import net.drehtuer.podsilo.feature.episodes.EpisodeScheduler
-import net.drehtuer.podsilo.feature.episodes.FolderState
-import net.drehtuer.podsilo.feature.episodes.TriageWriter
-import net.drehtuer.podsilo.feature.episodes.queueStatusFor
-import net.drehtuer.podsilo.feature.episodes.toUi
-import net.drehtuer.podsilo.feature.settings.SyncStatus
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.EpochTime
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
+import net.drehtuer.nextpod.core.model.port.EpisodeListItem
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.feature.episodes.DownloadFolderStatus
+import net.drehtuer.nextpod.feature.episodes.DownloadWork
+import net.drehtuer.nextpod.feature.episodes.DownloadWorkMonitor
+import net.drehtuer.nextpod.feature.episodes.EpisodeScheduler
+import net.drehtuer.nextpod.feature.episodes.FolderState
+import net.drehtuer.nextpod.feature.episodes.TriageWriter
+import net.drehtuer.nextpod.feature.episodes.queueStatusFor
+import net.drehtuer.nextpod.feature.episodes.toUi
+import net.drehtuer.nextpod.feature.settings.SyncStatus
 
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
 

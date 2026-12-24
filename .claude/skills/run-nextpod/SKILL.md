@@ -1,12 +1,12 @@
 ---
-name: run-podsilo
-description: Build, install, launch, screenshot and drive the Podsilo Android app on the headless in-container emulator. Use when asked to run or start the app, take a screenshot of a screen, click through the UI, seed podcasts/episodes to look at, test a download end to end, or confirm a change works in the real app rather than only in tests.
+name: run-nextpod
+description: Build, install, launch, screenshot and drive the NextPod Android app on the headless in-container emulator. Use when asked to run or start the app, take a screenshot of a screen, click through the UI, seed podcasts/episodes to look at, test a download end to end, or confirm a change works in the real app rather than only in tests.
 ---
 
-# Running and driving Podsilo
+# Running and driving NextPod
 
-Podsilo is an Android app, so "run it" means: boot the headless AVD, build and install the debug
-APK, then poke it over adb. All of that is wrapped in **`.claude/skills/run-podsilo/driver.py`** —
+NextPod is an Android app, so "run it" means: boot the headless AVD, build and install the debug
+APK, then poke it over adb. All of that is wrapped in **`.claude/skills/run-nextpod/driver.py`** —
 a Python 3 CLI (stdlib only, no dependencies) that builds, installs, **seeds a connected account
 with podcasts and episodes without any server**, taps by on-screen text, screenshots, and queries
 the app's own Room database.
@@ -17,7 +17,7 @@ Node in this container.
 ## Prerequisites
 
 Nothing to install: the dev container already carries JDK 21, the Android SDK at
-`/opt/android-sdk`, a `podsilo-ci` AVD, and a writable `/dev/kvm`. Verify with:
+`/opt/android-sdk`, a `nextpod-ci` AVD, and a writable `/dev/kvm`. Verify with:
 
 ```bash
 ls -l /dev/kvm && adb devices
@@ -27,21 +27,21 @@ ls -l /dev/kvm && adb devices
 
 ```bash
 # boot + build + install + seed + launch + screenshot, from nothing
-python3 .claude/skills/run-podsilo/driver.py up
+python3 .claude/skills/run-nextpod/driver.py up
 
 # then look at it
-python3 .claude/skills/run-podsilo/driver.py dump             # every label on screen, with bounds
-python3 .claude/skills/run-podsilo/driver.py tap "Silo Stories"
-python3 .claude/skills/run-podsilo/driver.py shot episode-list # → build/run-podsilo/episode-list.png
+python3 .claude/skills/run-nextpod/driver.py dump             # every label on screen, with bounds
+python3 .claude/skills/run-nextpod/driver.py tap "Silo Stories"
+python3 .claude/skills/run-nextpod/driver.py shot episode-list # → build/run-nextpod/episode-list.png
 ```
 
-Screenshots land in `build/run-podsilo/`. **Open the PNG and look at it** — a blank or crashed
+Screenshots land in `build/run-nextpod/`. **Open the PNG and look at it** — a blank or crashed
 screen dumps and screenshots just fine.
 
 ## The smoke run — does the app actually work?
 
 ```bash
-python3 .claude/skills/run-podsilo/driver.py smoke
+python3 .claude/skills/run-nextpod/driver.py smoke
 ```
 
 Seeds, grants a download folder through the real SAF picker, marks one episode as played, downloads
@@ -63,7 +63,7 @@ It asserts against `episode_ledger`, not against pixels — that row *is* the fe
 | `launch` / `stop` / `restart` / `reset` | `restart` after any `seed`; `reset` is `pm clear` |
 | `seed [--feeds N] [--episodes N] [--no-connected]` | account + podcasts + episodes straight into the DB |
 | `grant-folder` | taps through DocumentsUI and takes the persistable URI permission |
-| `shot NAME` | `build/run-podsilo/NAME.png` |
+| `shot NAME` | `build/run-nextpod/NAME.png` |
 | `dump [GREP]` | every labelled node: `bounds  [clickable]  text` |
 | `tap TEXT [--exact]` | finds the node by label and taps its centre |
 | `tapxy X Y`, `type TEXT`, `key BACK`, `swipe X1 Y1 X2 Y2 [MS]` | raw input |
@@ -76,7 +76,7 @@ It asserts against `episode_ledger`, not against pixels — that row *is* the fe
 The app gates its whole UI on being connected to Nextcloud, and this container has none. `seed`
 writes the two DataStore keys that `observeNextcloudAccount()` actually reads — `nextcloud_server_url`
 and `nextcloud_username` — by hand-encoding androidx's `preferences_pb` protobuf, then inserts feeds
-and episodes straight into `podsilo.db` through `run-as`. That is enough for **every screen**: the
+and episodes straight into `nextpod.db` through `run-as`. That is enough for **every screen**: the
 podcast list, the episode list and its four filters, the detail sheet, triage, Activity, Error log
 and all of Settings.
 
@@ -98,8 +98,8 @@ you exercise the `ERROR` state and the failure UI.
 
 ```bash
 ./gradlew :app:assembleDebug
-adb install -r -t app/build/outputs/apk/debug/podsilo-0.6.0-debug.apk
-adb shell am start -n net.drehtuer.podsilo/.MainActivity
+adb install -r -t app/build/outputs/apk/debug/nextpod-0.6.0-debug.apk
+adb shell am start -n net.drehtuer.nextpod/.MainActivity
 ```
 
 Headless, so there is no window — you still need `shot`/`dump` to see anything.
@@ -119,11 +119,11 @@ These all cost time to find. None of them are guessable.
 
 - **`run-as PKG sqlite3 db < file.sql` exits 0 and does nothing.** The redirected stdin does not
   survive into the `run-as`'d process, so sqlite3 reads EOF and quits happily, reporting success.
-  Pipe instead: `adb shell "cat /sdcard/x.sql | run-as PKG sqlite3 databases/podsilo.db"`.
+  Pipe instead: `adb shell "cat /sdcard/x.sql | run-as PKG sqlite3 databases/nextpod.db"`.
 - **`run-as PKG cp /sdcard/x …` fails with "Permission denied"** — the app uid cannot read the
   shell user's files under scoped storage. Same fix: `cat … | run-as PKG sh -c 'cat > dest'`.
 - **Seeding before the app has ever run creates an empty database.** After `reset` or a first
-  install, `databases/podsilo.db` does not exist and sqlite3 will happily create a schema-less one,
+  install, `databases/nextpod.db` does not exist and sqlite3 will happily create a schema-less one,
   failing every INSERT. `seed` launches the app once first for exactly this reason.
 - **Room's invalidation tracker is per-process and never sees an external write.** After any
   `seed` or `sql` write, `restart` — the list will not update on its own.

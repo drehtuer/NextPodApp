@@ -6,7 +6,7 @@
 Required by CLAUDE.md §2: every dependency's licence, and every place code was adapted from another
 project, recorded here rather than only in a commit message.
 
-Podsilo is *GPL-3.0-or-later*, so everything below must be GPL-3-compatible. Nothing AGPL, SSPL,
+NextPod is *GPL-3.0-or-later*, so everything below must be GPL-3-compatible. Nothing AGPL, SSPL,
 or carrying a non-commercial / field-of-use restriction is permitted (CLAUDE.md §2).
 
 == Adapted code

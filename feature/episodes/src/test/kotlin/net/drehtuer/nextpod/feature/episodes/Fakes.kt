@@ -1,36 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.Connectivity
-import net.drehtuer.podsilo.core.model.port.ConnectivityMonitor
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeListItem
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.FeedUndecidedCount
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LedgerFilterState
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.NextcloudAccount
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
-import net.drehtuer.podsilo.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.Connectivity
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeListItem
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.FeedUndecidedCount
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LedgerFilterState
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.NextcloudAccount
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.ThemePreference
 
 const val FEED_URL = "https://example.org/feed.xml"
 
@@ -387,20 +387,20 @@ class FakeDownloadWorkMonitor(initial: DownloadWork = DownloadWork()) : Download
  * `record` appends rather than collapsing: collapse-on-identity is the DAO's job and is tested
  * there, and a fake that reimplements it would only prove the fake works.
  */
-class FakeLogRepository : net.drehtuer.podsilo.core.model.port.LogRepository {
-    private val entries = MutableStateFlow<List<net.drehtuer.podsilo.core.model.port.LogEntry>>(emptyList())
+class FakeLogRepository : net.drehtuer.nextpod.core.model.port.LogRepository {
+    private val entries = MutableStateFlow<List<net.drehtuer.nextpod.core.model.port.LogEntry>>(emptyList())
 
     /** Newest first, as the real DAO returns them — the banner takes the first match. */
     fun seed(
         feedUrl: String,
         message: String,
         at: Long,
-        category: net.drehtuer.podsilo.core.model.port.LogCategory =
-            net.drehtuer.podsilo.core.model.port.LogCategory.FEED,
+        category: net.drehtuer.nextpod.core.model.port.LogCategory =
+            net.drehtuer.nextpod.core.model.port.LogCategory.FEED,
     ) {
         entries.value =
             listOf(
-                net.drehtuer.podsilo.core.model.port.LogEntry(
+                net.drehtuer.nextpod.core.model.port.LogEntry(
                     id = entries.value.size + 1L,
                     at = at,
                     category = category,
@@ -415,11 +415,11 @@ class FakeLogRepository : net.drehtuer.podsilo.core.model.port.LogRepository {
     }
 
     override fun observe(
-        category: net.drehtuer.podsilo.core.model.port.LogCategory?,
-    ): Flow<List<net.drehtuer.podsilo.core.model.port.LogEntry>> =
+        category: net.drehtuer.nextpod.core.model.port.LogCategory?,
+    ): Flow<List<net.drehtuer.nextpod.core.model.port.LogEntry>> =
         entries.map { list -> list.filter { category == null || it.category == category } }
 
-    override suspend fun record(entry: net.drehtuer.podsilo.core.model.port.NewLogEntry) = Unit
+    override suspend fun record(entry: net.drehtuer.nextpod.core.model.port.NewLogEntry) = Unit
 
     override suspend fun clear() {
         entries.value = emptyList()

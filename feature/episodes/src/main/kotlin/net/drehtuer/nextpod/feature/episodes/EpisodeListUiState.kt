@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.port.LedgerFilterState
-import net.drehtuer.podsilo.core.model.port.SwipeAction
-import net.drehtuer.podsilo.core.model.port.SwipeDirection
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.port.LedgerFilterState
+import net.drehtuer.nextpod.core.model.port.SwipeAction
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
 
 /**
  * S2's whole state (`UI.adoc` §B3).

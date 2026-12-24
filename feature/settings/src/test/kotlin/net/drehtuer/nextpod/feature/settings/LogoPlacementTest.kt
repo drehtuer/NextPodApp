@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,7 +9,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import java.time.Instant
-import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
+import net.drehtuer.nextpod.core.ui.NEXTPOD_MARK_TEST_TAG
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,7 +28,7 @@ class LogoPlacementTest {
 
     private val now = Instant.parse("2026-08-02T12:00:00Z")
 
-    private fun marks() = compose.onAllNodesWithTag(PODSILO_MARK_TEST_TAG)
+    private fun marks() = compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG)
 
     @Test
     fun `S4 carries the mark once, in About, and not in its app bar`() {
@@ -43,8 +43,8 @@ class LogoPlacementTest {
 
     @Test
     fun `S5 has no mark, in any phase of the login flow`() {
-        // Deliberately not asserted by counting the word "podsilo": the account name Nextcloud hands
-        // back can be anything, and `podsilo` is exactly what the confirmation test uses. The tag is
+        // Deliberately not asserted by counting the word "nextpod": the account name Nextcloud hands
+        // back can be anything, and `nextpod` is exactly what the confirmation test uses. The tag is
         // the only reliable way to ask this question.
         var phase: ConnectUiState.Phase by mutableStateOf(ConnectUiState.Phase.Editing)
         compose.setContent { ConnectDialog(state = ConnectUiState(phase = phase), onEvent = {}) }
@@ -54,7 +54,7 @@ class LogoPlacementTest {
             ConnectUiState.Phase.RequestingFlow,
             ConnectUiState.Phase.AwaitingAuthorization,
             ConnectUiState.Phase.VerifyingGpodderSync,
-            ConnectUiState.Phase.ConfirmingAccount("podsilo"),
+            ConnectUiState.Phase.ConfirmingAccount("nextpod"),
         ).forEach {
             phase = it
             compose.waitForIdle()

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
-import net.drehtuer.podsilo.core.model.SyncState
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.model.SyncState
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 
 class FakeSyncStateRepository(initial: SyncState = SyncState(lastEpisodeActionSyncTs = 0L, deviceId = "fake-device")) :
     SyncStateRepository {

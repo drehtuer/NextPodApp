@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import java.time.Duration
 import java.time.Instant
-import net.drehtuer.podsilo.core.model.EpochTime
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.EpisodeListItem
+import net.drehtuer.nextpod.core.model.EpochTime
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.EpisodeListItem
 
 /**
  * One row of the triage list (`UI.adoc` §B1).

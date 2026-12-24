@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model
+package net.drehtuer.nextpod.core.model
 
 /**
  * The only values [EpisodeLedgerRow.state] ever holds. There is deliberately no `NEW` value here

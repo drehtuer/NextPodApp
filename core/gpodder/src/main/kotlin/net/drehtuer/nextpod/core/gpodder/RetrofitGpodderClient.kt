@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 import java.io.IOException
 import java.net.SocketTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionPage
-import net.drehtuer.podsilo.core.model.port.GpodderClient
-import net.drehtuer.podsilo.core.model.port.GpodderException
-import net.drehtuer.podsilo.core.model.port.GpodderFailure
-import net.drehtuer.podsilo.core.model.port.SubscriptionDelta
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionPage
+import net.drehtuer.nextpod.core.model.port.GpodderClient
+import net.drehtuer.nextpod.core.model.port.GpodderException
+import net.drehtuer.nextpod.core.model.port.GpodderFailure
+import net.drehtuer.nextpod.core.model.port.SubscriptionDelta
 import okhttp3.Credentials
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -46,7 +46,7 @@ private val json =
  *
  * **Known server limitation, not a bug here:** `nextcloud-gpodder` >= 3.13.3 silently discards any
  * posted action whose type isn't `PLAY` and still returns 200 -- so `DOWNLOAD` actions sent by
- * [postEpisodeActions] never reach the shared log on a real Nextcloud. Podsilo emits them anyway
+ * [postEpisodeActions] never reach the shared log on a real Nextcloud. NextPod emits them anyway
  * (honest, and correct against `opodsync`/older servers); see `decisions/0008`.
  *
  * **No failure leaves this class untyped.** All three methods run through [guarded], so a caller
@@ -63,7 +63,7 @@ class RetrofitGpodderClient internal constructor(private val service: GpodderSer
 
     override suspend fun postEpisodeActions(actions: List<EpisodeAction>): Result<Unit> = guarded {
         val response = service.createEpisodeActions(actions.map { it.toDto() })
-        // The body is deliberately not read: the two servers disagree on its shape and Podsilo
+        // The body is deliberately not read: the two servers disagree on its shape and NextPod
         // needs nothing from it beyond the status (`GpodderService.createEpisodeActions`).
         if (!response.isSuccessful) throw response.asFailure()
     }

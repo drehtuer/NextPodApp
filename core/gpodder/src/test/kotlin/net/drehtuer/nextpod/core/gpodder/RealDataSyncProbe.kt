@@ -1,27 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.SyncState
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LogCategory
-import net.drehtuer.podsilo.core.model.port.LogEntry
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.LoginResult
-import net.drehtuer.podsilo.core.model.port.NewLogEntry
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
-import net.drehtuer.podsilo.core.sync.SyncOrchestrator
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.SyncState
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogEntry
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.LoginResult
+import net.drehtuer.nextpod.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.sync.SyncOrchestrator
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -222,7 +222,7 @@ private class InMemoryLedger : EpisodeLedgerRepository {
 }
 
 private class InMemorySyncState : SyncStateRepository {
-    private var state = SyncState(lastEpisodeActionSyncTs = 0, deviceId = "podsilo-probe")
+    private var state = SyncState(lastEpisodeActionSyncTs = 0, deviceId = "nextpod-probe")
 
     override suspend fun get(): SyncState = state
 

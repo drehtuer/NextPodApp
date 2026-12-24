@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,19 +27,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.Instant
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.BulkScopeKind
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SwipeAction
-import net.drehtuer.podsilo.core.model.port.SwipeDirection
-import net.drehtuer.podsilo.core.model.port.ThemePreference
-import net.drehtuer.podsilo.core.ui.LogoGap
-import net.drehtuer.podsilo.core.ui.MaxContentWidth
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.PodsiloLockup
-import net.drehtuer.podsilo.core.ui.RowPadding
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.BulkScopeKind
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SwipeAction
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
+import net.drehtuer.nextpod.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.ui.LogoGap
+import net.drehtuer.nextpod.core.ui.MaxContentWidth
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.NextPodLockup
+import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
  * S4 — settings (`UI.adoc` §7). A plain scrolling list of grouped rows, reached from S1's gear.
@@ -64,7 +64,7 @@ fun SettingsScreen(
                 title = { Text("Settings") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-                        PodsiloIcon(PodsiloIcons.Back, contentDescription = "Back")
+                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
                     }
                 },
             )
@@ -346,7 +346,7 @@ private fun AboutGroup(version: String, build: String, onEvent: (SettingsEvent) 
     // `UI.adoc` §C4.3: the horizontal lockup, flush left on the surface ground, no card and no
     // frame. One of only three in-app placements of the mark, and the only one that is purely the
     // app saying what it is.
-    PodsiloLockup(modifier = Modifier.padding(horizontal = RowPadding, vertical = LogoGap))
+    NextPodLockup(modifier = Modifier.padding(horizontal = RowPadding, vertical = LogoGap))
     SettingsRow(title = "Version $version", subtitle = "GPL-3.0-or-later", onClick = null)
     // Build number, timestamp and commit. `versionName` alone cannot answer "is this the build I
     // just installed?", which is the question actually being asked of this screen during testing —
@@ -354,7 +354,7 @@ private fun AboutGroup(version: String, build: String, onEvent: (SettingsEvent) 
     SettingsRow(title = "Build", subtitle = build, onClick = null)
     SettingsRow(
         title = "Source code",
-        subtitle = PODSILO_REPOSITORY_URL,
+        subtitle = NEXTPOD_REPOSITORY_URL,
         onClick = { onEvent(SettingsEvent.SourceCodeClicked) },
     )
 }

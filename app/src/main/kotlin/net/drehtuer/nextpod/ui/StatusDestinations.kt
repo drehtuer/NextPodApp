@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import net.drehtuer.podsilo.ui.activity.ActivityEffect
-import net.drehtuer.podsilo.ui.activity.ActivityScreen
-import net.drehtuer.podsilo.ui.activity.ActivityViewModel
-import net.drehtuer.podsilo.ui.errorlog.ErrorLogEffect
-import net.drehtuer.podsilo.ui.errorlog.ErrorLogScreen
-import net.drehtuer.podsilo.ui.errorlog.ErrorLogViewModel
+import net.drehtuer.nextpod.ui.activity.ActivityEffect
+import net.drehtuer.nextpod.ui.activity.ActivityScreen
+import net.drehtuer.nextpod.ui.activity.ActivityViewModel
+import net.drehtuer.nextpod.ui.errorlog.ErrorLogEffect
+import net.drehtuer.nextpod.ui.errorlog.ErrorLogScreen
+import net.drehtuer.nextpod.ui.errorlog.ErrorLogViewModel
 
 /** S7 and S8 as navigation destinations. They live in `:app` because both are cross-cutting. */
 @Composable

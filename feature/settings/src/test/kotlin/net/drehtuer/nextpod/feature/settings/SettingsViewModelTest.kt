@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import app.cash.turbine.test
 import java.time.Clock
@@ -14,18 +14,18 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.ArchiveContents
-import net.drehtuer.podsilo.core.model.port.ArchiveFailure
-import net.drehtuer.podsilo.core.model.port.ArchiveOutcome
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.BulkScopeKind
-import net.drehtuer.podsilo.core.model.port.NextcloudAccount
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SwipeAction
-import net.drehtuer.podsilo.core.model.port.SwipeDirection
-import net.drehtuer.podsilo.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.ArchiveContents
+import net.drehtuer.nextpod.core.model.port.ArchiveFailure
+import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.BulkScopeKind
+import net.drehtuer.nextpod.core.model.port.NextcloudAccount
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SwipeAction
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
+import net.drehtuer.nextpod.core.model.port.ThemePreference
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -261,13 +261,23 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `the source code link opens the repository under its current name`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.effect.test {
+            viewModel.onEvent(SettingsEvent.SourceCodeClicked)
+            assertEquals(SettingsEffect.OpenUrl("https://github.com/drehtuer/NextPodApp"), awaitItem())
+        }
+    }
+
+    @Test
     fun `export asks the host for a dated file and writes to whatever it picked`() = runTest {
         val viewModel = viewModel()
 
         viewModel.effect.test {
             viewModel.onEvent(SettingsEvent.ExportDatabaseClicked)
             val effect = awaitItem() as SettingsEffect.CreateBackupFile
-            assertEquals("podsilo-backup-2026-08-02.zip", effect.suggestedName)
+            assertEquals("nextpod-backup-2026-08-02.zip", effect.suggestedName)
 
             viewModel.onEvent(SettingsEvent.BackupDestinationChosen("content://docs/backup.zip"))
             assertEquals(listOf("content://docs/backup.zip"), archive.exported)
@@ -304,7 +314,7 @@ class SettingsViewModelTest {
      */
     @Test
     fun `restore warns before the picker opens, and cancelling touches nothing`() = runTest {
-        settings.account.value = NextcloudAccount("https://cloud.example.org", "podsilo")
+        settings.account.value = NextcloudAccount("https://cloud.example.org", "nextpod")
         val viewModel = viewModel()
 
         viewModel.state.test {
@@ -320,7 +330,7 @@ class SettingsViewModelTest {
 
     @Test
     fun `confirming the warning opens the picker and restores what comes back`() = runTest {
-        settings.account.value = NextcloudAccount("https://cloud.example.org", "podsilo")
+        settings.account.value = NextcloudAccount("https://cloud.example.org", "nextpod")
         archive.outcome = ArchiveOutcome.Imported(ArchiveContents(3, 90, 12))
         val viewModel = viewModel()
 
@@ -347,7 +357,7 @@ class SettingsViewModelTest {
             archive.outcome = ArchiveOutcome.Failed(ArchiveFailure.NEWER_SCHEMA)
             viewModel.onEvent(SettingsEvent.BackupSourceChosen("content://docs/new.zip"))
             assertEquals(
-                "That backup was made by a newer Podsilo. Update the app first.",
+                "That backup was made by a newer NextPod. Update the app first.",
                 (awaitItem() as SettingsEffect.ShowMessage).text,
             )
 
@@ -361,7 +371,7 @@ class SettingsViewModelTest {
             archive.outcome = ArchiveOutcome.Failed(ArchiveFailure.NOT_AN_ARCHIVE)
             viewModel.onEvent(SettingsEvent.BackupSourceChosen("content://docs/photos.zip"))
             assertEquals(
-                "That file isn't a Podsilo backup.",
+                "That file isn't a NextPod backup.",
                 (awaitItem() as SettingsEffect.ShowMessage).text,
             )
         }

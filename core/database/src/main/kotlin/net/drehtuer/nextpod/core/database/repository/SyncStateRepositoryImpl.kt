@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database.repository
+package net.drehtuer.nextpod.core.database.repository
 
 import java.util.UUID
-import net.drehtuer.podsilo.core.database.dao.SyncStateDao
-import net.drehtuer.podsilo.core.database.entity.SyncStateEntity
-import net.drehtuer.podsilo.core.database.toDomain
-import net.drehtuer.podsilo.core.model.SyncState
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.database.dao.SyncStateDao
+import net.drehtuer.nextpod.core.database.entity.SyncStateEntity
+import net.drehtuer.nextpod.core.database.toDomain
+import net.drehtuer.nextpod.core.model.SyncState
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 
 /**
  * Room-backed [SyncStateRepository]. On first run there is no row, so [get] mints a fresh

@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "net.drehtuer.podsilo.feature.episodes"
+    namespace = "net.drehtuer.nextpod.feature.episodes"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

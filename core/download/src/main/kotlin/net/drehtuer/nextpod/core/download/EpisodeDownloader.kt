@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 import java.util.regex.PatternSyntaxException
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.ErrorCause
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.ResolvedName
-import net.drehtuer.podsilo.core.naming.DefaultNamingTemplateEngine
-import net.drehtuer.podsilo.core.naming.TitleCleanupRule
-import net.drehtuer.podsilo.core.naming.applyCleanupRules
-import net.drehtuer.podsilo.core.naming.guidShort
-import net.drehtuer.podsilo.core.naming.nextAvailableName
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.ResolvedName
+import net.drehtuer.nextpod.core.naming.DefaultNamingTemplateEngine
+import net.drehtuer.nextpod.core.naming.TitleCleanupRule
+import net.drehtuer.nextpod.core.naming.applyCleanupRules
+import net.drehtuer.nextpod.core.naming.guidShort
+import net.drehtuer.nextpod.core.naming.nextAvailableName
 
 private const val HTTP_REQUEST_TIMEOUT = 408
 private const val HTTP_TOO_MANY_REQUESTS = 429

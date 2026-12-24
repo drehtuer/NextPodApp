@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.device
+package net.drehtuer.nextpod.device
 
 import android.content.ComponentName
 import android.content.pm.ApplicationInfo

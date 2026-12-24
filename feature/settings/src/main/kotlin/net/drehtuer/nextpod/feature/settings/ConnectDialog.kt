@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.settings
+package net.drehtuer.nextpod.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,9 +24,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
 
 /**
  * S5 (`UI.adoc` §8). One field, and **no password anywhere** — the whole point of Login Flow v2
@@ -105,7 +105,7 @@ private fun AccountConfirmation() {
             style = MaterialTheme.typography.bodyMedium,
         )
         Text(
-            "Podsilo will mark episodes as downloaded and played in this account.",
+            "NextPod will mark episodes as downloaded and played in this account.",
             style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -186,8 +186,8 @@ private fun ConnectBody(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit) 
             ) {
                 // Input the user can fix, not a condition the app is in — swapping these
                 // two makes a typo look like a system fault (UI.adoc §18).
-                PodsiloIcon(
-                    PodsiloIcons.InputError,
+                NextPodIcon(
+                    NextPodIcons.InputError,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                 )

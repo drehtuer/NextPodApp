@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionType
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +19,7 @@ import org.junit.Test
  * The gpodder API cannot delete an action and has no "unread" type, so a client says it by writing a
  * `PLAY` with `position = 0` — keeping whatever `total` the row already had. Reading the action type
  * alone therefore inverted the user's intent: the episode they had just said they had *not* listened
- * to was the one Podsilo filed as terminal and hid from *To decide* for ever.
+ * to was the one NextPod filed as terminal and hid from *To decide* for ever.
  *
  * **Every shape below was measured**, not invented — these are the actual actions the author's own
  * Nextcloud returned on 2026-08-13, before and after they flipped five episodes back to unread.
@@ -82,7 +82,7 @@ class UnreadReadingTest {
 
     /**
      * Our own encoding for a skip whose feed declared no duration, since D2: `1/1`. It has to survive
-     * its own round trip, or a second Podsilo device would not see the first one's decision.
+     * its own round trip, or a second NextPod device would not see the first one's decision.
      */
     @Test
     fun `our own duration-less skip reads as handled when it comes back`() {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui
+package net.drehtuer.nextpod.ui
 
 import java.time.Instant
 import javax.inject.Inject
@@ -9,22 +9,22 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import net.drehtuer.podsilo.core.download.DownloadFolderAccess
-import net.drehtuer.podsilo.core.download.DownloadFolderState
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpochTime
-import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.LedgerFilterState
-import net.drehtuer.podsilo.core.model.port.LogRepository
-import net.drehtuer.podsilo.core.model.port.SyncStateRepository
-import net.drehtuer.podsilo.feature.settings.FolderState
-import net.drehtuer.podsilo.feature.settings.FolderUi
-import net.drehtuer.podsilo.feature.settings.NamingSampleSource
-import net.drehtuer.podsilo.feature.settings.SettingsCounts
-import net.drehtuer.podsilo.feature.settings.SettingsFolderStatus
-import net.drehtuer.podsilo.feature.settings.SyncStatus
+import net.drehtuer.nextpod.core.download.DownloadFolderAccess
+import net.drehtuer.nextpod.core.download.DownloadFolderState
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpochTime
+import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.LedgerFilterState
+import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.feature.settings.FolderState
+import net.drehtuer.nextpod.feature.settings.FolderUi
+import net.drehtuer.nextpod.feature.settings.NamingSampleSource
+import net.drehtuer.nextpod.feature.settings.SettingsCounts
+import net.drehtuer.nextpod.feature.settings.SettingsFolderStatus
+import net.drehtuer.nextpod.feature.settings.SyncStatus
 
 /**
  * S4's ports, over the adapters `:app` already owns — the same arrangement as `EpisodeAdapters`, so
@@ -105,7 +105,7 @@ class NamingSampleSourceAdapter
 @Inject
 constructor(
     private val feedRepository: FeedRepository,
-    private val episodeRepository: net.drehtuer.podsilo.core.model.port.EpisodeRepository,
+    private val episodeRepository: net.drehtuer.nextpod.core.model.port.EpisodeRepository,
 ) : NamingSampleSource {
     override suspend fun mostRecent(): Episode? {
         // The feed with the newest episode, then that feed's head — the DAO already returns

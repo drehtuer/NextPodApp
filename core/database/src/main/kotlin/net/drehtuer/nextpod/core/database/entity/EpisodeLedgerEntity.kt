@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database.entity
+package net.drehtuer.nextpod.core.database.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

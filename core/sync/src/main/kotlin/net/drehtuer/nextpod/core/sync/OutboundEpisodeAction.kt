@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.sync
+package net.drehtuer.nextpod.core.sync
 
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionType
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionType
 
 private const val SKIP_STARTED_SECONDS = 0
 
@@ -32,14 +32,14 @@ private const val UNKNOWN_DURATION_SECONDS = 1
  * [LedgerState.DOWNLOADING], [LedgerState.ERROR] and [LedgerState.HANDLED_REMOTELY] never reach the
  * outbox.
  *
- * Skip-as-`PLAY` encoding matches AntennaPod's own convention: `started = 0` (Podsilo has no resume
+ * Skip-as-`PLAY` encoding matches AntennaPod's own convention: `started = 0` (NextPod has no resume
  * position -- it never plays audio), `position == total`, and `total` is the duration in seconds if
  * known, else [UNKNOWN_DURATION_SECONDS] -- never a fabricated plausible-looking value.
  *
  * **A completed download also emits `PLAY`** (`decisions/0023`, 2026-08-14). CLAUDE.md §5 used
  * to forbid this in terms, on the grounds that it asserts something untrue and can trigger
  * auto-delete in other clients. The author has ruled the other way, for a reason the original rule
- * did not account for: on this setup a download *is* the end of the episode's life in Podsilo — it
+ * did not account for: on this setup a download *is* the end of the episode's life in NextPod — it
  * goes to a player that never reports back — and `DOWNLOAD` alone is invisible on Nextcloud, so a
  * downloaded episode stayed "new" everywhere else for ever. CLAUDE.md §5 is amended to match.
  */

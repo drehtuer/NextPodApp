@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui.activity
+package net.drehtuer.nextpod.ui.activity
 
 import app.cash.turbine.test
 import java.time.Clock
@@ -18,32 +18,32 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.BulkScope
-import net.drehtuer.podsilo.core.model.port.Connectivity
-import net.drehtuer.podsilo.core.model.port.ConnectivityMonitor
-import net.drehtuer.podsilo.core.model.port.EpisodeListItem
-import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
-import net.drehtuer.podsilo.core.model.port.EpisodeRepository
-import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
-import net.drehtuer.podsilo.core.model.port.FeedRepository
-import net.drehtuer.podsilo.core.model.port.FeedUndecidedCount
-import net.drehtuer.podsilo.core.model.port.LedgerFilter
-import net.drehtuer.podsilo.core.model.port.NamingSettings
-import net.drehtuer.podsilo.core.model.port.NextcloudAccount
-import net.drehtuer.podsilo.core.model.port.NextcloudCredentials
-import net.drehtuer.podsilo.core.model.port.OlderThan
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.core.model.port.SwipeMapping
-import net.drehtuer.podsilo.core.model.port.ThemePreference
-import net.drehtuer.podsilo.feature.episodes.DownloadProgress
-import net.drehtuer.podsilo.feature.episodes.DownloadWork
-import net.drehtuer.podsilo.feature.episodes.EpisodeScheduler
-import net.drehtuer.podsilo.feature.episodes.FolderState
-import net.drehtuer.podsilo.feature.episodes.TriageWriter
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.BulkScope
+import net.drehtuer.nextpod.core.model.port.Connectivity
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
+import net.drehtuer.nextpod.core.model.port.EpisodeListItem
+import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
+import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.FeedUndecidedCount
+import net.drehtuer.nextpod.core.model.port.LedgerFilter
+import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.NextcloudAccount
+import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
+import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.ThemePreference
+import net.drehtuer.nextpod.feature.episodes.DownloadProgress
+import net.drehtuer.nextpod.feature.episodes.DownloadWork
+import net.drehtuer.nextpod.feature.episodes.EpisodeScheduler
+import net.drehtuer.nextpod.feature.episodes.FolderState
+import net.drehtuer.nextpod.feature.episodes.TriageWriter
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -568,7 +568,7 @@ private class FakeActivityFeedRepository : FeedRepository {
 /** Only the two settings S7 reads carry behaviour; the rest would fail loudly if it started using them. */
 private class FakeActivitySettingsRepository : SettingsRepository {
     val deliveredClearedAt = MutableStateFlow(0L)
-    val account = MutableStateFlow<NextcloudAccount?>(NextcloudAccount("https://cloud.example.org", "podsilo"))
+    val account = MutableStateFlow<NextcloudAccount?>(NextcloudAccount("https://cloud.example.org", "nextpod"))
 
     override fun observeNaming(): Flow<NamingSettings> = MutableStateFlow(NamingSettings())
 
@@ -612,7 +612,7 @@ private class FakeActivitySettingsRepository : SettingsRepository {
 }
 
 /** S7's retry/mark-as-played path writes through this; these tests assert the projection, not the writes. */
-private class FakeActivityLedger : net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository {
+private class FakeActivityLedger : net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository {
     private val rows = MutableStateFlow<Map<String, EpisodeLedgerRow>>(emptyMap())
 
     override fun observe(filter: LedgerFilter): Flow<List<EpisodeLedgerRow>> = rows.map { it.values.toList() }

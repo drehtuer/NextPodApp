@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo
+package net.drehtuer.nextpod
 
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
@@ -17,8 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import net.drehtuer.podsilo.work.WorkScheduler
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.work.WorkScheduler
 
 /**
  * Hilt's application entry point, and WorkManager's: the workers are `@HiltWorker`s, so WorkManager
@@ -27,7 +27,7 @@ import net.drehtuer.podsilo.work.WorkScheduler
  * [Configuration] must be the one that wins.
  */
 @HiltAndroidApp
-class PodsiloApplication :
+class NextPodApplication :
     Application(),
     Configuration.Provider,
     SingletonImageLoader.Factory {

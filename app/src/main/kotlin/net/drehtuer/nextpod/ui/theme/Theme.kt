@@ -4,7 +4,7 @@
 // indirection between the palette and the reader without making any of it clearer.
 @file:Suppress("MagicNumber")
 
-package net.drehtuer.podsilo.ui.theme
+package net.drehtuer.nextpod.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,7 +15,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import net.drehtuer.podsilo.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.model.port.ThemePreference
 
 /**
  * One seed colour, two schemes, **dynamic colour deliberately off** (`UI.adoc` §12.7).
@@ -30,7 +30,7 @@ import net.drehtuer.podsilo.core.model.port.ThemePreference
 private val AccentLight = Color(0xFFEC3013)
 private val AccentDark = Color(0xFFFF5533)
 
-private val PodsiloLightScheme =
+private val NextPodLightScheme =
     lightColorScheme(
         primary = AccentLight,
         onPrimary = Color.White,
@@ -46,7 +46,7 @@ private val PodsiloLightScheme =
         error = Color(0xFFA5200C),
     )
 
-private val PodsiloDarkScheme =
+private val NextPodDarkScheme =
     darkColorScheme(
         primary = AccentDark,
         onPrimary = Color(0xFF1A0500),
@@ -60,7 +60,7 @@ private val PodsiloDarkScheme =
         error = Color(0xFFFF8A73),
     )
 
-private val PodsiloShapes =
+private val NextPodShapes =
     Shapes(
         extraSmall = RoundedCornerShape(0.dp),
         small = RoundedCornerShape(0.dp),
@@ -70,7 +70,7 @@ private val PodsiloShapes =
     )
 
 @Composable
-fun PodsiloTheme(preference: ThemePreference = ThemePreference.SYSTEM, content: @Composable () -> Unit) {
+fun NextPodTheme(preference: ThemePreference = ThemePreference.SYSTEM, content: @Composable () -> Unit) {
     val dark =
         when (preference) {
             ThemePreference.LIGHT -> false
@@ -78,8 +78,8 @@ fun PodsiloTheme(preference: ThemePreference = ThemePreference.SYSTEM, content: 
             ThemePreference.SYSTEM -> isSystemInDarkTheme()
         }
     MaterialTheme(
-        colorScheme = if (dark) PodsiloDarkScheme else PodsiloLightScheme,
-        shapes = PodsiloShapes,
+        colorScheme = if (dark) NextPodDarkScheme else NextPodLightScheme,
+        shapes = NextPodShapes,
         content = content,
     )
 }

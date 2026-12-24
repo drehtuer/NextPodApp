@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.download
+package net.drehtuer.nextpod.core.download
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -10,7 +10,7 @@ import android.content.Context
 /** Fixed id: one active download at a time, so a running download replaces the previous notification. */
 const val DOWNLOAD_NOTIFICATION_ID = 4711
 
-private const val CHANNEL_ID = "podsilo.downloads"
+private const val CHANNEL_ID = "nextpod.downloads"
 private const val PERCENT = 100
 
 /**
@@ -50,7 +50,7 @@ class DownloadNotifications(private val context: Context) {
             // The brand mark, not the platform's download arrow: in a shade full of other apps'
             // progress notifications, a stock glyph makes ours the one the user cannot pick out
             // (UI.adoc §C3).
-            .setSmallIcon(R.drawable.ic_podsilo_notification)
+            .setSmallIcon(R.drawable.ic_nextpod_notification)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setProgress(PERCENT, progress, indeterminate)

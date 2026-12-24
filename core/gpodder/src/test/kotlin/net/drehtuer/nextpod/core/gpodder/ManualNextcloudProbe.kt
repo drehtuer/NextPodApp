@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.gpodder
+package net.drehtuer.nextpod.core.gpodder
 
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.model.port.EpisodeAction
-import net.drehtuer.podsilo.core.model.port.EpisodeActionPage
-import net.drehtuer.podsilo.core.model.port.EpisodeActionType
-import net.drehtuer.podsilo.core.model.port.LoginResult
-import net.drehtuer.podsilo.core.sync.meansHandledElsewhere
-import net.drehtuer.podsilo.core.sync.parseGpodderTimestamp
-import net.drehtuer.podsilo.core.sync.toGpodderTimestamp
+import net.drehtuer.nextpod.core.model.port.EpisodeAction
+import net.drehtuer.nextpod.core.model.port.EpisodeActionPage
+import net.drehtuer.nextpod.core.model.port.EpisodeActionType
+import net.drehtuer.nextpod.core.model.port.LoginResult
+import net.drehtuer.nextpod.core.sync.meansHandledElsewhere
+import net.drehtuer.nextpod.core.sync.parseGpodderTimestamp
+import net.drehtuer.nextpod.core.sync.toGpodderTimestamp
 import okhttp3.OkHttpClient
 
 /**
@@ -182,12 +182,12 @@ private suspend fun listSubscriptions(http: OkHttpClient, result: LoginResult, r
  *
  * This exists because the whole of issue #60 lives in the gap between them. **RePod decides "played"
  * from `position`/`total`** (`position > 0 && total > 0 && position >= total`, `src/utils/status.ts`)
- * and writes *mark as unread* as a `PLAY` with `position = 0`. **Podsilo's `reconcile` reads the
+ * and writes *mark as unread* as a `PLAY` with `position = 0`. **NextPod's `reconcile` reads the
  * action type alone** and treats every `PLAY` as terminal. If those two columns ever disagree, an
  * episode is in one state on the server and another on the phone, and no amount of syncing fixes it.
  *
  * The `since` column is the other half: the server selects `timestamp_epoch > since` on the
- * *client-authored* timestamp, while the value it hands back — and that Podsilo stores as the next
+ * *client-authored* timestamp, while the value it hands back — and that NextPod stores as the next
  * `since` — is the server's own clock. An action whose authored time is older than the cursor is
  * invisible for ever, so printing both is what turns that from an argument into a fact.
  */
@@ -199,7 +199,7 @@ private fun reportRecent(page: EpisodeActionPage, count: Int) {
             .take(count)
 
     println()
-    println("NEWEST $count ACTIONS (RePod's reading vs. Podsilo's)")
+    println("NEWEST $count ACTIONS (RePod's reading vs. NextPod's)")
     newest.forEach { action ->
         val authored = parseGpodderTimestamp(action.timestamp)
         val rePod = if (action.isEndedByRePodsRule()) "played" else "NOT played"
@@ -207,15 +207,15 @@ private fun reportRecent(page: EpisodeActionPage, count: Int) {
         // "HANDLED_REMOTELY", which was true when the probe was written and became a lie the moment
         // `decisions/0022` landed — a diagnostic describing last week's behaviour is worse than
         // none, and this one printed "← DISAGREE" against a disagreement that no longer existed.
-        val podsilo = if (action.meansHandledElsewhere()) "HANDLED_REMOTELY" else "left in To decide"
+        val nextpod = if (action.meansHandledElsewhere()) "HANDLED_REMOTELY" else "left in To decide"
         val skew = authored?.let { (it - serverNowMillis) / MILLIS_PER_SECOND }
         println("  ${action.timestamp}  ${action.action}")
         println(
             "    guid=${action.guid ?: "(none)"}  started=${action.started} " +
                 "position=${action.position} total=${action.total}",
         )
-        val agree = (rePod == "played") == (podsilo == "HANDLED_REMOTELY")
-        println("    RePod: $rePod   |   Podsilo: $podsilo${if (agree) "" else "  ← DISAGREE"}")
+        val agree = (rePod == "played") == (nextpod == "HANDLED_REMOTELY")
+        println("    RePod: $rePod   |   NextPod: $nextpod${if (agree) "" else "  ← DISAGREE"}")
         skew?.let { println("    authored ${it}s relative to the server clock") }
     }
 }
@@ -234,7 +234,7 @@ private fun EpisodeAction.isEndedByRePodsRule(): Boolean {
  * The per-action `timestamp` is ISO-8601 while `since` is Unix seconds, and getting them confused
  * does not crash — it silently breaks incremental sync in a way that looks like "sync just doesn't
  * work". `decisions/0009` records that the two reference servers emit `+00:00` and `Z`, and
- * that Podsilo parses all three forms; this is the first time that claim meets a real Nextcloud.
+ * that NextPod parses all three forms; this is the first time that claim meets a real Nextcloud.
  */
 private fun reportTimestamps(stamps: List<String>) {
     println()
@@ -280,9 +280,9 @@ private fun String.describeShape(): String = when {
 private suspend fun verifyActionWrites(http: OkHttpClient, result: LoginResult) {
     val client = RetrofitGpodderClientFactory(http).create(result.credentials)
     val marker = System.currentTimeMillis()
-    val feed = "https://podsilo.invalid/probe-$marker.xml"
-    val downloadEpisode = "https://podsilo.invalid/probe-$marker-download.mp3"
-    val playEpisode = "https://podsilo.invalid/probe-$marker-play.mp3"
+    val feed = "https://nextpod.invalid/probe-$marker.xml"
+    val downloadEpisode = "https://nextpod.invalid/probe-$marker-download.mp3"
+    val playEpisode = "https://nextpod.invalid/probe-$marker-play.mp3"
     val stamp = marker.toGpodderTimestamp()
 
     println()

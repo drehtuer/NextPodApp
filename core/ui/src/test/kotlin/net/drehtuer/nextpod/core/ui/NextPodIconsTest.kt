@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.ui
+package net.drehtuer.nextpod.core.ui
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,38 +26,38 @@ import org.robolectric.RobolectricTestRunner
  * genuinely different glyphs.
  */
 @RunWith(RobolectricTestRunner::class)
-class PodsiloIconsTest {
+class NextPodIconsTest {
     @get:Rule
     val compose = createComposeRule()
 
     private val all =
         mapOf(
-            "Back" to PodsiloIcons.Back,
-            "Settings" to PodsiloIcons.Settings,
-            "Activity" to PodsiloIcons.Activity,
-            "Overflow" to PodsiloIcons.Overflow,
-            "ChevronRight" to PodsiloIcons.ChevronRight,
-            "ChevronDown" to PodsiloIcons.ChevronDown,
-            "Download" to PodsiloIcons.Download,
-            "Played" to PodsiloIcons.Played,
-            "Check" to PodsiloIcons.Check,
-            "AllDone" to PodsiloIcons.AllDone,
-            "HandledRemotely" to PodsiloIcons.HandledRemotely,
-            "Close" to PodsiloIcons.Close,
-            "Unchecked" to PodsiloIcons.Unchecked,
-            "Checked" to PodsiloIcons.Checked,
-            "Warning" to PodsiloIcons.Warning,
-            "InputError" to PodsiloIcons.InputError,
-            "Syncing" to PodsiloIcons.Syncing,
-            "Waiting" to PodsiloIcons.Waiting,
-            "Offline" to PodsiloIcons.Offline,
-            "Empty" to PodsiloIcons.Empty,
-            "ErrorLog" to PodsiloIcons.ErrorLog,
-            "Copy" to PodsiloIcons.Copy,
-            "Share" to PodsiloIcons.Share,
-            "Clear" to PodsiloIcons.Clear,
-            "OpenInBrowser" to PodsiloIcons.OpenInBrowser,
-            "NoEnclosure" to PodsiloIcons.NoEnclosure,
+            "Back" to NextPodIcons.Back,
+            "Settings" to NextPodIcons.Settings,
+            "Activity" to NextPodIcons.Activity,
+            "Overflow" to NextPodIcons.Overflow,
+            "ChevronRight" to NextPodIcons.ChevronRight,
+            "ChevronDown" to NextPodIcons.ChevronDown,
+            "Download" to NextPodIcons.Download,
+            "Played" to NextPodIcons.Played,
+            "Check" to NextPodIcons.Check,
+            "AllDone" to NextPodIcons.AllDone,
+            "HandledRemotely" to NextPodIcons.HandledRemotely,
+            "Close" to NextPodIcons.Close,
+            "Unchecked" to NextPodIcons.Unchecked,
+            "Checked" to NextPodIcons.Checked,
+            "Warning" to NextPodIcons.Warning,
+            "InputError" to NextPodIcons.InputError,
+            "Syncing" to NextPodIcons.Syncing,
+            "Waiting" to NextPodIcons.Waiting,
+            "Offline" to NextPodIcons.Offline,
+            "Empty" to NextPodIcons.Empty,
+            "ErrorLog" to NextPodIcons.ErrorLog,
+            "Copy" to NextPodIcons.Copy,
+            "Share" to NextPodIcons.Share,
+            "Clear" to NextPodIcons.Clear,
+            "OpenInBrowser" to NextPodIcons.OpenInBrowser,
+            "NoEnclosure" to NextPodIcons.NoEnclosure,
         )
 
     @Test
@@ -91,8 +91,8 @@ class PodsiloIconsTest {
     fun `an icon is announced exactly when it is given a description`() {
         compose.setContent {
             Row {
-                PodsiloIcon(PodsiloIcons.Settings, contentDescription = "Settings")
-                PodsiloIcon(PodsiloIcons.Back, contentDescription = null)
+                NextPodIcon(NextPodIcons.Settings, contentDescription = "Settings")
+                NextPodIcon(NextPodIcons.Back, contentDescription = null)
             }
         }
 

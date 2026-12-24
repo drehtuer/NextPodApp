@@ -1,0 +1,30 @@
+= 0033 -- Podsilo becomes NextPod
+// SPDX-License-Identifier: GPL-3.0-or-later
+:idprefix:
+:idseparator: -
+
+*Status:* Accepted (2026-12-24).
+
+== Context
+
+The author's other apps that talk to Nextcloud are called Next-something. Podsilo was the exception, in
+name and in looks. The look follows in a separate change.
+
+== Decision
+
+* The app is called *NextPod*, from version 0.8.0. The repository becomes `NextPodApp`.
+* The application ID is `net.drehtuer.nextpod`. Kotlin packages and namespaces follow it. Keeping the old ID
+would have avoided moving the data, but would have kept the old name in it for good.
+* The data moves with the existing backup. No code is written for a move that happens once.
+* *The entry names inside a backup stay `podsilo-backup.properties` and `podsilo.db`.* They are a file
+format, not branding. `OldBackupTest` restores a file written before the rename.
+* The signing keys and the alias inside the keystore stay. Only file names and CI secrets are renamed.
+* The mark and the icon stay until the redesign, although the silo no longer fits the name.
+
+== Consequences
+
+* Android treats NextPod as a new app. It installs beside Podsilo, starts empty, and needs the login, the
+folder and the settings again. The README has the steps.
+* After a restore both apps have the same device ID, so they must not be used side by side for long.
+* The journal and older decision records keep the old name, because they describe the past.
+* GitHub redirects the old repository address. The old address of this site stops working.

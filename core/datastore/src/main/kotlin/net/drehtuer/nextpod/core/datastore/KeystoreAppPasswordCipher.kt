@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.datastore
+package net.drehtuer.nextpod.core.datastore
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -57,7 +57,7 @@ class KeystoreAppPasswordCipher : AppPasswordCipher {
 
     private companion object {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
-        const val KEY_ALIAS = "podsilo_nextcloud_app_password"
+        const val KEY_ALIAS = "nextpod_nextcloud_app_password"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val KEY_SIZE_BITS = 256
         const val GCM_TAG_BITS = 128

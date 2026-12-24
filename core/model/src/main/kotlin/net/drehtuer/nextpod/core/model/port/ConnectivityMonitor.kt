@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 import kotlinx.coroutines.flow.Flow
 
@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
  * a failure — it is deliberately **not** written to [LogRepository].
  *
  * This does not gate downloads. A download requested while offline is accepted and left `QUEUED`
- * with a wait reason; WorkManager's own network constraint releases it later. Podsilo never
+ * with a wait reason; WorkManager's own network constraint releases it later. NextPod never
  * refuses a decision because of a condition that will fix itself.
  */
 fun interface ConnectivityMonitor {

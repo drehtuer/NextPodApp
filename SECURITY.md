@@ -2,7 +2,7 @@
 
 # Security policy
 
-Podsilo is a personal project by one author, sideloaded from GitHub Releases. There is no company
+NextPod is a personal project by one author, sideloaded from GitHub Releases. There is no company
 behind it, no service it talks to that we operate, and no support contract. This file says what that
 means for reporting a vulnerability, and what the app already does and does not protect.
 
@@ -11,12 +11,12 @@ means for reporting a vulnerability, and what the app already does and does not 
 **Do not open a public issue for a security problem.** Use either of:
 
 1. **GitHub private vulnerability reporting** — the *Report a vulnerability* button under
-   [Security](https://github.com/drehtuer/podsiloApp/security/advisories/new). Preferred: it keeps the
+   [Security](https://github.com/drehtuer/NextPodApp/security/advisories/new). Preferred: it keeps the
    report, the fix and the advisory in one place.
 2. **Email** — <drehtuer@drehtuer.de>. There is no PGP key; if you need encryption, say so in a first
    message and one will be arranged.
 
-Useful things to include: the version (`podsilo-x.y.z.apk`, or a commit hash for a build from
+Useful things to include: the version (`nextpod-x.y.z.apk`, or a commit hash for a build from
 source), the Android version and device, what an attacker gains, and the smallest reproduction you
 have. A feed XML fixture or a `MockWebServer`-shaped response is ideal — most of this codebase is
 testable without a device.
@@ -54,12 +54,12 @@ Only the **latest release** is supported. There are no backports to older tags �
   app. Report those upstream.
 - **Podcast feed servers**, and the content they serve.
 - **Your audio player.** Once a file is in your folder it belongs to you and the player
-  (`README.adoc`); Podsilo does not manage, track, or delete it.
+  (`README.adoc`); NextPod does not manage, track, or delete it.
 - **The dev container and the test sync server.** `.env.example` ships throwaway credentials for a
   disposable local [opodsync](https://codeberg.org/kd2/opodsync); they are not secrets and are not
   meant to be.
 - **A rooted or compromised device.** The app password is Keystore-encrypted, not hidden from root.
-- Missing hardening for features Podsilo deliberately does not have — there is no player, no
+- Missing hardening for features NextPod deliberately does not have — there is no player, no
   feed-management surface, no telemetry, no account system, and no server of ours (`CLAUDE.md` §1).
 
 ## What the app does today
@@ -73,7 +73,7 @@ Stated so you can check it rather than trust it. Each claim points at where it l
   never leaves the TEE/StrongBox; the plaintext exists only in memory
   (`core/datastore/.../KeystoreAppPasswordCipher.kt`).
 - **HTTPS is upgraded, never downgraded.** Nextcloud hands back three URLs derived from its own
-  `overwriteprotocol`, which behind a TLS-terminating proxy are frequently `http`. Podsilo rewrites
+  `overwriteprotocol`, which behind a TLS-terminating proxy are frequently `http`. NextPod rewrites
   them to `https` when the flow started over `https`, because `server` is persisted and one
   misconfigured field would otherwise put the app password on the wire in cleartext on every sync
   (`UI.adoc` §8).
@@ -88,15 +88,15 @@ Stated so you can check it rather than trust it. Each claim points at where it l
   everything from cloud backup and device-to-device transfer, so your data leaves the app only through
   an export you ask for. A new phone therefore starts empty unless you restore that export.
 - **Four permissions**, all in
-  [`app/src/main/AndroidManifest.xml`](https://github.com/drehtuer/podsiloApp/blob/main/app/src/main/AndroidManifest.xml):
+  [`app/src/main/AndroidManifest.xml`](https://github.com/drehtuer/NextPodApp/blob/main/app/src/main/AndroidManifest.xml):
   `INTERNET`, `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_DATA_SYNC` (active downloads), and
   `POST_NOTIFICATIONS`. No storage permission — downloads go through the Storage Access Framework
   into a folder you pick, so the app can write there and nowhere else.
-- **No telemetry, no analytics, no ads, no crash reporting.** Podsilo talks to your Nextcloud, the
+- **No telemetry, no analytics, no ads, no crash reporting.** NextPod talks to your Nextcloud, the
   feed servers on your subscription list, and nothing else.
 - **Dependencies are pinned** in `gradle/libs.versions.toml` (no floating versions) and every one is
   licence-reviewed in
-  [`third-party.adoc`](https://drehtuer.github.io/podsiloApp/podsilo/third-party.html). Releases are
+  [`third-party.adoc`](https://drehtuer.github.io/NextPodApp/nextpod/third-party.html). Releases are
   minified R8 builds signed with a key that is not in this repository — `*.jks` and `keystore.properties` are
   gitignored. Android enforces signature continuity, so an update that will not install over your
   existing one is a signal worth reporting.

@@ -1,4 +1,4 @@
-# CLAUDE.md — Podsilo
+# CLAUDE.md — NextPod
 
 The brief is AsciiDoc, like every other document in this repository: @CLAUDE.adoc
 

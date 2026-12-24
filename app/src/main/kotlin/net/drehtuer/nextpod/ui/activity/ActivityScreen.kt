@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.ui.activity
+package net.drehtuer.nextpod.ui.activity
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -28,12 +28,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
-import net.drehtuer.podsilo.core.ui.MaxContentWidth
-import net.drehtuer.podsilo.core.ui.MinTouchTarget
-import net.drehtuer.podsilo.core.ui.PodsiloIcon
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
-import net.drehtuer.podsilo.core.ui.RowPadding
-import net.drehtuer.podsilo.feature.episodes.QueueStatus
+import net.drehtuer.nextpod.core.ui.MaxContentWidth
+import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.feature.episodes.QueueStatus
 
 /**
  * S7 — activity (`UI.adoc` §10). *What is the app doing, and what is stuck?*
@@ -57,12 +57,12 @@ fun ActivityScreen(
                 title = { Text("Activity") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-                        PodsiloIcon(PodsiloIcons.Back, contentDescription = "Back")
+                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
                     }
                 },
                 actions = {
                     IconButton(onClick = { onEvent(ActivityEvent.ErrorLogClicked) }) {
-                        PodsiloIcon(PodsiloIcons.ErrorLog, contentDescription = "Error log")
+                        NextPodIcon(NextPodIcons.ErrorLog, contentDescription = "Error log")
                     }
                 },
             )
@@ -108,7 +108,7 @@ private fun PausedBanner(status: QueueStatus.Paused, onEvent: (ActivityEvent) ->
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             // A condition the queue is in, not user input to fix (UI.adoc §18).
-            PodsiloIcon(PodsiloIcons.Warning, contentDescription = null)
+            NextPodIcon(NextPodIcons.Warning, contentDescription = null)
             Text(message, style = MaterialTheme.typography.bodyMedium)
         }
         TextButton(
@@ -139,7 +139,7 @@ private fun SyncRow(sync: SyncUi, now: Instant, onEvent: (ActivityEvent) -> Unit
             enabled = sync.canSyncNow,
             modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
         ) {
-            PodsiloIcon(if (sync.canSyncNow) PodsiloIcons.Syncing else PodsiloIcons.Offline, contentDescription = null)
+            NextPodIcon(if (sync.canSyncNow) NextPodIcons.Syncing else NextPodIcons.Offline, contentDescription = null)
             Text("Sync now", maxLines = 1, softWrap = false)
         }
     }
@@ -170,7 +170,7 @@ private fun NothingHappening() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        PodsiloIcon(PodsiloIcons.AllDone, contentDescription = null)
+        NextPodIcon(NextPodIcons.AllDone, contentDescription = null)
         Text("Nothing downloading, nothing failed.", style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -184,7 +184,7 @@ private fun Groups(state: ActivityUiState, now: Instant, onEvent: (ActivityEvent
         group("RECENTLY DOWNLOADED", state.recent, { it.episodeKey }) { DeliveredRow(it, onEvent) }
         if (state.recent.isNotEmpty()) {
             item {
-                // "Clear" empties the LIST, not the folder and not the ledger. Podsilo never deletes a
+                // "Clear" empties the LIST, not the folder and not the ledger. NextPod never deletes a
                 // downloaded file (CLAUDE.md §1), and the ledger row is what stops the episode being
                 // fetched again (§11) — so the label says "list" and the subtitle says the rest.
                 TextButton(

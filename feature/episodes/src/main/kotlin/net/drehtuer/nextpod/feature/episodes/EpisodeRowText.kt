@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.feature.episodes
+package net.drehtuer.nextpod.feature.episodes
 
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.ui.PodsiloIcons
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.ui.NextPodIcons
 
 internal const val MINUTES_PER_HOUR = 60
 
@@ -61,16 +61,16 @@ internal fun EpisodeUi.statusLine(): String? = when (ledgerState) {
  *
  * `HANDLED_REMOTELY` gets `cloud-check`, **not** `check`: rendering it as the same tick as a download
  * this device performed would claim a decision the user did not make here, and the affordances differ
- * (`UI.adoc` §12.6, §18). `play` is the *played* marker and never playback — Podsilo has no player
+ * (`UI.adoc` §12.6, §18). `play` is the *played* marker and never playback — NextPod has no player
  * — which is why it only ever appears beside the word.
  */
 internal fun EpisodeUi.statusIcon(): Int? = when (ledgerState) {
     null, LedgerState.UNPLAYED, LedgerState.DOWNLOADING -> null
-    LedgerState.QUEUED -> PodsiloIcons.Download
-    LedgerState.DOWNLOADED -> PodsiloIcons.Check
-    LedgerState.SKIPPED -> PodsiloIcons.Played
-    LedgerState.HANDLED_REMOTELY -> PodsiloIcons.HandledRemotely
-    LedgerState.ERROR -> PodsiloIcons.Warning
+    LedgerState.QUEUED -> NextPodIcons.Download
+    LedgerState.DOWNLOADED -> NextPodIcons.Check
+    LedgerState.SKIPPED -> NextPodIcons.Played
+    LedgerState.HANDLED_REMOTELY -> NextPodIcons.HandledRemotely
+    LedgerState.ERROR -> NextPodIcons.Warning
 }
 
 private fun Instant.formatDate(zone: ZoneId): String =

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.database
+package net.drehtuer.nextpod.core.database
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import net.drehtuer.podsilo.core.database.repository.EpisodeRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.FeedRepositoryImpl
-import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
+import net.drehtuer.nextpod.core.database.repository.EpisodeRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.FeedRepositoryImpl
+import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

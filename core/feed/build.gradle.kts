@@ -13,7 +13,7 @@ plugins {
 }
 
 android {
-    namespace = "net.drehtuer.podsilo.core.feed"
+    namespace = "net.drehtuer.nextpod.core.feed"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

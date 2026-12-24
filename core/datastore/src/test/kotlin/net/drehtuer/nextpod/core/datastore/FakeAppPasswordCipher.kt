@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.datastore
+package net.drehtuer.nextpod.core.datastore
 
 /**
  * Deterministic in-memory stand-in for [KeystoreAppPasswordCipher] (whose real Android Keystore

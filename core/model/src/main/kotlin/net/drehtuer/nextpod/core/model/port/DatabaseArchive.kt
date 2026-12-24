@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 /**
  * Backup and restore of the whole local database as a single zip file.
@@ -53,7 +53,7 @@ data class ArchiveContents(val feeds: Int, val episodes: Int, val ledgerRows: In
 /**
  * The failures worth telling apart, because each has a different next step for the user.
  *
- * [NEWER_SCHEMA] is separate from [NOT_AN_ARCHIVE] on purpose: "this is a Podsilo backup, but from a
+ * [NEWER_SCHEMA] is separate from [NOT_AN_ARCHIVE] on purpose: "this is a NextPod backup, but from a
  * newer version" is fixable by updating the app, and reporting it as "not a backup" would send the
  * user looking for a file that is right there.
  */
@@ -61,7 +61,7 @@ enum class ArchiveFailure {
     /** No manifest, or the zip has no database in it. */
     NOT_AN_ARCHIVE,
 
-    /** Written by a later Podsilo whose schema this build cannot read. Room only migrates forward. */
+    /** Written by a later NextPod whose schema this build cannot read. Room only migrates forward. */
     NEWER_SCHEMA,
 
     /** A real backup that could not be opened — truncated, corrupt, or the SAF grant went away. */

@@ -3,10 +3,10 @@
 <!--
   The brand mark, all white, for the accent field and dark surfaces (docs/logo.md §1: "On the accent
   field or on ink, the whole mark is #ffffff"). Converted from
-  `assets/logos/podsilo-mark-inverse.svg`.
+  `assets/logos/nextpod-mark-inverse.svg`.
 
   This exists because the two-colour mark's vessel is ink #201E1D, which is invisible against the
-  dark scheme's #14110F surface. `PodsiloMark` picks between the two by the theme's surface
+  dark scheme's #14110F surface. `NextPodMark` picks between the two by the theme's surface
   luminance rather than by a `-night` resource qualifier — the theme is a user preference in
   DataStore (docs/UI.md §12.7), so it can disagree with the system's night mode, and a qualifier
   would then serve a white mark onto a light surface.

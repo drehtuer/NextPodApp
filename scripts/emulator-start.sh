@@ -6,7 +6,7 @@
 # Idempotent: re-running it with the AVD already up is a no-op that just waits for the boot flag.
 set -euo pipefail
 
-AVD_NAME="${AVD_NAME:-podsilo-ci}"
+AVD_NAME="${AVD_NAME:-nextpod-ci}"
 SYSTEM_IMAGE="${SYSTEM_IMAGE:-system-images;android-35;google_apis;x86_64}"
 BOOT_TIMEOUT_SECONDS="${BOOT_TIMEOUT_SECONDS:-300}"
 

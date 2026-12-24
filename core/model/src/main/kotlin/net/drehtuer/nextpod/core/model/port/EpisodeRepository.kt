@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.core.model.port
+package net.drehtuer.nextpod.core.model.port
 
 import kotlinx.coroutines.flow.Flow
-import net.drehtuer.podsilo.core.model.Episode
+import net.drehtuer.nextpod.core.model.Episode
 
 /**
  * Port for the disposable parsed-feed cache. Implemented in `:core:database` (Room). Safe to wipe

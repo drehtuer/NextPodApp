@@ -34,7 +34,7 @@ const ENABLE_SUBSCRIPTIONS = true;
 // \$_SERVER. Setting it explicitly also keeps the web UI's own links correct.
 const BASE_URL = 'http://localhost:${OPODSYNC_PORT:-8080}/';
 
-const TITLE = 'Podsilo test server (disposable)';
+const TITLE = 'NextPod test server (disposable)';
 PHP
 fi
 
@@ -73,6 +73,6 @@ PHP
     rm -f /tmp/opodsync-seed.php
 fi
 
-echo "opodsync ready (user '${OPODSYNC_USER:-podsilo}')"
+echo "opodsync ready (user '${OPODSYNC_USER:-nextpod}')"
 
 exec "$@"

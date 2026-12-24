@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.download
+package net.drehtuer.nextpod.download
 
 import android.content.Context
 import androidx.core.net.toUri
@@ -11,22 +11,22 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import net.drehtuer.podsilo.core.database.PodsiloDatabase
-import net.drehtuer.podsilo.core.database.repository.EpisodeLedgerRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.EpisodeRepositoryImpl
-import net.drehtuer.podsilo.core.database.repository.FeedRepositoryImpl
-import net.drehtuer.podsilo.core.download.ArtworkFetcher
-import net.drehtuer.podsilo.core.download.AudioTagWriter
-import net.drehtuer.podsilo.core.download.DownloadOutcome
-import net.drehtuer.podsilo.core.download.DownloadRequest
-import net.drehtuer.podsilo.core.download.EnclosureDownloader
-import net.drehtuer.podsilo.core.download.EpisodeDownloader
-import net.drehtuer.podsilo.core.download.SafDownloadTarget
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
-import net.drehtuer.podsilo.core.model.Feed
-import net.drehtuer.podsilo.core.model.LedgerState
-import net.drehtuer.podsilo.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.database.NextPodDatabase
+import net.drehtuer.nextpod.core.database.repository.EpisodeLedgerRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.EpisodeRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.FeedRepositoryImpl
+import net.drehtuer.nextpod.core.download.ArtworkFetcher
+import net.drehtuer.nextpod.core.download.AudioTagWriter
+import net.drehtuer.nextpod.core.download.DownloadOutcome
+import net.drehtuer.nextpod.core.download.DownloadRequest
+import net.drehtuer.nextpod.core.download.EnclosureDownloader
+import net.drehtuer.nextpod.core.download.EpisodeDownloader
+import net.drehtuer.nextpod.core.download.SafDownloadTarget
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.NamingSettings
 import okhttp3.OkHttpClient
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
@@ -72,8 +72,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class DownloadPipelineInstrumentedTest {
     private lateinit var context: Context
-    private lateinit var appDatabase: PodsiloDatabase
-    private lateinit var scratchDatabase: PodsiloDatabase
+    private lateinit var appDatabase: NextPodDatabase
+    private lateinit var scratchDatabase: NextPodDatabase
     private lateinit var treeUri: String
 
     private var deliveredFile: String? = null
@@ -97,12 +97,12 @@ class DownloadPipelineInstrumentedTest {
         // from it and writes nothing back.
         appDatabase =
             Room
-                .databaseBuilder(context, PodsiloDatabase::class.java, PodsiloDatabase.DATABASE_NAME)
+                .databaseBuilder(context, NextPodDatabase::class.java, NextPodDatabase.DATABASE_NAME)
                 .build()
 
         scratchDatabase =
             Room
-                .inMemoryDatabaseBuilder(context, PodsiloDatabase::class.java)
+                .inMemoryDatabaseBuilder(context, NextPodDatabase::class.java)
                 .build()
     }
 

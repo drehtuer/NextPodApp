@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.podsilo.work
+package net.drehtuer.nextpod.work
 
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import javax.inject.Inject
 import javax.inject.Singleton
-import net.drehtuer.podsilo.core.download.DownloadWorker
-import net.drehtuer.podsilo.core.feed.FeedRefreshWorker
-import net.drehtuer.podsilo.core.model.port.SyncTrigger
-import net.drehtuer.podsilo.feature.settings.DirectionalSync
+import net.drehtuer.nextpod.core.download.DownloadWorker
+import net.drehtuer.nextpod.core.feed.FeedRefreshWorker
+import net.drehtuer.nextpod.core.model.port.SyncTrigger
+import net.drehtuer.nextpod.feature.settings.DirectionalSync
 
 /** WorkManager's own floor for periodic work; asking for less is silently clamped, so clamp visibly. */
 private const val MIN_PERIODIC_MINUTES = 15L
