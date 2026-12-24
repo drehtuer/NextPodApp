@@ -25,7 +25,7 @@
 
 - [x] 4.1 Rename the dev container, its Gradle volume, the test server's container and user, `.env.example`, the emulator name and the variable `PODSILO_OPODSYNC_URL`; verify that the container builds and `./gradlew test` passes in it
 - [x] 4.2 Rename the signing variables and secrets in `app/build.gradle.kts` and `ci.yml`, and the local keystore files with their entries in `keystore.properties`, keeping the keys and aliases; verify that `./gradlew assembleRelease` gives an APK with the same certificate as Podsilo 0.7.3 (`apksigner verify --print-certs`)
-- [ ] 4.3 Rename the `run-podsilo` skill to `run-nextpod`, with its driver; verify that it starts the app on the emulator and takes a screenshot
+- [x] 4.3 Rename the `run-podsilo` skill to `run-nextpod`, with its driver; verify that it starts the app on the emulator and takes a screenshot
 - [ ] 4.4 Author: add the signing secrets to GitHub under their new names, before the merge; verify that `gh secret list` shows them all
 
 ## 5. Documentation
@@ -33,14 +33,14 @@
 - [x] 5.1 Update the README, `SECURITY.md`, `CLAUDE.md`, `CLAUDE.adoc` (including the explanation of the name), the Antora files and the current pages, but not the journal or existing decision records; verify that the site builds without warnings
 - [x] 5.2 Describe the move from Podsilo in the README, following the migration plan in design.md; verify by following it literally in 6.3
 - [x] 5.3 Add decision record 0033 on the rename, the application ID and the frozen backup format, and link it in the navigation; verify that it appears on the site
-- [ ] 5.4 Add an entry to the journal; verify that it names what was not verified
+- [x] 5.4 Add an entry to the journal; verify that it names what was not verified
 
 ## 6. Integration checks
 
 - [x] 6.1 Run `./gradlew ktlintCheck detekt lint test`; verify that everything passes
 - [x] 6.2 List the remaining mentions with `git grep -ain podsilo` and `git ls-files | grep -i podsilo`; verify that each one is on the list "What keeps the old name" in design.md, or belongs to this change
-- [ ] 6.3 On an emulator, install Podsilo 0.7.3 and NextPod side by side and move test data with the guide; verify that handled episodes are not new, that a sync downloads nothing, and that Podsilo still has its data
-- [ ] 6.4 Go through every screen, dialog and notification; verify that "Podsilo" does not appear
+- [x] 6.3 On an emulator, install Podsilo 0.7.3 and NextPod side by side and move test data with the guide; verify that handled episodes are not new, that a sync downloads nothing, and that Podsilo still has its data
+- [x] 6.4 Go through every screen, dialog and notification; verify that "Podsilo" does not appear
 
 ## 7. External names and release
 

@@ -97,6 +97,11 @@ stands, NextPod cannot be submitted to Play.
 commit differ. F-Droid does not require reproducibility, but it forecloses the verified-build
 badge, and the timestamp is the only obstacle.
 
+* *`emulator-start.sh` and `run-nextpod` take any attached device for the emulator.* The script skips its
+own launch as soon as `adb shell` answers. With the phone connected over wireless debugging, which the
+shared `android-user` volume makes automatic, `driver.py reset` would clear the data of the app on the
+phone. Both should insist on a serial that starts with `emulator-`. Until then, set `ANDROID_SERIAL` and
+use a separate adb server, as in the journal entry of 2026-12-24 (2026-12-24).
 * *`run-nextpod`'s installer should fall back to uninstall-and-retry.* `driver.py`'s `install`
 runs `adb install -r -t`, which cannot get past `INSTALL_FAILED_UPDATE_INCOMPATIBLE` — and the debug
 signing key added on 2026-09-12 makes exactly that happen once on any emulator or device still
