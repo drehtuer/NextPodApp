@@ -2,10 +2,10 @@
 
 package net.drehtuer.podsilo.ui.activity
 
+import java.time.Instant
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.feature.episodes.EpisodeUi
 import net.drehtuer.podsilo.feature.episodes.QueueStatus
-import java.time.Instant
 
 /**
  * S7 — activity (`UI.adoc` §B6). The one place that answers *what is the app doing, and
@@ -67,39 +67,23 @@ data class SyncUi(
 enum class BlockedReason { OFFLINE, NOT_CONFIGURED }
 
 /** The reason a queued episode has not started, so the row is never a silent nothing. */
-data class QueuedUi(
-    val episode: EpisodeUi,
-    val reason: WaitReason,
-)
+data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)
 
 enum class WaitReason { WIFI, NETWORK, FOLDER, RESUMING }
 
 /** [fileName] and [folderLabel] are what we *wrote*, never a look at the folder. */
-data class DeliveredUi(
-    val fileName: String,
-    val folderLabel: String?,
-    val episodeKey: String,
-    val feedUrl: String,
-)
+data class DeliveredUi(val fileName: String, val folderLabel: String?, val episodeKey: String, val feedUrl: String)
 
 sealed interface ActivityEvent {
     data object SyncNowClicked : ActivityEvent
 
-    data class CancelClicked(
-        val episodeKey: String,
-    ) : ActivityEvent
+    data class CancelClicked(val episodeKey: String) : ActivityEvent
 
-    data class RetryClicked(
-        val episodeKey: String,
-    ) : ActivityEvent
+    data class RetryClicked(val episodeKey: String) : ActivityEvent
 
-    data class MarkAsPlayedClicked(
-        val episodeKey: String,
-    ) : ActivityEvent
+    data class MarkAsPlayedClicked(val episodeKey: String) : ActivityEvent
 
-    data class DetailsClicked(
-        val episodeKey: String,
-    ) : ActivityEvent
+    data class DetailsClicked(val episodeKey: String) : ActivityEvent
 
     /**
      * Opens **that episode**, not its podcast.
@@ -108,10 +92,7 @@ sealed interface ActivityEvent {
      * which reads as being bounced back to the podcast rather than opening what was tapped. A row in
      * Activity names one episode; tapping it should show that episode.
      */
-    data class RowClicked(
-        val feedUrl: String,
-        val episodeKey: String,
-    ) : ActivityEvent
+    data class RowClicked(val feedUrl: String, val episodeKey: String) : ActivityEvent
 
     data object PausedBannerActionClicked : ActivityEvent
 
@@ -124,23 +105,17 @@ sealed interface ActivityEvent {
      * A new `UNPLAYED` row, never a deleted one (`decisions/0024`): the row is the dedup
      * authority and has to outlive the decision it records.
      */
-    data class MarkAsUnplayedClicked(
-        val episodeKey: String,
-    ) : ActivityEvent
+    data class MarkAsUnplayedClicked(val episodeKey: String) : ActivityEvent
 
     data object ErrorLogClicked : ActivityEvent
 }
 
 sealed interface ActivityEffect {
-    data class OpenEpisodeDetail(
-        val episodeKey: String,
-    ) : ActivityEffect
+    data class OpenEpisodeDetail(val episodeKey: String) : ActivityEffect
 
     data object OpenErrorLog : ActivityEffect
 
     data object ChooseFolder : ActivityEffect
 
-    data class ShowMessage(
-        val text: String,
-    ) : ActivityEffect
+    data class ShowMessage(val text: String) : ActivityEffect
 }

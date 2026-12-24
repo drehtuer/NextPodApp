@@ -2,6 +2,10 @@
 
 package net.drehtuer.podsilo.core.download
 
+import java.io.File
+import java.time.Instant
+import java.time.ZoneId
+import java.util.regex.PatternSyntaxException
 import net.drehtuer.podsilo.core.model.Episode
 import net.drehtuer.podsilo.core.model.ErrorCause
 import net.drehtuer.podsilo.core.model.Feed
@@ -12,10 +16,6 @@ import net.drehtuer.podsilo.core.naming.TitleCleanupRule
 import net.drehtuer.podsilo.core.naming.applyCleanupRules
 import net.drehtuer.podsilo.core.naming.guidShort
 import net.drehtuer.podsilo.core.naming.nextAvailableName
-import java.io.File
-import java.time.Instant
-import java.time.ZoneId
-import java.util.regex.PatternSyntaxException
 
 private const val HTTP_REQUEST_TIMEOUT = 408
 private const val HTTP_TOO_MANY_REQUESTS = 429
@@ -30,10 +30,7 @@ sealed interface DownloadOutcome {
      * as `EpisodeLedgerRow.writtenFileName` so a retry reuses it. [tagOutcome] is informational:
      * a tag failure never downgrades a delivery (CLAUDE.md §6).
      */
-    data class Delivered(
-        val fileName: String,
-        val tagOutcome: TagWriteOutcome,
-    ) : DownloadOutcome
+    data class Delivered(val fileName: String, val tagOutcome: TagWriteOutcome) : DownloadOutcome
 
     /**
      * @property retryable `true` for transient conditions worth handing back to WorkManager's
@@ -60,9 +57,7 @@ sealed interface DownloadOutcome {
      * than overwriting is deliberate — the file may be mid-playback in the user's player, and a
      * suffixed second copy is exactly what `writtenFileName` exists to prevent.
      */
-    data class AlreadyPresent(
-        val fileName: String,
-    ) : DownloadOutcome
+    data class AlreadyPresent(val fileName: String) : DownloadOutcome
 }
 
 /**
@@ -196,24 +191,19 @@ class EpisodeDownloader(
      * proceeds with the download: refusing to re-download because we could not check would be worse
      * than an extra fetch.
      */
-    private fun resolveFolder(
-        feed: Feed,
-        episode: Episode,
-        naming: NamingSettings,
-    ): String? =
-        runCatching {
-            DefaultNamingTemplateEngine(
-                zoneId = zoneId,
-                titleCleanupRules = naming.compiledCleanupRules(),
-                transliterate = naming.transliterate,
-            ).resolve(
-                feed = feed,
-                episode = episode,
-                folderTemplate = naming.folderTemplate,
-                fileTemplate = naming.fileTemplate,
-                contentType = null,
-            ).folder
-        }.getOrNull()
+    private fun resolveFolder(feed: Feed, episode: Episode, naming: NamingSettings): String? = runCatching {
+        DefaultNamingTemplateEngine(
+            zoneId = zoneId,
+            titleCleanupRules = naming.compiledCleanupRules(),
+            transliterate = naming.transliterate,
+        ).resolve(
+            feed = feed,
+            episode = episode,
+            folderTemplate = naming.folderTemplate,
+            fileTemplate = naming.fileTemplate,
+            contentType = null,
+        ).folder
+    }.getOrNull()
 
     /** Everything one delivery needs, grouped so the steps below read as a pipeline, not a parameter list. */
     private data class Delivery(
@@ -278,11 +268,7 @@ class EpisodeDownloader(
      * A failed rename is not fatal: tagging will fail on the original file, and CLAUDE.md §6 says a
      * tag failure must still deliver the audio.
      */
-    private fun renameForTagging(
-        downloaded: File,
-        episode: Episode,
-        extension: String,
-    ): File {
+    private fun renameForTagging(downloaded: File, episode: Episode, extension: String): File {
         val taggable = File(cacheDir, "${guidShort(episode.episodeKey)}.$extension")
         if (taggable == downloaded) return downloaded
         val renamed = (!taggable.exists() || taggable.delete()) && downloaded.renameTo(taggable)
@@ -301,11 +287,7 @@ class EpisodeDownloader(
             nextAvailableName(resolved.fileNameWithoutExtension, takenBases) + suffix
         }
 
-    private fun tagDataFor(
-        feed: Feed,
-        episode: Episode,
-        cleanupRules: List<TitleCleanupRule>,
-    ): AudioTagData =
+    private fun tagDataFor(feed: Feed, episode: Episode, cleanupRules: List<TitleCleanupRule>): AudioTagData =
         AudioTagData(
             title = applyCleanupRules(episode.title, cleanupRules),
             artist = feed.title,
@@ -313,13 +295,13 @@ class EpisodeDownloader(
             // No track number: the filename already carries a sortable date, and a fabricated
             // track would show up as "Track 20260714" in players that display it verbatim.
             year =
-                episode.pubDate?.let {
-                    Instant
-                        .ofEpochMilli(it)
-                        .atZone(zoneId)
-                        .year
-                        .toString()
-                },
+            episode.pubDate?.let {
+                Instant
+                    .ofEpochMilli(it)
+                    .atZone(zoneId)
+                    .year
+                    .toString()
+            },
             comment = episode.description,
             // The episode's own cover if the feed named one, else the podcast's. The writer only
             // uses this when the file carries no artwork of its own.
@@ -337,28 +319,27 @@ private fun NamingSettings.compiledCleanupRules(): List<TitleCleanupRule> =
  * URL) and every disk problem will fail identically on retry, and belongs in the ledger's ERROR
  * state for the user to act on.
  */
-private fun EnclosureDownloadResult.toFailure(): DownloadOutcome.Failed =
-    when (this) {
-        is EnclosureDownloadResult.Completed -> error("a completed download is not a failure")
-        is EnclosureDownloadResult.HttpError ->
-            DownloadOutcome.Failed(
-                "HTTP $code $message".trim(),
-                retryable =
-                    code >= HTTP_SERVER_ERROR_FLOOR ||
-                        code == HTTP_REQUEST_TIMEOUT ||
-                        code == HTTP_TOO_MANY_REQUESTS,
-                // A signed enclosure URL that has expired comes back 401/403, and telling the user
-                // "the server said no" is more useful than "server error" when the fix is a re-sync.
-                cause = if (code == HTTP_UNAUTHORIZED || code == HTTP_FORBIDDEN) ErrorCause.AUTH else ErrorCause.SERVER,
-            )
-        is EnclosureDownloadResult.NetworkError ->
-            DownloadOutcome.Failed(reason, retryable = true, cause = ErrorCause.NETWORK)
-        // Not retryable, and the one failure here that is neither the server's fault nor the disk's:
-        // the connection was refused by this device before it was made.
-        is EnclosureDownloadResult.CleartextBlocked ->
-            DownloadOutcome.Failed(reason, retryable = false, cause = ErrorCause.CLEARTEXT_BLOCKED)
-        // A lost folder grant is raised as an exception and classified at the call site, so a write
-        // failure reaching here is the disk itself.
-        is EnclosureDownloadResult.WriteError ->
-            DownloadOutcome.Failed(reason, retryable = false, cause = ErrorCause.DISK_FULL)
-    }
+private fun EnclosureDownloadResult.toFailure(): DownloadOutcome.Failed = when (this) {
+    is EnclosureDownloadResult.Completed -> error("a completed download is not a failure")
+    is EnclosureDownloadResult.HttpError ->
+        DownloadOutcome.Failed(
+            "HTTP $code $message".trim(),
+            retryable =
+            code >= HTTP_SERVER_ERROR_FLOOR ||
+                code == HTTP_REQUEST_TIMEOUT ||
+                code == HTTP_TOO_MANY_REQUESTS,
+            // A signed enclosure URL that has expired comes back 401/403, and telling the user
+            // "the server said no" is more useful than "server error" when the fix is a re-sync.
+            cause = if (code == HTTP_UNAUTHORIZED || code == HTTP_FORBIDDEN) ErrorCause.AUTH else ErrorCause.SERVER,
+        )
+    is EnclosureDownloadResult.NetworkError ->
+        DownloadOutcome.Failed(reason, retryable = true, cause = ErrorCause.NETWORK)
+    // Not retryable, and the one failure here that is neither the server's fault nor the disk's:
+    // the connection was refused by this device before it was made.
+    is EnclosureDownloadResult.CleartextBlocked ->
+        DownloadOutcome.Failed(reason, retryable = false, cause = ErrorCause.CLEARTEXT_BLOCKED)
+    // A lost folder grant is raised as an exception and classified at the call site, so a write
+    // failure reaching here is the disk itself.
+    is EnclosureDownloadResult.WriteError ->
+        DownloadOutcome.Failed(reason, retryable = false, cause = ErrorCause.DISK_FULL)
+}

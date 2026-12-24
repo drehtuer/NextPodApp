@@ -4,6 +4,8 @@ package net.drehtuer.podsilo.feature.episodes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.time.ZoneId
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,8 +40,6 @@ import net.drehtuer.podsilo.core.model.port.LogRepository
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
 import net.drehtuer.podsilo.core.model.port.SwipeDirection
 import net.drehtuer.podsilo.core.model.port.SwipeMapping
-import java.time.ZoneId
-import kotlin.coroutines.CoroutineContext
 
 /** `WhileSubscribed` grace period: survives a rotation without restarting the query. */
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
@@ -204,10 +204,7 @@ class EpisodeListViewModel(
      * [alreadyResumed] makes it once-per-key-per-ViewModel: without it, every re-emission of the
      * query while the worker is starting up would enqueue again.
      */
-    private fun resumeStranded(
-        work: DownloadWork,
-        items: List<EpisodeListItem>,
-    ) {
+    private fun resumeStranded(work: DownloadWork, items: List<EpisodeListItem>) {
         work.strandedIn(items).forEach { key ->
             if (alreadyResumed.add(key)) scheduler.enqueueDownload(key, userRequested = false)
         }
@@ -237,11 +234,11 @@ class EpisodeListViewModel(
             feedTitle = feedTitle,
             filter = filter,
             content =
-                if (rows.isEmpty()) {
-                    EpisodeListUiState.Content.Empty(filter)
-                } else {
-                    EpisodeListUiState.Content.Episodes(rows)
-                },
+            if (rows.isEmpty()) {
+                EpisodeListUiState.Content.Empty(filter)
+            } else {
+                EpisodeListUiState.Content.Episodes(rows)
+            },
             sections = monthSectionsFor(rows, zone),
             queueStatus = queueStatusFor(folder, rows),
             selection = selection,
@@ -345,10 +342,7 @@ class EpisodeListViewModel(
      * killed (process death inside the window) is **lost**. Nothing wrong is written — the episode
      * is merely still undecided — which is the trade this design accepts.
      */
-    private fun onSwipe(
-        episodeKey: String,
-        direction: SwipeDirection,
-    ) {
+    private fun onSwipe(episodeKey: String, direction: SwipeDirection) {
         viewModelScope.launch {
             // Read from the stored mapping rather than from `state.value`: the swipe background
             // renders from the same setting, so the gesture and its label cannot disagree
@@ -401,11 +395,7 @@ class EpisodeListViewModel(
         super.onCleared()
     }
 
-    private suspend fun triage(
-        episodeKeys: List<String>,
-        action: EpisodeUiAction,
-        notify: Boolean = true,
-    ) {
+    private suspend fun triage(episodeKeys: List<String>, action: EpisodeUiAction, notify: Boolean = true) {
         val episodes = episodeKeys.mapNotNull { episodeRepository.get(it) }
         if (episodes.isEmpty()) return
 
@@ -428,11 +418,7 @@ class EpisodeListViewModel(
     }
 
     /** The half that writes a ledger row, and therefore the half with rules about it. */
-    private suspend fun decide(
-        episodes: List<Episode>,
-        action: EpisodeUiAction,
-        notify: Boolean,
-    ) {
+    private suspend fun decide(episodes: List<Episode>, action: EpisodeUiAction, notify: Boolean) {
         when (action) {
             EpisodeUiAction.MARK_AS_PLAYED -> {
                 triageWriter.markAsPlayed(episodes)
@@ -455,10 +441,7 @@ class EpisodeListViewModel(
     }
 
     /** The half that writes nothing: cancelling work, or leaving the screen with a link. */
-    private suspend fun navigate(
-        episodes: List<Episode>,
-        action: EpisodeUiAction,
-    ) {
+    private suspend fun navigate(episodes: List<Episode>, action: EpisodeUiAction) {
         when (action) {
             EpisodeUiAction.CANCEL -> episodes.forEach { scheduler.cancelDownload(it.episodeKey) }
             EpisodeUiAction.OPEN_IN_BROWSER ->
@@ -562,10 +545,7 @@ class EpisodeListViewModel(
  * therefore testable without Robolectric.
  */
 interface EpisodeScheduler {
-    fun enqueueDownload(
-        episodeKey: String,
-        userRequested: Boolean,
-    )
+    fun enqueueDownload(episodeKey: String, userRequested: Boolean)
 
     fun cancelDownload(episodeKey: String)
 

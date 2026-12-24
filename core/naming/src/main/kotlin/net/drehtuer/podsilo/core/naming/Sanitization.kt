@@ -46,10 +46,7 @@ private val TRANSLITERATION_MAP =
  * May return an empty string if nothing valid survives -- CLAUDE.md section 6: "empty result after
  * sanitising -> fall back to `{guid_short}`", which is the caller's responsibility.
  */
-fun sanitizeComponent(
-    value: String,
-    transliterate: Boolean,
-): String {
+fun sanitizeComponent(value: String, transliterate: Boolean): String {
     var result = if (transliterate) transliterate(value) else value
     result = Normalizer.normalize(result, Normalizer.Form.NFC)
     result = result.replace(WHITESPACE_RUN, " ").trim()
@@ -60,9 +57,8 @@ fun sanitizeComponent(
 /** Exposed separately: truncation can re-expose a trailing dot/space at the new cut point. */
 fun stripTrailingDotsAndSpaces(value: String): String = value.replace(TRAILING_DOTS_AND_SPACES, "")
 
-private fun transliterate(value: String): String =
-    buildString {
-        for (char in value) {
-            append(TRANSLITERATION_MAP[char] ?: char.toString())
-        }
+private fun transliterate(value: String): String = buildString {
+    for (char in value) {
+        append(TRANSLITERATION_MAP[char] ?: char.toString())
     }
+}

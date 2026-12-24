@@ -2,6 +2,8 @@
 
 package net.drehtuer.podsilo.core.download
 
+import java.io.File
+import java.nio.file.Files
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import org.junit.Assert.assertArrayEquals
@@ -10,8 +12,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import java.io.File
-import java.nio.file.Files
 
 /**
  * Tagging every container Podsilo can actually be handed, not just MP3.
@@ -52,9 +52,7 @@ import java.nio.file.Files
  * run meant what it looked like.
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
-class NonMp3TaggingTest(
-    private val fixture: String,
-) {
+class NonMp3TaggingTest(private val fixture: String) {
     companion object {
         /**
          * MP3 is in the list deliberately: it is the baseline the other three are compared against,
@@ -83,15 +81,14 @@ class NonMp3TaggingTest(
         return tempFile
     }
 
-    private fun tagData() =
-        AudioTagData(
-            title = "Warum Hamburg immer regnet",
-            artist = "Der Podcast",
-            album = "Der Podcast",
-            year = "2026",
-            trackNumber = "20260714",
-            comment = "Eine Folge über das Wetter.",
-        )
+    private fun tagData() = AudioTagData(
+        title = "Warum Hamburg immer regnet",
+        artist = "Der Podcast",
+        album = "Der Podcast",
+        year = "2026",
+        trackNumber = "20260714",
+        comment = "Eine Folge über das Wetter.",
+    )
 
     /**
      * **Every container Podsilo accepts takes every tag it writes, artwork included** — measured,

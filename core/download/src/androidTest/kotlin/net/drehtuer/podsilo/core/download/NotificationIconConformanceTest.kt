@@ -7,11 +7,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * **The notification small icon against the real alpha mask** (`UI.adoc` §C7's second open Tier 3
@@ -45,10 +45,7 @@ class NotificationIconConformanceTest {
         return mask
     }
 
-    private fun save(
-        name: String,
-        bitmap: Bitmap,
-    ) {
+    private fun save(name: String, bitmap: Bitmap) {
         val file = File(context.getExternalFilesDir(null), "$name.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         println("SCREENSHOT ${file.absolutePath}")

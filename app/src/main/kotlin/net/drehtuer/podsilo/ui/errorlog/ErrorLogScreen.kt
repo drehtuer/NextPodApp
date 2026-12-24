@@ -29,6 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import net.drehtuer.podsilo.core.model.port.LogCategory
 import net.drehtuer.podsilo.core.model.port.LogEntry
 import net.drehtuer.podsilo.core.ui.MaxContentWidth
@@ -36,9 +39,6 @@ import net.drehtuer.podsilo.core.ui.MinTouchTarget
 import net.drehtuer.podsilo.core.ui.PodsiloIcon
 import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.RowPadding
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * S8 — the error log (`UI.adoc` §11).
@@ -99,10 +99,7 @@ fun ErrorLogScreen(
 }
 
 @Composable
-private fun CategoryChips(
-    selected: LogCategory?,
-    onEvent: (ErrorLogEvent) -> Unit,
-) {
+private fun CategoryChips(selected: LogCategory?, onEvent: (ErrorLogEvent) -> Unit) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = RowPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -145,11 +142,7 @@ private fun NothingFailed() {
 }
 
 @Composable
-private fun Entries(
-    state: ErrorLogUiState,
-    onEvent: (ErrorLogEvent) -> Unit,
-    zone: ZoneId,
-) {
+private fun Entries(state: ErrorLogUiState, onEvent: (ErrorLogEvent) -> Unit, zone: ZoneId) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(state.entries, key = { it.id }) { entry ->
             EntryRow(entry, entry.id in state.expanded, onEvent, zone)
@@ -167,18 +160,13 @@ private fun Entries(
 }
 
 @Composable
-private fun EntryRow(
-    entry: LogEntry,
-    isExpanded: Boolean,
-    onEvent: (ErrorLogEvent) -> Unit,
-    zone: ZoneId,
-) {
+private fun EntryRow(entry: LogEntry, isExpanded: Boolean, onEvent: (ErrorLogEvent) -> Unit, zone: ZoneId) {
     Column(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable { onEvent(ErrorLogEvent.EntryClicked(entry.id)) }
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .clickable { onEvent(ErrorLogEvent.EntryClicked(entry.id)) }
+            .padding(RowPadding),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // A user-fixable input problem, or a condition the app is in — never interchangeable
@@ -233,14 +221,13 @@ internal fun LogEntry.header(zone: ZoneId): String {
  * The collapse window, shown only when there *was* one — a single occurrence has no range worth
  * printing, and "first 21:14 · last 21:14" is noise.
  */
-internal fun LogEntry.subtitle(): String? =
-    when {
-        occurrences > 1 -> "first ${SHORT_FORMAT.format(
-            Instant.ofEpochMilli(firstSeenAt).atZone(ZoneId.systemDefault()),
-        )}"
-        feedUrl != null -> feedUrl
-        else -> null
-    }
+internal fun LogEntry.subtitle(): String? = when {
+    occurrences > 1 -> "first ${SHORT_FORMAT.format(
+        Instant.ofEpochMilli(firstSeenAt).atZone(ZoneId.systemDefault()),
+    )}"
+    feedUrl != null -> feedUrl
+    else -> null
+}
 
 private val ENTRY_FORMAT = DateTimeFormatter.ofPattern("dd MMM HH:mm")
 private val SHORT_FORMAT = DateTimeFormatter.ofPattern("dd MMM HH:mm")
@@ -250,10 +237,7 @@ private val SHORT_FORMAT = DateTimeFormatter.ofPattern("dd MMM HH:mm")
  * device-local, because there is no copy anywhere else and this is not undoable.
  */
 @Composable
-private fun ClearConfirmationDialog(
-    count: Int,
-    onEvent: (ErrorLogEvent) -> Unit,
-) {
+private fun ClearConfirmationDialog(count: Int, onEvent: (ErrorLogEvent) -> Unit) {
     AlertDialog(
         onDismissRequest = { onEvent(ErrorLogEvent.ClearCancelled) },
         title = { Text(if (count == 1) "Clear 1 log entry?" else "Clear all $count log entries?") },

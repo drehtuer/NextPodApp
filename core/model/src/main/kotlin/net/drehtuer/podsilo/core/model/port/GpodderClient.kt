@@ -42,9 +42,7 @@ interface GpodderClient {
  * @property retryable Whether asking again, unchanged, could plausibly succeed. A wrong app
  *   password will still be wrong on the next attempt; a timeout may not be.
  */
-enum class GpodderFailure(
-    val retryable: Boolean,
-) {
+enum class GpodderFailure(val retryable: Boolean) {
     /**
      * 401 or 403 — nearly always an app password the user has revoked in Nextcloud's *Security*
      * settings, or one that never worked. Not retryable, and the only failure here the user can
@@ -83,18 +81,10 @@ enum class GpodderFailure(
  * @property statusCode the HTTP status when there was one; `null` for a failure that never got a
  *   response (an unreachable host, a timeout).
  */
-class GpodderException(
-    val failure: GpodderFailure,
-    message: String,
-    val statusCode: Int? = null,
-) : Exception(message)
+class GpodderException(val failure: GpodderFailure, message: String, val statusCode: Int? = null) : Exception(message)
 
 /** @property timestamp Unix seconds, verbatim from the server — persist and echo back as the next `since`. */
-data class SubscriptionDelta(
-    val add: List<String>,
-    val remove: List<String>,
-    val timestamp: Long,
-)
+data class SubscriptionDelta(val add: List<String>, val remove: List<String>, val timestamp: Long)
 
 /** The four action types the GPodder episode-action log recognises. */
 enum class EpisodeActionType { DOWNLOAD, PLAY, DELETE, NEW }
@@ -126,7 +116,4 @@ data class EpisodeAction(
 )
 
 /** @property timestamp Unix seconds, verbatim from the server — persist and echo back as the next `since`. */
-data class EpisodeActionPage(
-    val actions: List<EpisodeAction>,
-    val timestamp: Long,
-)
+data class EpisodeActionPage(val actions: List<EpisodeAction>, val timestamp: Long)

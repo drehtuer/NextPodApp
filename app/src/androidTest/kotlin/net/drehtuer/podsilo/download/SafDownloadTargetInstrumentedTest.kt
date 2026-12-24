@@ -7,6 +7,7 @@ import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.podsilo.core.download.SafDownloadTarget
 import org.junit.Assert.assertEquals
@@ -16,7 +17,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * `SafDownloadTarget` writing through a **real** `DocumentsProvider` — what `architecture.adoc` §11
@@ -55,16 +55,13 @@ class SafDownloadTargetInstrumentedTest {
         target = SafDownloadTarget(context, GrantedFolderSettings(treeUri))
     }
 
-    private fun sourceFile(
-        name: String,
-        bytes: ByteArray,
-    ): File = File.createTempFile(name, ".tmp", context.cacheDir).apply { writeBytes(bytes) }
+    private fun sourceFile(name: String, bytes: ByteArray): File =
+        File.createTempFile(name, ".tmp", context.cacheDir).apply { writeBytes(bytes) }
 
-    private fun delivered(fileName: String): DocumentFile? =
-        DocumentFile
-            .fromTreeUri(context, treeUri.toUri())
-            ?.findFile(folder)
-            ?.findFile(fileName)
+    private fun delivered(fileName: String): DocumentFile? = DocumentFile
+        .fromTreeUri(context, treeUri.toUri())
+        ?.findFile(folder)
+        ?.findFile(fileName)
 
     @Test
     fun deliversAFileIntoTheChosenFolder() {

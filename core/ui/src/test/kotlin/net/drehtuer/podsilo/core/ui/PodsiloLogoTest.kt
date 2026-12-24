@@ -37,10 +37,7 @@ class PodsiloLogoTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun render(
-        dark: Boolean = false,
-        content: @Composable () -> Unit,
-    ) {
+    private fun render(dark: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent {
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 Surface { Box { content() } }

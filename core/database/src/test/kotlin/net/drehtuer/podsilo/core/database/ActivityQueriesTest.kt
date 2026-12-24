@@ -37,22 +37,21 @@ class ActivityQueriesTest : RoomTestBase() {
     }
 
     @Test
-    fun `observeInFlight selects only the three states S7 renders`() =
-        runTest {
-            seedFeedWithEpisodes("queued", "downloading", "failed", "done", "played")
-            ledger.upsert(ledgerRow("queued", "f", LedgerState.QUEUED))
-            ledger.upsert(ledgerRow("downloading", "f", LedgerState.DOWNLOADING))
-            ledger.upsert(ledgerRow("failed", "f", LedgerState.ERROR))
-            ledger.upsert(ledgerRow("done", "f", LedgerState.DOWNLOADED))
-            ledger.upsert(ledgerRow("played", "f", LedgerState.SKIPPED))
+    fun `observeInFlight selects only the three states S7 renders`() = runTest {
+        seedFeedWithEpisodes("queued", "downloading", "failed", "done", "played")
+        ledger.upsert(ledgerRow("queued", "f", LedgerState.QUEUED))
+        ledger.upsert(ledgerRow("downloading", "f", LedgerState.DOWNLOADING))
+        ledger.upsert(ledgerRow("failed", "f", LedgerState.ERROR))
+        ledger.upsert(ledgerRow("done", "f", LedgerState.DOWNLOADED))
+        ledger.upsert(ledgerRow("played", "f", LedgerState.SKIPPED))
 
-            val inFlight = list.observeInFlight().first()
+        val inFlight = list.observeInFlight().first()
 
-            assertEquals(
-                setOf("queued", "downloading", "failed"),
-                inFlight.map { it.episode.episodeKey }.toSet(),
-            )
-        }
+        assertEquals(
+            setOf("queued", "downloading", "failed"),
+            inFlight.map { it.episode.episodeKey }.toSet(),
+        )
+    }
 
     /**
      * The cost claim, made checkable: a ledger full of decided episodes must not enlarge the result.
@@ -60,101 +59,95 @@ class ActivityQueriesTest : RoomTestBase() {
      * filtering could not promise — it had already loaded and joined all of them by then.
      */
     @Test
-    fun `a large decided ledger does not enlarge the in-flight result`() =
-        runTest {
-            val keys = (1..1_000).map { "e$it" }
-            seedFeedWithEpisodes(*(keys + "live").toTypedArray())
-            keys.forEach { ledger.upsert(ledgerRow(it, "f", LedgerState.SKIPPED)) }
-            ledger.upsert(ledgerRow("live", "f", LedgerState.DOWNLOADING))
+    fun `a large decided ledger does not enlarge the in-flight result`() = runTest {
+        val keys = (1..1_000).map { "e$it" }
+        seedFeedWithEpisodes(*(keys + "live").toTypedArray())
+        keys.forEach { ledger.upsert(ledgerRow(it, "f", LedgerState.SKIPPED)) }
+        ledger.upsert(ledgerRow("live", "f", LedgerState.DOWNLOADING))
 
-            assertEquals(listOf("live"), list.observeInFlight().first().map { it.episode.episodeKey })
-        }
+        assertEquals(listOf("live"), list.observeInFlight().first().map { it.episode.episodeKey })
+    }
 
     /**
      * Issue #90: *Mark as played* is silent once its five-second undo window closes, so a mis-swipe
      * cannot be found again. This query is the finding.
      */
     @Test
-    fun `observeRecentActions returns every decided state, newest first, bounded by limit`() =
-        runTest {
-            seedFeedWithEpisodes("played", "downloaded", "unplayed", "remote", "queued")
-            ledger.upsert(ledgerRow("played", "f", LedgerState.SKIPPED).copy(actionedAt = 400))
-            ledger.upsert(ledgerRow("downloaded", "f", LedgerState.DOWNLOADED).copy(actionedAt = 300))
-            ledger.upsert(ledgerRow("unplayed", "f", LedgerState.UNPLAYED).copy(actionedAt = 200))
-            ledger.upsert(ledgerRow("remote", "f", LedgerState.HANDLED_REMOTELY).copy(actionedAt = 100))
-            // In flight, and therefore already one of the groups above this one on S7 — listing it
-            // here would put the same episode on the screen twice.
-            ledger.upsert(ledgerRow("queued", "f", LedgerState.QUEUED).copy(actionedAt = 500))
+    fun `observeRecentActions returns every decided state, newest first, bounded by limit`() = runTest {
+        seedFeedWithEpisodes("played", "downloaded", "unplayed", "remote", "queued")
+        ledger.upsert(ledgerRow("played", "f", LedgerState.SKIPPED).copy(actionedAt = 400))
+        ledger.upsert(ledgerRow("downloaded", "f", LedgerState.DOWNLOADED).copy(actionedAt = 300))
+        ledger.upsert(ledgerRow("unplayed", "f", LedgerState.UNPLAYED).copy(actionedAt = 200))
+        ledger.upsert(ledgerRow("remote", "f", LedgerState.HANDLED_REMOTELY).copy(actionedAt = 100))
+        // In flight, and therefore already one of the groups above this one on S7 — listing it
+        // here would put the same episode on the screen twice.
+        ledger.upsert(ledgerRow("queued", "f", LedgerState.QUEUED).copy(actionedAt = 500))
 
-            assertEquals(
-                listOf("played", "downloaded", "unplayed", "remote"),
-                list.observeRecentActions(limit = 50).first().map { it.episode.episodeKey },
-            )
-            assertEquals(
-                listOf("played", "downloaded"),
-                list.observeRecentActions(limit = 2).first().map { it.episode.episodeKey },
-            )
-        }
+        assertEquals(
+            listOf("played", "downloaded", "unplayed", "remote"),
+            list.observeRecentActions(limit = 50).first().map { it.episode.episodeKey },
+        )
+        assertEquals(
+            listOf("played", "downloaded"),
+            list.observeRecentActions(limit = 2).first().map { it.episode.episodeKey },
+        )
+    }
 
     /** The row has to name an episode the user can recognise, which is why it is a join. */
     @Test
-    fun `observeRecentActions carries the episode title and its ledger row`() =
-        runTest {
-            seedFeedWithEpisodes("e1")
-            ledger.upsert(ledgerRow("e1", "f", LedgerState.SKIPPED).copy(actionedAt = 700))
+    fun `observeRecentActions carries the episode title and its ledger row`() = runTest {
+        seedFeedWithEpisodes("e1")
+        ledger.upsert(ledgerRow("e1", "f", LedgerState.SKIPPED).copy(actionedAt = 700))
 
-            val item = list.observeRecentActions(limit = 50).first().single()
-            assertEquals("e1", item.episode.episodeKey)
-            assertEquals(LedgerState.SKIPPED, item.ledger?.state)
-            assertEquals(700L, item.ledger?.actionedAt)
-        }
+        val item = list.observeRecentActions(limit = 50).first().single()
+        assertEquals("e1", item.episode.episodeKey)
+        assertEquals(LedgerState.SKIPPED, item.ledger?.state)
+        assertEquals(700L, item.ledger?.actionedAt)
+    }
 
     @Test
-    fun `observeRecentlyDelivered limits, orders newest first and respects the clear cursor`() =
-        runTest {
-            seedFeedWithEpisodes("a", "b", "c")
-            ledger.upsert(ledgerRow("a", "f", LedgerState.DOWNLOADED).copy(actionedAt = 100, writtenFileName = "a.mp3"))
-            ledger.upsert(ledgerRow("b", "f", LedgerState.DOWNLOADED).copy(actionedAt = 300, writtenFileName = "b.mp3"))
-            ledger.upsert(ledgerRow("c", "f", LedgerState.DOWNLOADED).copy(actionedAt = 200, writtenFileName = "c.mp3"))
+    fun `observeRecentlyDelivered limits, orders newest first and respects the clear cursor`() = runTest {
+        seedFeedWithEpisodes("a", "b", "c")
+        ledger.upsert(ledgerRow("a", "f", LedgerState.DOWNLOADED).copy(actionedAt = 100, writtenFileName = "a.mp3"))
+        ledger.upsert(ledgerRow("b", "f", LedgerState.DOWNLOADED).copy(actionedAt = 300, writtenFileName = "b.mp3"))
+        ledger.upsert(ledgerRow("c", "f", LedgerState.DOWNLOADED).copy(actionedAt = 200, writtenFileName = "c.mp3"))
 
-            assertEquals(
-                listOf("b", "c", "a"),
-                list.observeRecentlyDelivered(since = 0, limit = 20).first().map { it.episodeKey },
-            )
-            assertEquals(
-                listOf("b"),
-                list.observeRecentlyDelivered(since = 0, limit = 1).first().map { it.episodeKey },
-            )
-            // The cursor hides rows; it must never delete them (CLAUDE.md §11).
-            assertEquals(
-                listOf("b"),
-                list.observeRecentlyDelivered(since = 250, limit = 20).first().map { it.episodeKey },
-            )
-            assertEquals(LedgerState.DOWNLOADED, ledger.get("a")?.state)
-        }
+        assertEquals(
+            listOf("b", "c", "a"),
+            list.observeRecentlyDelivered(since = 0, limit = 20).first().map { it.episodeKey },
+        )
+        assertEquals(
+            listOf("b"),
+            list.observeRecentlyDelivered(since = 0, limit = 1).first().map { it.episodeKey },
+        )
+        // The cursor hides rows; it must never delete them (CLAUDE.md §11).
+        assertEquals(
+            listOf("b"),
+            list.observeRecentlyDelivered(since = 250, limit = 20).first().map { it.episodeKey },
+        )
+        assertEquals(LedgerState.DOWNLOADED, ledger.get("a")?.state)
+    }
 
     /** A download that never produced a file is not something to claim landed. */
     @Test
-    fun `a delivered row with no written file name is not listed`() =
-        runTest {
-            seedFeedWithEpisodes("a")
-            ledger.upsert(ledgerRow("a", "f", LedgerState.DOWNLOADED).copy(actionedAt = 100))
+    fun `a delivered row with no written file name is not listed`() = runTest {
+        seedFeedWithEpisodes("a")
+        ledger.upsert(ledgerRow("a", "f", LedgerState.DOWNLOADED).copy(actionedAt = 100))
 
-            assertTrue(list.observeRecentlyDelivered(since = 0, limit = 20).first().isEmpty())
-        }
+        assertTrue(list.observeRecentlyDelivered(since = 0, limit = 20).first().isEmpty())
+    }
 
     @Test
-    fun `observeUnsyncedCount counts the outbox in SQL`() =
-        runTest {
-            ledger.upsert(ledgerRow("a", "f", LedgerState.DOWNLOADED, syncedToServer = false))
-            ledger.upsert(ledgerRow("b", "f", LedgerState.SKIPPED, syncedToServer = false))
-            ledger.upsert(ledgerRow("c", "f", LedgerState.SKIPPED, syncedToServer = true))
+    fun `observeUnsyncedCount counts the outbox in SQL`() = runTest {
+        ledger.upsert(ledgerRow("a", "f", LedgerState.DOWNLOADED, syncedToServer = false))
+        ledger.upsert(ledgerRow("b", "f", LedgerState.SKIPPED, syncedToServer = false))
+        ledger.upsert(ledgerRow("c", "f", LedgerState.SKIPPED, syncedToServer = true))
 
-            assertEquals(2, list.observeUnsyncedCount().first())
+        assertEquals(2, list.observeUnsyncedCount().first())
 
-            ledger.markSynced(listOf("a", "b"))
-            assertEquals(0, list.observeUnsyncedCount().first())
-        }
+        ledger.markSynced(listOf("a", "b"))
+        assertEquals(0, list.observeUnsyncedCount().first())
+    }
 
     /**
      * **The regression test for a bug found while writing the queries above.**
@@ -169,23 +162,22 @@ class ActivityQueriesTest : RoomTestBase() {
      * Asserted through every query that carries a ledger row, since the fault was per-`SELECT`.
      */
     @Test
-    fun `the typed failure survives every list query, not just the ledger row`() =
-        runTest {
-            seedFeedWithEpisodes("a")
-            ledger.upsert(
-                ledgerRow("a", "f", LedgerState.ERROR).copy(
-                    lastError = "the download folder is no longer accessible",
-                    lastErrorCause = ErrorCause.FOLDER_UNAVAILABLE,
-                    lastErrorRetryable = false,
-                ),
-            )
+    fun `the typed failure survives every list query, not just the ledger row`() = runTest {
+        seedFeedWithEpisodes("a")
+        ledger.upsert(
+            ledgerRow("a", "f", LedgerState.ERROR).copy(
+                lastError = "the download folder is no longer accessible",
+                lastErrorCause = ErrorCause.FOLDER_UNAVAILABLE,
+                lastErrorRetryable = false,
+            ),
+        )
 
-            val fromAll = list.observeEpisodes(LedgerFilter(state = LedgerFilterState.ALL)).first().single()
-            val fromInFlight = list.observeInFlight().first().single()
+        val fromAll = list.observeEpisodes(LedgerFilter(state = LedgerFilterState.ALL)).first().single()
+        val fromInFlight = list.observeInFlight().first().single()
 
-            listOf(fromAll, fromInFlight).forEach { item ->
-                assertEquals(ErrorCause.FOLDER_UNAVAILABLE, item.ledger?.lastErrorCause)
-                assertFalse("a lost folder grant is not retryable", item.ledger?.lastErrorRetryable ?: true)
-            }
+        listOf(fromAll, fromInFlight).forEach { item ->
+            assertEquals(ErrorCause.FOLDER_UNAVAILABLE, item.ledger?.lastErrorCause)
+            assertFalse("a lost folder grant is not retryable", item.ledger?.lastErrorRetryable ?: true)
         }
+    }
 }

@@ -23,7 +23,4 @@ data class EpisodeWithLedger(
  * bulk operation. Maps straight to `FeedUndecidedCount` in `:core:model` at the repository
  * boundary.
  */
-data class FeedUndecidedCountRow(
-    val feedUrl: String,
-    val count: Int,
-)
+data class FeedUndecidedCountRow(val feedUrl: String, val count: Int)

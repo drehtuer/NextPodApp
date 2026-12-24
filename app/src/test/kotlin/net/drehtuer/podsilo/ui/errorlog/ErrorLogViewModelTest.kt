@@ -49,12 +49,7 @@ class ErrorLogViewModelTest {
     private fun TestScope.viewModel(): ErrorLogViewModel =
         ErrorLogViewModel(log).also { vm -> backgroundScope.launch { vm.state.collect { } } }
 
-    private fun entry(
-        id: Long,
-        category: LogCategory,
-        episodeKey: String? = null,
-        feedUrl: String? = null,
-    ) = LogEntry(
+    private fun entry(id: Long, category: LogCategory, episodeKey: String? = null, feedUrl: String? = null) = LogEntry(
         id = id,
         at = 0,
         category = category,
@@ -67,143 +62,136 @@ class ErrorLogViewModelTest {
     )
 
     @Test
-    fun `a filter change replaces the query, so no other category renders under the chip`() =
-        runTest {
-            log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.DOWNLOAD))
-            val vm = viewModel()
-            runCurrent()
-            assertEquals(
-                listOf(1L, 2L),
-                vm.state.value.entries
-                    .map { it.id },
-            )
+    fun `a filter change replaces the query, so no other category renders under the chip`() = runTest {
+        log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.DOWNLOAD))
+        val vm = viewModel()
+        runCurrent()
+        assertEquals(
+            listOf(1L, 2L),
+            vm.state.value.entries
+                .map { it.id },
+        )
 
-            vm.onEvent(ErrorLogEvent.FilterChanged(LogCategory.DOWNLOAD))
-            runCurrent()
+        vm.onEvent(ErrorLogEvent.FilterChanged(LogCategory.DOWNLOAD))
+        runCurrent()
 
-            assertEquals(LogCategory.DOWNLOAD, vm.state.value.filter)
-            assertEquals(
-                listOf(2L),
-                vm.state.value.entries
-                    .map { it.id },
-            )
-            assertEquals("the repository was asked, not filtered after", LogCategory.DOWNLOAD, log.lastCategory)
+        assertEquals(LogCategory.DOWNLOAD, vm.state.value.filter)
+        assertEquals(
+            listOf(2L),
+            vm.state.value.entries
+                .map { it.id },
+        )
+        assertEquals("the repository was asked, not filtered after", LogCategory.DOWNLOAD, log.lastCategory)
 
-            vm.onEvent(ErrorLogEvent.FilterChanged(null))
-            runCurrent()
-            assertEquals(
-                listOf(1L, 2L),
-                vm.state.value.entries
-                    .map { it.id },
-            )
-        }
-
-    @Test
-    fun `toggling an entry's detail opens and closes only that entry`() =
-        runTest {
-            log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.SYNC))
-            val vm = viewModel()
-
-            vm.onEvent(ErrorLogEvent.DetailToggled(1))
-            runCurrent()
-            assertEquals(setOf(1L), vm.state.value.expanded)
-
-            vm.onEvent(ErrorLogEvent.DetailToggled(2))
-            vm.onEvent(ErrorLogEvent.DetailToggled(1))
-            runCurrent()
-            assertEquals(setOf(2L), vm.state.value.expanded)
-        }
+        vm.onEvent(ErrorLogEvent.FilterChanged(null))
+        runCurrent()
+        assertEquals(
+            listOf(1L, 2L),
+            vm.state.value.entries
+                .map { it.id },
+        )
+    }
 
     @Test
-    fun `only an entry that names an episode opens it`() =
-        runTest {
-            log.entries.value =
-                listOf(
-                    entry(1, LogCategory.DOWNLOAD, episodeKey = "e1", feedUrl = "https://example.org/feed.xml"),
-                    entry(2, LogCategory.SYNC),
-                )
-            val vm = viewModel()
-            runCurrent()
+    fun `toggling an entry's detail opens and closes only that entry`() = runTest {
+        log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.SYNC))
+        val vm = viewModel()
 
-            vm.effect.test {
-                vm.onEvent(ErrorLogEvent.EntryClicked(2))
-                vm.onEvent(ErrorLogEvent.EntryClicked(99))
-                vm.onEvent(ErrorLogEvent.EntryClicked(1))
+        vm.onEvent(ErrorLogEvent.DetailToggled(1))
+        runCurrent()
+        assertEquals(setOf(1L), vm.state.value.expanded)
 
-                assertEquals(ErrorLogEffect.OpenEpisode("https://example.org/feed.xml", "e1"), awaitItem())
-                expectNoEvents()
-            }
+        vm.onEvent(ErrorLogEvent.DetailToggled(2))
+        vm.onEvent(ErrorLogEvent.DetailToggled(1))
+        runCurrent()
+        assertEquals(setOf(2L), vm.state.value.expanded)
+    }
+
+    @Test
+    fun `only an entry that names an episode opens it`() = runTest {
+        log.entries.value =
+            listOf(
+                entry(1, LogCategory.DOWNLOAD, episodeKey = "e1", feedUrl = "https://example.org/feed.xml"),
+                entry(2, LogCategory.SYNC),
+            )
+        val vm = viewModel()
+        runCurrent()
+
+        vm.effect.test {
+            vm.onEvent(ErrorLogEvent.EntryClicked(2))
+            vm.onEvent(ErrorLogEvent.EntryClicked(99))
+            vm.onEvent(ErrorLogEvent.EntryClicked(1))
+
+            assertEquals(ErrorLogEffect.OpenEpisode("https://example.org/feed.xml", "e1"), awaitItem())
+            expectNoEvents()
         }
+    }
 
     /** The export is for pasting into an issue; a filtered one would omit the entry that explains it. */
     @Test
-    fun `copy and share export the whole log even while a filter is on`() =
-        runTest {
-            log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.DOWNLOAD))
-            val vm = viewModel()
-            vm.onEvent(ErrorLogEvent.FilterChanged(LogCategory.DOWNLOAD))
-            runCurrent()
+    fun `copy and share export the whole log even while a filter is on`() = runTest {
+        log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.DOWNLOAD))
+        val vm = viewModel()
+        vm.onEvent(ErrorLogEvent.FilterChanged(LogCategory.DOWNLOAD))
+        runCurrent()
 
-            vm.effect.test {
-                vm.onEvent(ErrorLogEvent.CopyAllClicked)
-                assertEquals(ErrorLogEffect.CopyToClipboard("entry 1\nentry 2"), awaitItem())
+        vm.effect.test {
+            vm.onEvent(ErrorLogEvent.CopyAllClicked)
+            assertEquals(ErrorLogEffect.CopyToClipboard("entry 1\nentry 2"), awaitItem())
 
-                vm.onEvent(ErrorLogEvent.ShareClicked)
-                assertEquals(ErrorLogEffect.Share("entry 1\nentry 2"), awaitItem())
-            }
+            vm.onEvent(ErrorLogEvent.ShareClicked)
+            assertEquals(ErrorLogEffect.Share("entry 1\nentry 2"), awaitItem())
         }
+    }
 
     @Test
-    fun `an empty log exports nothing rather than an empty clipboard`() =
-        runTest {
-            val vm = viewModel()
+    fun `an empty log exports nothing rather than an empty clipboard`() = runTest {
+        val vm = viewModel()
 
-            vm.effect.test {
-                vm.onEvent(ErrorLogEvent.CopyAllClicked)
-                vm.onEvent(ErrorLogEvent.ShareClicked)
+        vm.effect.test {
+            vm.onEvent(ErrorLogEvent.CopyAllClicked)
+            vm.onEvent(ErrorLogEvent.ShareClicked)
 
-                expectNoEvents()
-            }
+            expectNoEvents()
         }
+    }
 
     @Test
-    fun `clearing asks first, and cancelling leaves the log alone`() =
-        runTest {
-            log.entries.value = listOf(entry(1, LogCategory.SYNC))
-            val vm = viewModel()
+    fun `clearing asks first, and cancelling leaves the log alone`() = runTest {
+        log.entries.value = listOf(entry(1, LogCategory.SYNC))
+        val vm = viewModel()
 
+        vm.onEvent(ErrorLogEvent.ClearRequested)
+        runCurrent()
+        assertTrue(vm.state.value.pendingClear)
+
+        vm.onEvent(ErrorLogEvent.ClearCancelled)
+        runCurrent()
+        assertFalse(vm.state.value.pendingClear)
+        assertEquals(0, log.clears)
+    }
+
+    @Test
+    fun `confirming clears the whole log and says how much went`() = runTest {
+        log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.DOWNLOAD))
+        val vm = viewModel()
+        runCurrent()
+
+        vm.effect.test {
             vm.onEvent(ErrorLogEvent.ClearRequested)
-            runCurrent()
-            assertTrue(vm.state.value.pendingClear)
+            vm.onEvent(ErrorLogEvent.ClearConfirmed)
 
-            vm.onEvent(ErrorLogEvent.ClearCancelled)
-            runCurrent()
-            assertFalse(vm.state.value.pendingClear)
-            assertEquals(0, log.clears)
+            assertEquals(ErrorLogEffect.ShowMessage("Cleared 2 log entries."), awaitItem())
         }
+        runCurrent()
 
-    @Test
-    fun `confirming clears the whole log and says how much went`() =
-        runTest {
-            log.entries.value = listOf(entry(1, LogCategory.SYNC), entry(2, LogCategory.DOWNLOAD))
-            val vm = viewModel()
-            runCurrent()
-
-            vm.effect.test {
-                vm.onEvent(ErrorLogEvent.ClearRequested)
-                vm.onEvent(ErrorLogEvent.ClearConfirmed)
-
-                assertEquals(ErrorLogEffect.ShowMessage("Cleared 2 log entries."), awaitItem())
-            }
-            runCurrent()
-
-            assertEquals(1, log.clears)
-            assertFalse(vm.state.value.pendingClear)
-            assertTrue(
-                vm.state.value.entries
-                    .isEmpty(),
-            )
-        }
+        assertEquals(1, log.clears)
+        assertFalse(vm.state.value.pendingClear)
+        assertTrue(
+            vm.state.value.entries
+                .isEmpty(),
+        )
+    }
 }
 
 /** Filters like the DAO does, and exports every entry regardless of the filter on screen. */

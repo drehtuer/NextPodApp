@@ -6,22 +6,17 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** What gets embedded, and where it came from — the source is worth logging when it is the fallback. */
-data class EpisodeArtwork(
-    val bytes: ByteArray,
-    val mimeType: String,
-    val source: Source,
-) {
+data class EpisodeArtwork(val bytes: ByteArray, val mimeType: String, val source: Source) {
     enum class Source { EPISODE, PODCAST }
 
     // ByteArray in a data class: equals/hashCode must compare contents, or two identical downloads
     // would compare unequal and a test asserting "same artwork" would silently never fire.
-    override fun equals(other: Any?): Boolean =
-        this === other ||
-            (
-                other is EpisodeArtwork &&
-                    bytes.contentEquals(other.bytes) &&
-                    mimeType == other.mimeType &&
-                    source == other.source
+    override fun equals(other: Any?): Boolean = this === other ||
+        (
+            other is EpisodeArtwork &&
+                bytes.contentEquals(other.bytes) &&
+                mimeType == other.mimeType &&
+                source == other.source
             )
 
     override fun hashCode(): Int = 31 * (31 * bytes.contentHashCode() + mimeType.hashCode()) + source.hashCode()
@@ -40,17 +35,12 @@ data class EpisodeArtwork(
  * an HTML error page served with a 200, or a feed that lists no image at all all resolve to `null`,
  * and the episode is delivered untouched.
  */
-class ArtworkFetcher(
-    private val httpClient: OkHttpClient,
-) {
+class ArtworkFetcher(private val httpClient: OkHttpClient) {
     /**
      * @param episodeImageUrl `Episode.imageUrl` — the per-item cover, usually absent.
      * @param podcastImageUrl `Feed.imageUrl` — the fallback, usually present.
      */
-    fun fetch(
-        episodeImageUrl: String?,
-        podcastImageUrl: String?,
-    ): EpisodeArtwork? {
+    fun fetch(episodeImageUrl: String?, podcastImageUrl: String?): EpisodeArtwork? {
         val candidates =
             listOfNotNull(
                 episodeImageUrl?.takeIf { it.isNotBlank() }?.let { it to EpisodeArtwork.Source.EPISODE },
@@ -61,19 +51,15 @@ class ArtworkFetcher(
         return candidates.firstNotNullOfOrNull { (url, source) -> download(url, source) }
     }
 
-    private fun download(
-        url: String,
-        source: EpisodeArtwork.Source,
-    ): EpisodeArtwork? =
-        runCatching {
-            httpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
-                if (!response.isSuccessful) return@use null
-                // Trust the response's own type over the URL's extension, the same rule the
-                // enclosure's extension resolution follows (CLAUDE.md §6).
-                val contentType = response.header("Content-Type")?.substringBefore(';')?.trim()
-                if (contentType == null || !contentType.startsWith("image/")) return@use null
-                val bytes = response.body.bytes()
-                if (bytes.isEmpty()) null else EpisodeArtwork(bytes, contentType, source)
-            }
-        }.getOrNull()
+    private fun download(url: String, source: EpisodeArtwork.Source): EpisodeArtwork? = runCatching {
+        httpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) return@use null
+            // Trust the response's own type over the URL's extension, the same rule the
+            // enclosure's extension resolution follows (CLAUDE.md §6).
+            val contentType = response.header("Content-Type")?.substringBefore(';')?.trim()
+            if (contentType == null || !contentType.startsWith("image/")) return@use null
+            val bytes = response.body.bytes()
+            if (bytes.isEmpty()) null else EpisodeArtwork(bytes, contentType, source)
+        }
+    }.getOrNull()
 }

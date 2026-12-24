@@ -4,6 +4,7 @@ package net.drehtuer.podsilo.feature.episodes
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +28,6 @@ import net.drehtuer.podsilo.core.model.port.FeedRepository
 import net.drehtuer.podsilo.core.model.port.FeedUndecidedCount
 import net.drehtuer.podsilo.core.model.port.NamingSettings
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
-import kotlin.coroutines.CoroutineContext
 
 /** Matches S2's grace period, so navigating into a feed and back does not restart S1's queries. */
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
@@ -148,11 +148,7 @@ class PodcastListViewModel(
         )
     }
 
-    private fun contentFor(
-        all: List<FeedUi>,
-        visible: List<FeedUi>,
-        configured: Boolean,
-    ): PodcastListUiState.Content =
+    private fun contentFor(all: List<FeedUi>, visible: List<FeedUi>, configured: Boolean): PodcastListUiState.Content =
         when {
             !configured -> PodcastListUiState.Content.NotConfigured
             all.isEmpty() -> PodcastListUiState.Content.NoSubscriptions
@@ -217,11 +213,7 @@ class PodcastListViewModel(
         effects.trySend(effect)
     }
 
-    private data class Environment(
-        val instanceLabel: String?,
-        val namingPreview: String,
-        val online: Boolean,
-    )
+    private data class Environment(val instanceLabel: String?, val namingPreview: String, val online: Boolean)
 
     /** `combine` tops out at five sources; these four are the screen's chrome and its queue. */
     private data class Chrome(
@@ -248,10 +240,7 @@ internal fun List<FeedUi>.inFrozenOrder(frozen: List<String>): List<FeedUi> {
     return known + added
 }
 
-private fun Feed.toUi(
-    undecidedCount: Int?,
-    activeDownloads: Int,
-) = FeedUi(
+private fun Feed.toUi(undecidedCount: Int?, activeDownloads: Int) = FeedUi(
     url = url,
     title = title.takeIf { it.isNotBlank() },
     artworkUrl = imageUrl,
@@ -266,12 +255,11 @@ private fun Feed.toUi(
 private val ACTIVE_STATES = setOf(LedgerState.QUEUED, LedgerState.DOWNLOADING)
 
 /** S1's queue banner has no per-episode rows to inspect, so only the folder grant can pause it. */
-private fun queueStatusForFolder(folder: FolderState): QueueStatus =
-    when (folder) {
-        FolderState.NOT_CHOSEN -> QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_NOT_CHOSEN, queuedCount = 0)
-        FolderState.REVOKED -> QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_REVOKED, queuedCount = 0)
-        FolderState.GRANTED -> QueueStatus.Running
-    }
+private fun queueStatusForFolder(folder: FolderState): QueueStatus = when (folder) {
+    FolderState.NOT_CHOSEN -> QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_NOT_CHOSEN, queuedCount = 0)
+    FolderState.REVOKED -> QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_REVOKED, queuedCount = 0)
+    FolderState.GRANTED -> QueueStatus.Running
+}
 
 /**
  * Renders the checklist's naming example.

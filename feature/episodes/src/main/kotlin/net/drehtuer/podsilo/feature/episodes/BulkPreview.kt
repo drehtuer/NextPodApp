@@ -5,10 +5,7 @@ package net.drehtuer.podsilo.feature.episodes
 import net.drehtuer.podsilo.core.model.Episode
 
 /** A podcast's contribution to a pending bulk action, for the confirmation dialog's breakdown. */
-data class FeedBreakdown(
-    val feedUrl: String,
-    val count: Int,
-)
+data class FeedBreakdown(val feedUrl: String, val count: Int)
 
 /**
  * What a bulk action *would* do, rendered by the confirmation dialog before anything is written
@@ -59,21 +56,17 @@ fun interface DownloadSpaceProbe {
 private const val ESTIMATED_BYTES_PER_SECOND = 16_000L
 private const val MILLIS_PER_SECOND = 1_000L
 
-internal fun buildBulkPreview(
-    episodes: List<Episode>,
-    freeBytes: Long?,
-): BulkPreview =
-    BulkPreview(
-        episodeKeys = episodes.map { it.episodeKey },
-        perFeed =
-            episodes
-                .groupingBy { it.feedUrl }
-                .eachCount()
-                .map { FeedBreakdown(it.key, it.value) }
-                .sortedByDescending { it.count },
-        estimatedBytes = episodes.estimatedBytes(),
-        freeBytes = freeBytes,
-    )
+internal fun buildBulkPreview(episodes: List<Episode>, freeBytes: Long?): BulkPreview = BulkPreview(
+    episodeKeys = episodes.map { it.episodeKey },
+    perFeed =
+    episodes
+        .groupingBy { it.feedUrl }
+        .eachCount()
+        .map { FeedBreakdown(it.key, it.value) }
+        .sortedByDescending { it.count },
+    estimatedBytes = episodes.estimatedBytes(),
+    freeBytes = freeBytes,
+)
 
 /** All-or-nothing: one unknown duration makes the whole estimate unreportable. See [BulkPreview]. */
 private fun List<Episode>.estimatedBytes(): Long? {

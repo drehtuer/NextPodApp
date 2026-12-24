@@ -26,14 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import java.time.Duration
+import java.time.Instant
 import net.drehtuer.podsilo.core.ui.MaxContentWidth
 import net.drehtuer.podsilo.core.ui.MinTouchTarget
 import net.drehtuer.podsilo.core.ui.PodsiloIcon
 import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.RowPadding
 import net.drehtuer.podsilo.feature.episodes.QueueStatus
-import java.time.Duration
-import java.time.Instant
 
 /**
  * S7 — activity (`UI.adoc` §10). *What is the app doing, and what is stuck?*
@@ -82,10 +82,7 @@ fun ActivityScreen(
 }
 
 @Composable
-private fun PausedBanner(
-    status: QueueStatus.Paused,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+private fun PausedBanner(status: QueueStatus.Paused, onEvent: (ActivityEvent) -> Unit) {
     val (message, action) =
         when (status.cause) {
             QueueStatus.PauseCause.FOLDER_NOT_CHOSEN ->
@@ -96,10 +93,10 @@ private fun PausedBanner(
         }
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.errorContainer)
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -122,11 +119,7 @@ private fun PausedBanner(
 }
 
 @Composable
-private fun SyncRow(
-    sync: SyncUi,
-    now: Instant,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+private fun SyncRow(sync: SyncUi, now: Instant, onEvent: (ActivityEvent) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -183,11 +176,7 @@ private fun NothingHappening() {
 }
 
 @Composable
-private fun Groups(
-    state: ActivityUiState,
-    now: Instant,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+private fun Groups(state: ActivityUiState, now: Instant, onEvent: (ActivityEvent) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         group("DOWNLOADING", state.downloading, { it.episodeKey }) { DownloadingRow(it, onEvent) }
         group("QUEUED", state.queued, { it.episode.episodeKey }) { QueuedRow(it, onEvent) }
@@ -234,10 +223,7 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.group(
 }
 
 /** Coarse on purpose, and the same wording S1 and S4 use. */
-internal fun relative(
-    then: Instant,
-    now: Instant,
-): String {
+internal fun relative(then: Instant, now: Instant): String {
     val minutes = Duration.between(then, now).toMinutes()
     return when {
         minutes < 1 -> "just now"

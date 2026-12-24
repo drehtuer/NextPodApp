@@ -95,11 +95,7 @@ internal fun requireLegibleMarkSize(size: Dp) {
  *   TalkBack read the product name twice. It stays a parameter for a mark that one day stands alone.
  */
 @Composable
-fun PodsiloMark(
-    modifier: Modifier = Modifier,
-    size: Dp = MarkSizeAppBar,
-    contentDescription: String? = null,
-) {
+fun PodsiloMark(modifier: Modifier = Modifier, size: Dp = MarkSizeAppBar, contentDescription: String? = null) {
     requireLegibleMarkSize(size)
     val onDarkGround = MaterialTheme.colorScheme.surface.luminance() < DARK_GROUND_LUMINANCE
     Image(
@@ -182,15 +178,15 @@ private fun Wordmark(markSize: Dp) {
     Text(
         text = "podsilo",
         style =
-            MaterialTheme.typography.headlineMedium.copy(
-                fontSize = (markSize.value * WORDMARK_RATIO).sp,
-                // The style's own line height is a fixed sp value drawn for its own font size; kept
-                // while the size varies with the mark, it either clips the descender or leaves a
-                // gap the lockup did not ask for. Unspecified defers to the font's natural metrics.
-                lineHeight = TextUnit.Unspecified,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.04).em,
-            ),
+        MaterialTheme.typography.headlineMedium.copy(
+            fontSize = (markSize.value * WORDMARK_RATIO).sp,
+            // The style's own line height is a fixed sp value drawn for its own font size; kept
+            // while the size varies with the mark, it either clips the descender or leaves a
+            // gap the lockup did not ask for. Unspecified defers to the font's natural metrics.
+            lineHeight = TextUnit.Unspecified,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.04).em,
+        ),
         color = MaterialTheme.colorScheme.onSurface,
     )
 }

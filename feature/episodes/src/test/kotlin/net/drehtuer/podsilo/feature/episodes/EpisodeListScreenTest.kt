@@ -17,6 +17,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.ErrorCause
 import net.drehtuer.podsilo.core.model.LedgerState
 import org.junit.Assert.assertEquals
@@ -26,8 +28,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * S2's rendering, driven through the real Compose runtime under Robolectric — headless, no emulator
@@ -78,12 +78,11 @@ class EpisodeListScreenTest {
         }
     }
 
-    private fun listOf(vararg rows: EpisodeUi) =
-        EpisodeListUiState(
-            feedUrl = FEED_URL,
-            feedTitle = "Der Podcast",
-            content = EpisodeListUiState.Content.Episodes(rows.toList()),
-        )
+    private fun listOf(vararg rows: EpisodeUi) = EpisodeListUiState(
+        feedUrl = FEED_URL,
+        feedTitle = "Der Podcast",
+        content = EpisodeListUiState.Content.Episodes(rows.toList()),
+    )
 
     @Test
     fun `an episode renders its title, date and duration`() {
@@ -205,12 +204,12 @@ class EpisodeListScreenTest {
                 row(
                     ledgerState = LedgerState.ERROR,
                     failure =
-                        FailureUi(
-                            cause = ErrorCause.FOLDER_UNAVAILABLE,
-                            message = "the download folder is no longer accessible",
-                            attempts = 1,
-                            retryable = false,
-                        ),
+                    FailureUi(
+                        cause = ErrorCause.FOLDER_UNAVAILABLE,
+                        message = "the download folder is no longer accessible",
+                        attempts = 1,
+                        retryable = false,
+                    ),
                 ),
             ),
         )
@@ -228,12 +227,12 @@ class EpisodeListScreenTest {
                 row(
                     ledgerState = LedgerState.ERROR,
                     failure =
-                        FailureUi(
-                            cause = ErrorCause.NETWORK,
-                            message = "connection reset",
-                            attempts = 2,
-                            retryable = true,
-                        ),
+                    FailureUi(
+                        cause = ErrorCause.NETWORK,
+                        message = "connection reset",
+                        attempts = 2,
+                        retryable = true,
+                    ),
                 ),
             ),
         )
@@ -300,12 +299,12 @@ class EpisodeListScreenTest {
                 feedTitle = "Der Podcast",
                 content = EpisodeListUiState.Content.Episodes(kotlin.collections.listOf(row())),
                 pendingBulk =
-                    BulkPreview(
-                        episodeKeys = kotlin.collections.listOf("a", "b", "c"),
-                        perFeed = kotlin.collections.listOf(FeedBreakdown(FEED_URL, 3)),
-                        estimatedBytes = null,
-                        freeBytes = null,
-                    ),
+                BulkPreview(
+                    episodeKeys = kotlin.collections.listOf("a", "b", "c"),
+                    perFeed = kotlin.collections.listOf(FeedBreakdown(FEED_URL, 3)),
+                    estimatedBytes = null,
+                    freeBytes = null,
+                ),
             ),
         )
 
@@ -324,12 +323,12 @@ class EpisodeListScreenTest {
                 feedTitle = "Der Podcast",
                 content = EpisodeListUiState.Content.Episodes(kotlin.collections.listOf(row())),
                 pendingBulk =
-                    BulkPreview(
-                        episodeKeys = kotlin.collections.listOf("a"),
-                        perFeed = kotlin.collections.listOf(FeedBreakdown(FEED_URL, 1)),
-                        estimatedBytes = 5_000_000_000,
-                        freeBytes = 1_000_000,
-                    ),
+                BulkPreview(
+                    episodeKeys = kotlin.collections.listOf("a"),
+                    perFeed = kotlin.collections.listOf(FeedBreakdown(FEED_URL, 1)),
+                    estimatedBytes = 5_000_000_000,
+                    freeBytes = 1_000_000,
+                ),
             ),
         )
 
@@ -410,13 +409,12 @@ class EpisodeListScreenTest {
         compose.onNode(hasText("never deletes files", substring = true)).assertIsDisplayed()
     }
 
-    private fun downloaded(vararg rows: EpisodeUi) =
-        EpisodeListUiState(
-            feedUrl = FEED_URL,
-            feedTitle = "Der Podcast",
-            filter = EpisodeFilter.DOWNLOADED,
-            content = EpisodeListUiState.Content.Episodes(rows.toList()),
-        )
+    private fun downloaded(vararg rows: EpisodeUi) = EpisodeListUiState(
+        feedUrl = FEED_URL,
+        feedTitle = "Der Podcast",
+        filter = EpisodeFilter.DOWNLOADED,
+        content = EpisodeListUiState.Content.Episodes(rows.toList()),
+    )
 
     /**
      * The size the feed advertises, beside the duration (the author's request).
@@ -691,10 +689,10 @@ class EpisodeListScreenTest {
                 // `listOf` is shadowed in this class by a helper that builds a whole ui state.
                 content = EpisodeListUiState.Content.Episodes(kotlin.collections.listOf(july, june)),
                 sections =
-                    kotlin.collections.listOf(
-                        MonthSection(label = YearMonth(2026, 7), firstIndex = 0, count = 1),
-                        MonthSection(label = YearMonth(2026, 6), firstIndex = 1, count = 1),
-                    ),
+                kotlin.collections.listOf(
+                    MonthSection(label = YearMonth(2026, 7), firstIndex = 0, count = 1),
+                    MonthSection(label = YearMonth(2026, 6), firstIndex = 1, count = 1),
+                ),
             ),
         )
 
@@ -712,15 +710,14 @@ class EpisodeListScreenTest {
  */
 private fun androidx.compose.ui.test.SemanticsNodeInteraction.performCustomAccessibilityActionLabelled(
     label: String,
-): androidx.compose.ui.test.SemanticsNodeInteraction =
-    also {
-        val actions =
-            fetchSemanticsNode()
-                .config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
-        val action =
-            actions.firstOrNull { it.label == label }
-                ?: error("no custom accessibility action labelled '$label'; found ${actions.map { a -> a.label }}")
-        action.action()
-    }
+): androidx.compose.ui.test.SemanticsNodeInteraction = also {
+    val actions =
+        fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsActions.CustomActions]
+    val action =
+        actions.firstOrNull { it.label == label }
+            ?: error("no custom accessibility action labelled '$label'; found ${actions.map { a -> a.label }}")
+    action.action()
+}
 
 /** Comfortably past the pull-to-refresh threshold, and independent of any row's height. */

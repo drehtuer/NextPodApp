@@ -4,6 +4,9 @@ package net.drehtuer.podsilo.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,9 +36,6 @@ import net.drehtuer.podsilo.core.model.port.NamingSettings
 import net.drehtuer.podsilo.core.model.port.OlderThan
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
 import net.drehtuer.podsilo.core.model.port.SyncTrigger
-import java.time.Clock
-import java.time.LocalDate
-import java.time.ZoneId
 
 /** Matches the episode screens' grace period, so navigating away and back does not restart queries. */
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
@@ -240,20 +240,19 @@ class SettingsViewModel(
      * Failures name the next step rather than the exception: "not a Podsilo backup" and "update the
      * app" are different instructions, and an error the user cannot act on is noise.
      */
-    private fun ArchiveOutcome.message(): String =
-        when (this) {
-            is ArchiveOutcome.Exported ->
-                "Backup saved — ${contents.feeds} podcasts, ${contents.ledgerRows} handled episodes."
-            is ArchiveOutcome.Imported ->
-                "Restored ${contents.feeds} podcasts and ${contents.ledgerRows} handled episodes."
-            is ArchiveOutcome.Failed ->
-                when (reason) {
-                    ArchiveFailure.NOT_AN_ARCHIVE -> "That file isn't a Podsilo backup."
-                    ArchiveFailure.NEWER_SCHEMA -> "That backup was made by a newer Podsilo. Update the app first."
-                    ArchiveFailure.UNREADABLE -> "That backup couldn't be read. Nothing was changed."
-                    ArchiveFailure.WRITE_FAILED -> "The backup couldn't be written."
-                }
-        }
+    private fun ArchiveOutcome.message(): String = when (this) {
+        is ArchiveOutcome.Exported ->
+            "Backup saved — ${contents.feeds} podcasts, ${contents.ledgerRows} handled episodes."
+        is ArchiveOutcome.Imported ->
+            "Restored ${contents.feeds} podcasts and ${contents.ledgerRows} handled episodes."
+        is ArchiveOutcome.Failed ->
+            when (reason) {
+                ArchiveFailure.NOT_AN_ARCHIVE -> "That file isn't a Podsilo backup."
+                ArchiveFailure.NEWER_SCHEMA -> "That backup was made by a newer Podsilo. Update the app first."
+                ArchiveFailure.UNREADABLE -> "That backup couldn't be read. Nothing was changed."
+                ArchiveFailure.WRITE_FAILED -> "The backup couldn't be written."
+            }
+    }
 
     /**
      * Clears the credentials and **keeps the ledger**.
@@ -322,18 +321,17 @@ class SettingsViewModel(
      * Resolves `OLDER_THAN` against the *stored* cutoff at the moment the preview is taken, so
      * the dialog's count and the write that follows cannot straddle a settings change.
      */
-    private suspend fun BulkScope.withCutoff(): BulkScope =
-        if (kind == BulkScopeKind.OLDER_THAN) {
-            copy(
-                olderThanMillis =
-                    settingsRepository.observeMarkOldOlderThan().first().cutoffMillis(
-                        clock.instant(),
-                        zone,
-                    ),
-            )
-        } else {
-            this
-        }
+    private suspend fun BulkScope.withCutoff(): BulkScope = if (kind == BulkScopeKind.OLDER_THAN) {
+        copy(
+            olderThanMillis =
+            settingsRepository.observeMarkOldOlderThan().first().cutoffMillis(
+                clock.instant(),
+                zone,
+            ),
+        )
+    } else {
+        this
+    }
 
     private fun emit(effect: SettingsEffect) {
         effects.trySend(effect)
@@ -352,19 +350,18 @@ class SettingsViewModel(
  * (`architecture.adoc` §4) — and `syncedToServer = false`, because the durable row exists before
  * anything is posted and only a confirmed 2xx flips it (CLAUDE.md §5).
  */
-internal fun Episode.toSkippedRow(now: Long): EpisodeLedgerRow =
-    EpisodeLedgerRow(
-        episodeKey = episodeKey,
-        feedUrl = feedUrl,
-        enclosureUrl = enclosureUrl,
-        state = LedgerState.SKIPPED,
-        actionedAt = now,
-        syncedToServer = false,
-        attempts = 0,
-        lastError = null,
-        writtenFileName = null,
-        durationSeconds = durationMs?.let { (it / MILLIS_PER_SECOND).toInt() },
-    )
+internal fun Episode.toSkippedRow(now: Long): EpisodeLedgerRow = EpisodeLedgerRow(
+    episodeKey = episodeKey,
+    feedUrl = feedUrl,
+    enclosureUrl = enclosureUrl,
+    state = LedgerState.SKIPPED,
+    actionedAt = now,
+    syncedToServer = false,
+    attempts = 0,
+    lastError = null,
+    writtenFileName = null,
+    durationSeconds = durationMs?.let { (it / MILLIS_PER_SECOND).toInt() },
+)
 
 /** Mirrors `DownloadFolderAccess` without dragging `:core:download` into the settings module. */
 fun interface SettingsFolderStatus {

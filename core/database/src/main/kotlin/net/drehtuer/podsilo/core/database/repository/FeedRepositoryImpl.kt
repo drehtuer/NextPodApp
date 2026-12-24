@@ -12,9 +12,7 @@ import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
 import net.drehtuer.podsilo.core.model.port.FeedRepository
 
 /** Room-backed [FeedRepository]. Bound to the port via Hilt `@Binds` in `:app` (Tier 4c). */
-class FeedRepositoryImpl(
-    private val feedDao: FeedDao,
-) : FeedRepository {
+class FeedRepositoryImpl(private val feedDao: FeedDao) : FeedRepository {
     override fun observeAll(): Flow<List<Feed>> = feedDao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
     override suspend fun getAll(): List<Feed> = feedDao.getAll().map { it.toDomain() }
@@ -25,10 +23,7 @@ class FeedRepositoryImpl(
         feedDao.replaceAll(feeds.map { it.toEntity() })
     }
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) {
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) {
         feedDao.updateRefreshMetadata(
             url = feedUrl,
             title = metadata.title,

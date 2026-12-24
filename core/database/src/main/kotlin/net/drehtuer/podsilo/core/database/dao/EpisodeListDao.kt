@@ -83,10 +83,7 @@ interface EpisodeListDao {
             "WHERE l.state = :state AND (:feedUrl IS NULL OR e.feedUrl = :feedUrl) " +
             "ORDER BY e.pubDate DESC",
     )
-    fun observeEpisodesByState(
-        feedUrl: String?,
-        state: String,
-    ): Flow<List<EpisodeWithLedger>>
+    fun observeEpisodesByState(feedUrl: String?, state: String): Flow<List<EpisodeWithLedger>>
 
     /**
      * **S7's list, bounded by what S7 renders.**
@@ -163,10 +160,7 @@ interface EpisodeListDao {
             "WHERE state = 'DOWNLOADED' AND writtenFileName IS NOT NULL AND actionedAt > :since " +
             "ORDER BY actionedAt DESC LIMIT :limit",
     )
-    fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerEntity>>
+    fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerEntity>>
 
     /**
      * How deep the outbox is, for S7's "n actions pending" line.
@@ -197,10 +191,7 @@ interface EpisodeListDao {
             "AND (:olderThanMillis IS NULL OR (e.pubDate IS NOT NULL AND e.pubDate < :olderThanMillis)) " +
             "GROUP BY e.feedUrl ORDER BY count DESC, e.feedUrl ASC",
     )
-    suspend fun countUndecidedByFeed(
-        feedUrl: String?,
-        olderThanMillis: Long?,
-    ): List<FeedUndecidedCountRow>
+    suspend fun countUndecidedByFeed(feedUrl: String?, olderThanMillis: Long?): List<FeedUndecidedCountRow>
 
     /**
      * [countUndecidedByFeed]'s live twin, for S1's badges — same predicate, no cutoff parameter
@@ -224,8 +215,5 @@ interface EpisodeListDao {
             "AND (:olderThanMillis IS NULL OR (e.pubDate IS NOT NULL AND e.pubDate < :olderThanMillis)) " +
             "ORDER BY e.pubDate DESC",
     )
-    suspend fun undecided(
-        feedUrl: String?,
-        olderThanMillis: Long?,
-    ): List<EpisodeEntity>
+    suspend fun undecided(feedUrl: String?, olderThanMillis: Long?): List<EpisodeEntity>
 }

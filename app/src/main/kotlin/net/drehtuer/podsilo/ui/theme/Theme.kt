@@ -70,10 +70,7 @@ private val PodsiloShapes =
     )
 
 @Composable
-fun PodsiloTheme(
-    preference: ThemePreference = ThemePreference.SYSTEM,
-    content: @Composable () -> Unit,
-) {
+fun PodsiloTheme(preference: ThemePreference = ThemePreference.SYSTEM, content: @Composable () -> Unit) {
     val dark =
         when (preference) {
             ThemePreference.LIGHT -> false

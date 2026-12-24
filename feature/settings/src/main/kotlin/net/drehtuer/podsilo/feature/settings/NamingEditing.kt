@@ -19,10 +19,7 @@ import androidx.compose.ui.text.input.TextFieldValue
  * A selection (rather than a bare caret) is **replaced**, which is what every other text field on
  * the platform does with a paste.
  */
-internal fun insertAtCursor(
-    current: TextFieldValue,
-    insertion: String,
-): TextFieldValue {
+internal fun insertAtCursor(current: TextFieldValue, insertion: String): TextFieldValue {
     val start = current.selection.min
     val end = current.selection.max
     val text = current.text.take(start) + insertion + current.text.drop(end)
@@ -38,10 +35,7 @@ internal fun insertAtCursor(
  * which in practice means *Reset to default*. The caret then goes to the end, where a fresh value
  * expects it.
  */
-internal fun syncedFromState(
-    current: TextFieldValue,
-    incoming: String,
-): TextFieldValue =
+internal fun syncedFromState(current: TextFieldValue, incoming: String): TextFieldValue =
     if (current.text == incoming) {
         current
     } else {

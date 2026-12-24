@@ -2,6 +2,9 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
 import net.drehtuer.podsilo.core.model.LedgerState
@@ -15,9 +18,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * **A 2xx from `episode_action/create` is not proof the server kept anything.**
@@ -49,33 +49,29 @@ class ServerDidNotKeepActionsTest {
         fixedClock,
     )
 
-    private fun skippedRow(
-        episodeKey: String,
-        feedUrl: String = SUPERCAST_FEED,
-        actionedAt: Long = DECIDED_AT,
-    ) = EpisodeLedgerRow(
-        episodeKey = episodeKey,
-        feedUrl = feedUrl,
-        enclosureUrl = supercastEnclosure(episodeKey),
-        state = LedgerState.SKIPPED,
-        actionedAt = actionedAt,
-        syncedToServer = false,
-        attempts = 0,
-        lastError = null,
-        writtenFileName = null,
-    )
-
-    private fun playOf(row: EpisodeLedgerRow) =
-        EpisodeAction(
-            podcast = row.feedUrl,
-            episode = row.enclosureUrl,
-            guid = row.episodeKey,
-            action = EpisodeActionType.PLAY,
-            timestamp = row.actionedAt.toGpodderTimestamp(),
-            started = 0,
-            position = 1,
-            total = 1,
+    private fun skippedRow(episodeKey: String, feedUrl: String = SUPERCAST_FEED, actionedAt: Long = DECIDED_AT) =
+        EpisodeLedgerRow(
+            episodeKey = episodeKey,
+            feedUrl = feedUrl,
+            enclosureUrl = supercastEnclosure(episodeKey),
+            state = LedgerState.SKIPPED,
+            actionedAt = actionedAt,
+            syncedToServer = false,
+            attempts = 0,
+            lastError = null,
+            writtenFileName = null,
         )
+
+    private fun playOf(row: EpisodeLedgerRow) = EpisodeAction(
+        podcast = row.feedUrl,
+        episode = row.enclosureUrl,
+        guid = row.episodeKey,
+        action = EpisodeActionType.PLAY,
+        timestamp = row.actionedAt.toGpodderTimestamp(),
+        started = 0,
+        position = 1,
+        total = 1,
+    )
 
     private fun pageOf(vararg actions: EpisodeAction) =
         EpisodeActionPage(actions = actions.toList(), timestamp = SERVER_TIMESTAMP)
@@ -247,9 +243,8 @@ class ServerDidNotKeepActionsTest {
         val DECIDED_AT: Long = Instant.parse("2026-09-13T11:00:00Z").toEpochMilli()
         const val SERVER_TIMESTAMP = 1_789_000_000L
 
-        fun supercastEnclosure(episodeKey: String): String =
-            "https://feeds.supercast.com/episodes/" +
-                episodeKey.hashCode().toString().padStart(SIGNED_HASH_LENGTH, 'a') +
-                ".mp3?key=$SUBSCRIBER_TOKEN&v=369390762"
+        fun supercastEnclosure(episodeKey: String): String = "https://feeds.supercast.com/episodes/" +
+            episodeKey.hashCode().toString().padStart(SIGNED_HASH_LENGTH, 'a') +
+            ".mp3?key=$SUBSCRIBER_TOKEN&v=369390762"
     }
 }

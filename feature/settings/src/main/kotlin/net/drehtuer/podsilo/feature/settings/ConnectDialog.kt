@@ -34,11 +34,7 @@ import net.drehtuer.podsilo.core.ui.PodsiloIcons
  * app password that comes back.
  */
 @Composable
-fun ConnectDialog(
-    state: ConnectUiState,
-    onEvent: (ConnectEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun ConnectDialog(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit, modifier: Modifier = Modifier) {
     // The poll's on/off switch (`decisions/0020`). `ON_START`/`ON_STOP` rather than
     // resume/pause: the browser covering us is a stop, and a system dialog or the notification
     // shade is only a pause — pausing on those would drop the poll for a shade pull-down.
@@ -163,10 +159,7 @@ internal val ConnectError.message: String
  * the two buttons, and the rule that it cannot be dismissed while a request is in flight.
  */
 @Composable
-private fun ConnectBody(
-    state: ConnectUiState,
-    onEvent: (ConnectEvent) -> Unit,
-) {
+private fun ConnectBody(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit) {
     Column {
         OutlinedTextField(
             value = state.host,
@@ -178,7 +171,7 @@ private fun ConnectBody(
             readOnly = state.isBusy,
             isError = state.inlineError != null,
             keyboardOptions =
-                KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+            KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { onEvent(ConnectEvent.Submit) }),
             modifier = Modifier.fillMaxWidth(),
         )

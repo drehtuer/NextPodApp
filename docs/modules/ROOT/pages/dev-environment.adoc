@@ -470,7 +470,7 @@ run reach the same verdict:
 | Tool | Config | Run it
 
 | `yamllint`
-| `.yamllint.yml`
+| `.yamllint`
 | `yamllint .`
 
 | `shellcheck`
@@ -1105,9 +1105,8 @@ produced, and no code shape satisfies both.
 
 The settlement, in two places:
 
-* `config/detekt/detekt.yml` turns off detekt's duplicate copies of the formatting rules
-(`Indentation`, `ParameterListWrapping`, `ArgumentListWrapping`, `Wrapping`,
-`MaximumLineLength`). *`ktlintCheck` is the single authority on formatting.* Everything detekt
+* The build does not load `detekt-formatting`, detekt's duplicate copies of the formatting rules.
+*`ktlintCheck` is the single authority on formatting.* Everything detekt
 uniquely contributes -- complexity, correctness, naming, its own `MaxLineLength` -- stays on.
 * `.editorconfig` sets `max_line_length = 120`, matching detekt's `MaxLineLength` default. Without
 it ktlint had no line limit at all and would happily join a wrapped expression into a
@@ -1712,7 +1711,7 @@ at least 37.1; `targetSdk` takes no minor level and stays 37
 
 | yamllint
 | *1.37.1* (Ubuntu, _thin layer_)
-| Config: `.yamllint.yml`. Also a CI step
+| Config: `.yamllint`. Also a CI step
 
 | ShellCheck
 | *0.11.0* (Ubuntu, _thin layer_)

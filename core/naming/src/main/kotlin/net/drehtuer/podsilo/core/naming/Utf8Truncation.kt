@@ -13,20 +13,13 @@ import java.text.BreakIterator
  * extended grapheme clusters, but handles surrogate pairs and combining marks, which is what
  * actually matters for podcast titles) and keeps the last boundary whose UTF-8 encoding still fits.
  */
-fun truncateUtf8Safe(
-    value: String,
-    maxBytes: Int,
-): String =
-    when {
-        maxBytes <= 0 -> ""
-        value.toByteArray(Charsets.UTF_8).size <= maxBytes -> value
-        else -> truncateToLastFittingBoundary(value, maxBytes)
-    }
+fun truncateUtf8Safe(value: String, maxBytes: Int): String = when {
+    maxBytes <= 0 -> ""
+    value.toByteArray(Charsets.UTF_8).size <= maxBytes -> value
+    else -> truncateToLastFittingBoundary(value, maxBytes)
+}
 
-private fun truncateToLastFittingBoundary(
-    value: String,
-    maxBytes: Int,
-): String {
+private fun truncateToLastFittingBoundary(value: String, maxBytes: Int): String {
     val boundary = BreakIterator.getCharacterInstance()
     boundary.setText(value)
     var end = 0

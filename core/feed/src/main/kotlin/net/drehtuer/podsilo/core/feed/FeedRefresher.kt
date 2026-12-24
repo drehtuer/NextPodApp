@@ -3,6 +3,7 @@
 package net.drehtuer.podsilo.core.feed
 
 import android.util.Log
+import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import net.drehtuer.podsilo.core.model.Feed
 import net.drehtuer.podsilo.core.model.port.EpisodeRepository
@@ -11,7 +12,6 @@ import net.drehtuer.podsilo.core.model.port.FeedRepository
 import net.drehtuer.podsilo.core.model.port.LogCategory
 import net.drehtuer.podsilo.core.model.port.LogRepository
 import net.drehtuer.podsilo.core.model.port.NewLogEntry
-import java.time.Clock
 
 private const val TAG = "FeedRefresher"
 private const val HTTP_SERVER_ERROR_FLOOR = 500
@@ -77,15 +77,15 @@ class FeedRefresher(
                 feedRepository.updateRefreshMetadata(
                     feedUrl = feed.url,
                     metadata =
-                        FeedRefreshMetadata(
-                            // Nothing was re-parsed, so everything but the timestamp is carried
-                            // through unchanged — including the validators that produced the 304.
-                            title = feed.title,
-                            imageUrl = feed.imageUrl,
-                            httpEtag = feed.httpEtag,
-                            httpLastModified = feed.httpLastModified,
-                            refreshedAt = clock.millis(),
-                        ),
+                    FeedRefreshMetadata(
+                        // Nothing was re-parsed, so everything but the timestamp is carried
+                        // through unchanged — including the validators that produced the 304.
+                        title = feed.title,
+                        imageUrl = feed.imageUrl,
+                        httpEtag = feed.httpEtag,
+                        httpLastModified = feed.httpLastModified,
+                        refreshedAt = clock.millis(),
+                    ),
                 )
                 true
             }
@@ -118,10 +118,7 @@ class FeedRefresher(
             }
         }
 
-    private suspend fun store(
-        feed: Feed,
-        fetched: FeedFetchResult.Fetched,
-    ): Boolean {
+    private suspend fun store(feed: Feed, fetched: FeedFetchResult.Fetched): Boolean {
         val parsed =
             try {
                 feedXmlParser.parse(feed.url, fetched.bytes)
@@ -149,15 +146,15 @@ class FeedRefresher(
         feedRepository.updateRefreshMetadata(
             feedUrl = feed.url,
             metadata =
-                FeedRefreshMetadata(
-                    // The GPodder API has no feed titles, so the RSS is the only place one comes
-                    // from; until the first successful fetch the URL stands in (architecture.adoc §4).
-                    title = parsed.metadata.title ?: feed.title,
-                    imageUrl = parsed.metadata.imageUrl ?: feed.imageUrl,
-                    httpEtag = fetched.httpEtag,
-                    httpLastModified = fetched.httpLastModified,
-                    refreshedAt = clock.millis(),
-                ),
+            FeedRefreshMetadata(
+                // The GPodder API has no feed titles, so the RSS is the only place one comes
+                // from; until the first successful fetch the URL stands in (architecture.adoc §4).
+                title = parsed.metadata.title ?: feed.title,
+                imageUrl = parsed.metadata.imageUrl ?: feed.imageUrl,
+                httpEtag = fetched.httpEtag,
+                httpLastModified = fetched.httpLastModified,
+                refreshedAt = clock.millis(),
+            ),
         )
         return true
     }

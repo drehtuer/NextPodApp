@@ -18,35 +18,19 @@ import javax.net.SocketFactory
  */
 internal object ConnectionRefusingSocketFactory : SocketFactory() {
     private class RefusingSocket : Socket() {
-        override fun connect(
-            endpoint: SocketAddress?,
-            timeout: Int,
-        ): Unit = throw ConnectException("Connection refused")
+        override fun connect(endpoint: SocketAddress?, timeout: Int): Unit =
+            throw ConnectException("Connection refused")
     }
 
     override fun createSocket(): Socket = RefusingSocket()
 
-    override fun createSocket(
-        host: String?,
-        port: Int,
-    ): Socket = RefusingSocket()
+    override fun createSocket(host: String?, port: Int): Socket = RefusingSocket()
 
-    override fun createSocket(
-        host: String?,
-        port: Int,
-        localHost: InetAddress?,
-        localPort: Int,
-    ): Socket = RefusingSocket()
+    override fun createSocket(host: String?, port: Int, localHost: InetAddress?, localPort: Int): Socket =
+        RefusingSocket()
 
-    override fun createSocket(
-        host: InetAddress?,
-        port: Int,
-    ): Socket = RefusingSocket()
+    override fun createSocket(host: InetAddress?, port: Int): Socket = RefusingSocket()
 
-    override fun createSocket(
-        address: InetAddress?,
-        port: Int,
-        localAddress: InetAddress?,
-        localPort: Int,
-    ): Socket = RefusingSocket()
+    override fun createSocket(address: InetAddress?, port: Int, localAddress: InetAddress?, localPort: Int): Socket =
+        RefusingSocket()
 }

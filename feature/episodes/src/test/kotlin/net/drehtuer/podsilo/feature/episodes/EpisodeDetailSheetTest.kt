@@ -9,6 +9,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.ErrorCause
 import net.drehtuer.podsilo.core.model.LedgerState
 import org.junit.Assert.assertEquals
@@ -17,9 +20,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * S3's rendering. The sheet reuses the row's action labels deliberately (`UI.adoc` §12.6), so
@@ -33,11 +33,7 @@ class EpisodeDetailSheetTest {
 
     private val events = mutableListOf<EpisodeDetailEvent>()
 
-    private fun ui(
-        ledgerState: LedgerState? = null,
-        failure: FailureUi? = null,
-        pageUrl: String? = null,
-    ) = EpisodeUi(
+    private fun ui(ledgerState: LedgerState? = null, failure: FailureUi? = null, pageUrl: String? = null) = EpisodeUi(
         episodeKey = "e1",
         feedUrl = FEED_URL,
         feedTitle = "Der Podcast",
@@ -59,11 +55,11 @@ class EpisodeDetailSheetTest {
         compose.setContent {
             EpisodeDetailSheet(
                 state =
-                    EpisodeDetailUiState(
-                        episode = episode,
-                        descriptionHtml = descriptionHtml,
-                        deliveredTo = deliveredTo,
-                    ),
+                EpisodeDetailUiState(
+                    episode = episode,
+                    descriptionHtml = descriptionHtml,
+                    deliveredTo = deliveredTo,
+                ),
                 onEvent = { events += it },
                 zone = ZoneOffset.UTC,
             )
@@ -131,16 +127,16 @@ class EpisodeDetailSheetTest {
         // two impossible to drift apart, and this test is what proves the reuse is wired up.
         render(
             episode =
-                ui(
-                    ledgerState = LedgerState.ERROR,
-                    failure =
-                        FailureUi(
-                            cause = ErrorCause.FOLDER_UNAVAILABLE,
-                            message = "the download folder is no longer accessible",
-                            attempts = 1,
-                            retryable = false,
-                        ),
+            ui(
+                ledgerState = LedgerState.ERROR,
+                failure =
+                FailureUi(
+                    cause = ErrorCause.FOLDER_UNAVAILABLE,
+                    message = "the download folder is no longer accessible",
+                    attempts = 1,
+                    retryable = false,
                 ),
+            ),
         )
 
         compose.onNodeWithText("Choose folder").assertIsDisplayed()
@@ -151,11 +147,11 @@ class EpisodeDetailSheetTest {
     fun `a failed episode offers a way to the error log`() {
         render(
             episode =
-                ui(
-                    ledgerState = LedgerState.ERROR,
-                    failure =
-                        FailureUi(ErrorCause.NETWORK, "connection reset", attempts = 2, retryable = true),
-                ),
+            ui(
+                ledgerState = LedgerState.ERROR,
+                failure =
+                FailureUi(ErrorCause.NETWORK, "connection reset", attempts = 2, retryable = true),
+            ),
         )
 
         compose.onNodeWithText("Error details").performClick()

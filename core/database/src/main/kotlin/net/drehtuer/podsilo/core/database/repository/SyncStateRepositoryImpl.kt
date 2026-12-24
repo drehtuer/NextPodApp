@@ -2,12 +2,12 @@
 
 package net.drehtuer.podsilo.core.database.repository
 
+import java.util.UUID
 import net.drehtuer.podsilo.core.database.dao.SyncStateDao
 import net.drehtuer.podsilo.core.database.entity.SyncStateEntity
 import net.drehtuer.podsilo.core.database.toDomain
 import net.drehtuer.podsilo.core.model.SyncState
 import net.drehtuer.podsilo.core.model.port.SyncStateRepository
-import java.util.UUID
 
 /**
  * Room-backed [SyncStateRepository]. On first run there is no row, so [get] mints a fresh

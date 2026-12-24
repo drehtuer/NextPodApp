@@ -3,13 +3,13 @@
 package net.drehtuer.podsilo.core.datastore
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.security.KeyStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.security.KeyStore
 
 /**
  * `KeystoreAppPasswordCipher` on a real Android Keystore — the thing `architecture.adoc` §2 says can

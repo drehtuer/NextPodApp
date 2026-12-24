@@ -8,14 +8,14 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.IOException
+import java.net.UnknownServiceException
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.IOException
-import java.net.UnknownServiceException
 
 /**
  * Platform behaviour with no test double worth trusting — the rules the *system* enforces, which a

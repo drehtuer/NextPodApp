@@ -4,25 +4,19 @@ package net.drehtuer.podsilo.core.feed
 
 import com.prof18.rssparser.model.RssChannel
 import com.prof18.rssparser.model.RssItem
-import net.drehtuer.podsilo.core.model.Episode
-import net.drehtuer.podsilo.core.model.episodeKey
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import net.drehtuer.podsilo.core.model.Episode
+import net.drehtuer.podsilo.core.model.episodeKey
 
 /** The feed-level fields parsing can actually produce -- `firstSeenAt`/`lastRefreshedAt`/HTTP
  * validators are not derivable from feed bytes and are the caller's (Tier 4's `FeedRefreshWorker`)
  * job to merge into a stored [net.drehtuer.podsilo.core.model.Feed].
  */
-data class ParsedFeedMetadata(
-    val title: String?,
-    val imageUrl: String?,
-)
+data class ParsedFeedMetadata(val title: String?, val imageUrl: String?)
 
-data class ParsedFeed(
-    val metadata: ParsedFeedMetadata,
-    val episodes: List<Episode>,
-)
+data class ParsedFeed(val metadata: ParsedFeedMetadata, val episodes: List<Episode>)
 
 private val RFC_822_DATE: DateTimeFormatter = DateTimeFormatter.RFC_1123_DATE_TIME
 

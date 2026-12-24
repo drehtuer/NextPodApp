@@ -11,7 +11,4 @@ package net.drehtuer.podsilo.core.model
  *   silently drop or duplicate actions (CLAUDE.md §11).
  * @property deviceId Generated once (e.g. `UUID.randomUUID()`) on first run and persisted forever.
  */
-data class SyncState(
-    val lastEpisodeActionSyncTs: Long,
-    val deviceId: String,
-)
+data class SyncState(val lastEpisodeActionSyncTs: Long, val deviceId: String)

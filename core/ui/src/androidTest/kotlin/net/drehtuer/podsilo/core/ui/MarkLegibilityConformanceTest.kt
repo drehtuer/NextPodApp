@@ -7,11 +7,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * **Does the mark still read at 24 dp?** (`UI.adoc` §C7's first open Tier 3 item.)
@@ -30,10 +30,7 @@ class MarkLegibilityConformanceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val density = context.resources.displayMetrics.density
 
-    private fun raster(
-        drawableId: Int,
-        dp: Int,
-    ): Bitmap {
+    private fun raster(drawableId: Int, dp: Int): Bitmap {
         val px = (dp * density).toInt()
         val drawable = requireNotNull(context.getDrawable(drawableId))
         val bitmap = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
@@ -42,10 +39,7 @@ class MarkLegibilityConformanceTest {
         return bitmap
     }
 
-    private fun save(
-        name: String,
-        bitmap: Bitmap,
-    ) {
+    private fun save(name: String, bitmap: Bitmap) {
         val file = File(context.getExternalFilesDir(null), "$name.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         println("SCREENSHOT ${file.absolutePath}")

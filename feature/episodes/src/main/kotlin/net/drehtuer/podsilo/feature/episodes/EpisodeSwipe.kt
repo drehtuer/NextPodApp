@@ -120,17 +120,17 @@ internal fun SwipeableEpisodeRow(
         backgroundContent = {
             SwipeBackground(
                 action =
-                    when (state.dismissDirection) {
-                        SwipeToDismissBoxValue.StartToEnd -> rightAction
-                        SwipeToDismissBoxValue.EndToStart -> leftAction
-                        SwipeToDismissBoxValue.Settled -> null
-                    },
+                when (state.dismissDirection) {
+                    SwipeToDismissBoxValue.StartToEnd -> rightAction
+                    SwipeToDismissBoxValue.EndToStart -> leftAction
+                    SwipeToDismissBoxValue.Settled -> null
+                },
                 alignment =
-                    if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
-                        Alignment.CenterEnd
-                    } else {
-                        Alignment.CenterStart
-                    },
+                if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                    Alignment.CenterEnd
+                } else {
+                    Alignment.CenterStart
+                },
             )
         },
         content = { content() },
@@ -147,10 +147,7 @@ internal fun SwipeableEpisodeRow(
  * §12.7 says is not sufficient.
  */
 @Composable
-private fun SwipeBackground(
-    action: SwipeAction?,
-    alignment: Alignment,
-) {
+private fun SwipeBackground(action: SwipeAction?, alignment: Alignment) {
     if (action == null || action == SwipeAction.NONE) return
 
     val visual =
@@ -174,7 +171,7 @@ private fun SwipeBackground(
     Row(
         modifier = Modifier.fillMaxSize().background(visual.colour).padding(horizontal = RowPadding),
         horizontalArrangement =
-            if (alignment == Alignment.CenterEnd) Arrangement.End else Arrangement.Start,
+        if (alignment == Alignment.CenterEnd) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PodsiloIcon(visual.icon, contentDescription = null, tint = visual.onColour)
@@ -188,9 +185,4 @@ private fun SwipeBackground(
 }
 
 /** Named fields rather than a `Quadruple` nobody could read at the call site. */
-private data class SwipeVisual(
-    val colour: Color,
-    val onColour: Color,
-    val label: String,
-    val icon: Int,
-)
+private data class SwipeVisual(val colour: Color, val onColour: Color, val label: String, val icon: Int)

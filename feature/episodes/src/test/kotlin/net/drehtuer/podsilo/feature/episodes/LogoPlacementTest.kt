@@ -8,14 +8,14 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * **Where the brand mark appears, and — mostly — where it does not** (`UI.adoc` §C4 and §5).
@@ -66,12 +66,12 @@ class LogoPlacementTest {
         renderS1(
             PodcastListUiState(
                 content =
-                    PodcastListUiState.Content.Feeds(
-                        listOf(
-                            FeedUi(url = FEED_URL, title = "Der Podcast", artworkUrl = null, undecidedCount = 3),
-                            FeedUi(url = "https://example.org/b.xml", title = null, artworkUrl = null),
-                        ),
+                PodcastListUiState.Content.Feeds(
+                    listOf(
+                        FeedUi(url = FEED_URL, title = "Der Podcast", artworkUrl = null, undecidedCount = 3),
+                        FeedUi(url = "https://example.org/b.xml", title = null, artworkUrl = null),
                     ),
+                ),
             ),
         )
 
@@ -113,22 +113,22 @@ class LogoPlacementTest {
         compose.setContent {
             EpisodeDetailSheet(
                 state =
-                    EpisodeDetailUiState(
-                        episode =
-                            EpisodeUi(
-                                episodeKey = "e1",
-                                feedUrl = FEED_URL,
-                                feedTitle = "Der Podcast",
-                                title = "Warum Hamburg immer regnet",
-                                // null artwork, so the slot falls back — to a monogram, not to us.
-                                artworkUrl = null,
-                                publishedAt = Instant.parse("2026-07-14T09:00:00Z"),
-                                duration = Duration.ofMinutes(48),
-                                descriptionSnippet = "Eine Folge über Regen",
-                                ledgerState = null,
-                            ),
-                        descriptionHtml = "<p>Eine Folge über Regen</p>",
+                EpisodeDetailUiState(
+                    episode =
+                    EpisodeUi(
+                        episodeKey = "e1",
+                        feedUrl = FEED_URL,
+                        feedTitle = "Der Podcast",
+                        title = "Warum Hamburg immer regnet",
+                        // null artwork, so the slot falls back — to a monogram, not to us.
+                        artworkUrl = null,
+                        publishedAt = Instant.parse("2026-07-14T09:00:00Z"),
+                        duration = Duration.ofMinutes(48),
+                        descriptionSnippet = "Eine Folge über Regen",
+                        ledgerState = null,
                     ),
+                    descriptionHtml = "<p>Eine Folge über Regen</p>",
+                ),
                 onEvent = {},
             )
         }

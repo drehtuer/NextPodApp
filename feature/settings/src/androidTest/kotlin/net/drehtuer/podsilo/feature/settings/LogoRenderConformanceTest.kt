@@ -16,12 +16,12 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.time.Instant
 import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.Instant
 
 /**
  * S4's About lockup on a real device (`UI.adoc` §C4.3).
@@ -38,10 +38,7 @@ class LogoRenderConformanceTest {
 
     private val now = Instant.parse("2026-08-02T12:00:00Z")
 
-    private fun save(
-        name: String,
-        bitmap: Bitmap,
-    ) {
+    private fun save(name: String, bitmap: Bitmap) {
         val dir = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)
         val file = File(dir, "$name.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

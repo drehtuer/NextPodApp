@@ -22,10 +22,7 @@ internal data class SubscriptionsResponseDto(
 )
 
 @Serializable
-internal data class EpisodeActionPageDto(
-    val actions: List<EpisodeActionDto> = emptyList(),
-    val timestamp: Long = 0L,
-)
+internal data class EpisodeActionPageDto(val actions: List<EpisodeActionDto> = emptyList(), val timestamp: Long = 0L)
 
 /**
  * @property action Case differs by server: `nextcloud-gpodder` upper-cases on write

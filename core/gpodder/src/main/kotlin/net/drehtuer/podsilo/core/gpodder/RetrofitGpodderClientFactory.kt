@@ -12,13 +12,10 @@ import okhttp3.OkHttpClient
  * builds, so a per-pass client costs a couple of objects rather than a fresh connection and thread
  * pool.
  */
-class RetrofitGpodderClientFactory(
-    private val okHttpClient: OkHttpClient = OkHttpClient(),
-) : GpodderClientFactory {
-    override fun create(credentials: NextcloudCredentials): GpodderClient =
-        RetrofitGpodderClient.create(
-            baseUrl = credentials.serverUrl,
-            credentials = GpodderCredentials(credentials.username, credentials.appPassword),
-            okHttpClient = okHttpClient,
-        )
+class RetrofitGpodderClientFactory(private val okHttpClient: OkHttpClient = OkHttpClient()) : GpodderClientFactory {
+    override fun create(credentials: NextcloudCredentials): GpodderClient = RetrofitGpodderClient.create(
+        baseUrl = credentials.serverUrl,
+        credentials = GpodderCredentials(credentials.username, credentials.appPassword),
+        okHttpClient = okHttpClient,
+    )
 }

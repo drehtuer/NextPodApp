@@ -8,6 +8,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.io.File
+import java.time.Clock
+import javax.inject.Singleton
 import net.drehtuer.podsilo.core.download.ArtworkFetcher
 import net.drehtuer.podsilo.core.download.AudioTagWriter
 import net.drehtuer.podsilo.core.download.DownloadFolderAccess
@@ -18,9 +21,6 @@ import net.drehtuer.podsilo.core.download.EpisodeDownloader
 import net.drehtuer.podsilo.core.download.SafDownloadTarget
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
 import okhttp3.OkHttpClient
-import java.io.File
-import java.time.Clock
-import javax.inject.Singleton
 
 /** Sub-directory of the app cache the download pipeline stages files in before the SAF copy. */
 private const val DOWNLOAD_CACHE_DIR = "episode-downloads"
@@ -53,9 +53,8 @@ object DownloadModule {
 
     @Provides
     @Singleton
-    fun provideDownloadNotifications(
-        @ApplicationContext context: Context,
-    ): DownloadNotifications = DownloadNotifications(context)
+    fun provideDownloadNotifications(@ApplicationContext context: Context): DownloadNotifications =
+        DownloadNotifications(context)
 
     // A @Provides method mirrors its target's constructor; see FeedModule's provideFeedRefresher.
     @Suppress("LongParameterList")
@@ -68,17 +67,16 @@ object DownloadModule {
         @ApplicationContext context: Context,
         clock: Clock,
         artworkFetcher: ArtworkFetcher,
-    ): EpisodeDownloader =
-        EpisodeDownloader(
-            enclosureDownloader = enclosureDownloader,
-            audioTagWriter = audioTagWriter,
-            downloadTarget = downloadTarget,
-            cacheDir = File(context.cacheDir, DOWNLOAD_CACHE_DIR),
-            // The device's zone, fixed here rather than re-resolved per call, so one episode always
-            // formats to the same date across retries (`architecture.adoc` §11).
-            zoneId = clock.zone,
-            artworkFetcher = artworkFetcher,
-        )
+    ): EpisodeDownloader = EpisodeDownloader(
+        enclosureDownloader = enclosureDownloader,
+        audioTagWriter = audioTagWriter,
+        downloadTarget = downloadTarget,
+        cacheDir = File(context.cacheDir, DOWNLOAD_CACHE_DIR),
+        // The device's zone, fixed here rather than re-resolved per call, so one episode always
+        // formats to the same date across retries (`architecture.adoc` §11).
+        zoneId = clock.zone,
+        artworkFetcher = artworkFetcher,
+    )
 
     /** Shares the one OkHttp client, as everything else that speaks HTTP does (CLAUDE.md §3). */
     @Provides

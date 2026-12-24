@@ -32,9 +32,8 @@ import net.drehtuer.podsilo.core.model.port.ThemePreference
  * state but **what state was written** — the whole point being that a refresh may write `SKIPPED`
  * and must never write `QUEUED` (`decisions/0013`).
  */
-class RecordingLedgerRepository(
-    private val undecided: MutableList<Episode> = mutableListOf(),
-) : EpisodeLedgerRepository,
+class RecordingLedgerRepository(private val undecided: MutableList<Episode> = mutableListOf()) :
+    EpisodeLedgerRepository,
     EpisodeListRepository {
     val writes = mutableListOf<EpisodeLedgerRow>()
 
@@ -63,10 +62,8 @@ class RecordingLedgerRepository(
      */
     override fun observeRecentActions(limit: Int): Flow<List<EpisodeListItem>> = flowOf(emptyList())
 
-    override fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerRow>> = MutableStateFlow(emptyList())
+    override fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerRow>> =
+        MutableStateFlow(emptyList())
 
     override fun observeUnsyncedCount(): Flow<Int> = MutableStateFlow(0)
 
@@ -100,9 +97,7 @@ class RecordingLedgerRepository(
 }
 
 /** Settings double exposing only what the refresher reads; everything else is out of scope. */
-class FakeRefreshSettings(
-    var markOldOlderThan: OlderThan = OlderThan.OFF,
-) : SettingsRepository {
+class FakeRefreshSettings(var markOldOlderThan: OlderThan = OlderThan.OFF) : SettingsRepository {
     override fun observeNaming(): Flow<NamingSettings> = MutableStateFlow(NamingSettings())
 
     override suspend fun setNaming(settings: NamingSettings) = error("not needed by these tests")

@@ -10,6 +10,11 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+import javax.inject.Named
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.toJavaDuration
 import net.drehtuer.podsilo.BuildConfig
 import net.drehtuer.podsilo.core.gpodder.RetrofitGpodderClientFactory
 import net.drehtuer.podsilo.core.gpodder.RetrofitNextcloudLoginFlowClient
@@ -21,11 +26,6 @@ import net.drehtuer.podsilo.feature.settings.DirectionalSync
 import net.drehtuer.podsilo.system.AndroidConnectivityMonitor
 import net.drehtuer.podsilo.work.WorkScheduler
 import okhttp3.OkHttpClient
-import java.time.Clock
-import javax.inject.Named
-import javax.inject.Singleton
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.toJavaDuration
 
 /** Process-wide singletons every other module builds on: HTTP, the clock, WorkManager. */
 @Module
@@ -37,21 +37,20 @@ object AppModule {
      */
     @Provides
     @Singleton
-    fun provideOkHttpClient(): OkHttpClient =
-        OkHttpClient
-            .Builder()
-            // Set deliberately rather than left at OkHttp's 10 s defaults, which are tuned for an
-            // API you control. Neither of the servers here is that: a self-hosted Nextcloud on a
-            // home connection and a podcast host's CDN both routinely take longer to answer, and
-            // Nextcloud's bruteforce protection *deliberately* delays repeated login attempts. At
-            // 10 s those arrive as timeouts and used to be reported as "can't reach that address".
-            //
-            // No `callTimeout`: it bounds the whole call including the body, which would cap how
-            // long an enclosure download may take, and this client is shared with the downloader.
-            .connectTimeout(20.seconds.toJavaDuration())
-            .readTimeout(30.seconds.toJavaDuration())
-            .writeTimeout(30.seconds.toJavaDuration())
-            .build()
+    fun provideOkHttpClient(): OkHttpClient = OkHttpClient
+        .Builder()
+        // Set deliberately rather than left at OkHttp's 10 s defaults, which are tuned for an
+        // API you control. Neither of the servers here is that: a self-hosted Nextcloud on a
+        // home connection and a podcast host's CDN both routinely take longer to answer, and
+        // Nextcloud's bruteforce protection *deliberately* delays repeated login attempts. At
+        // 10 s those arrive as timeouts and used to be reported as "can't reach that address".
+        //
+        // No `callTimeout`: it bounds the whole call including the body, which would cap how
+        // long an enclosure download may take, and this client is shared with the downloader.
+        .connectTimeout(20.seconds.toJavaDuration())
+        .readTimeout(30.seconds.toJavaDuration())
+        .writeTimeout(30.seconds.toJavaDuration())
+        .build()
 
     /** Injected rather than called statically so time-dependent logic stays testable (CLAUDE.md §7). */
     @Provides
@@ -60,9 +59,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideWorkManager(
-        @ApplicationContext context: Context,
-    ): WorkManager = WorkManager.getInstance(context)
+    fun provideWorkManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)
 
     @Provides
     @Singleton

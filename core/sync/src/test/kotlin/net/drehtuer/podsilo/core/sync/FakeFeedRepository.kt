@@ -8,9 +8,7 @@ import net.drehtuer.podsilo.core.model.Feed
 import net.drehtuer.podsilo.core.model.port.FeedRefreshMetadata
 import net.drehtuer.podsilo.core.model.port.FeedRepository
 
-class FakeFeedRepository(
-    initial: List<Feed> = emptyList(),
-) : FeedRepository {
+class FakeFeedRepository(initial: List<Feed> = emptyList()) : FeedRepository {
     private val state = MutableStateFlow(initial)
 
     val current: List<Feed> get() = state.value
@@ -25,10 +23,7 @@ class FakeFeedRepository(
         state.value = feeds
     }
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) {
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) {
         state.value =
             state.value.map { feed ->
                 if (feed.url != feedUrl) {

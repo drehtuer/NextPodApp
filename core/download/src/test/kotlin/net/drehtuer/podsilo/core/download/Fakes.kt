@@ -31,9 +31,7 @@ import net.drehtuer.podsilo.core.model.port.ThemePreference
 // the assertions are about what ends up *stored* (CLAUDE.md §7 item 8's durability cases), which
 // reads far better against real state than against verified call sequences.
 
-class FakeFeedRepository(
-    private val feeds: MutableList<Feed> = mutableListOf(),
-) : FeedRepository {
+class FakeFeedRepository(private val feeds: MutableList<Feed> = mutableListOf()) : FeedRepository {
     override fun observeAll(): Flow<List<Feed>> = MutableStateFlow(feeds.toList())
 
     override suspend fun getAll(): List<Feed> = feeds.toList()
@@ -45,10 +43,7 @@ class FakeFeedRepository(
         this.feeds += feeds
     }
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) {
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) {
         val index = feeds.indexOfFirst { it.url == feedUrl }
         if (index < 0) return
         feeds[index] =
@@ -62,30 +57,23 @@ class FakeFeedRepository(
     }
 }
 
-class FakeEpisodeRepository(
-    private val episodes: MutableList<Episode> = mutableListOf(),
-) : EpisodeRepository {
-    override fun observeForFeed(feedUrl: String): Flow<List<Episode>> =
-        MutableStateFlow(
-            episodes.filter {
-                it.feedUrl ==
-                    feedUrl
-            },
-        )
+class FakeEpisodeRepository(private val episodes: MutableList<Episode> = mutableListOf()) : EpisodeRepository {
+    override fun observeForFeed(feedUrl: String): Flow<List<Episode>> = MutableStateFlow(
+        episodes.filter {
+            it.feedUrl ==
+                feedUrl
+        },
+    )
 
     override suspend fun get(episodeKey: String): Episode? = episodes.firstOrNull { it.episodeKey == episodeKey }
 
     /** S1 only; the download tests never read it, but the port has to be satisfied honestly. */
-    override suspend fun latestPublicationByFeed(): Map<String, Long> =
-        episodes
-            .mapNotNull { episode -> episode.pubDate?.let { episode.feedUrl to it } }
-            .groupBy(Pair<String, Long>::first, Pair<String, Long>::second)
-            .mapValues { (_, dates) -> dates.max() }
+    override suspend fun latestPublicationByFeed(): Map<String, Long> = episodes
+        .mapNotNull { episode -> episode.pubDate?.let { episode.feedUrl to it } }
+        .groupBy(Pair<String, Long>::first, Pair<String, Long>::second)
+        .mapValues { (_, dates) -> dates.max() }
 
-    override suspend fun replaceForFeed(
-        feedUrl: String,
-        episodes: List<Episode>,
-    ) {
+    override suspend fun replaceForFeed(feedUrl: String, episodes: List<Episode>) {
         this.episodes.removeAll { it.feedUrl == feedUrl }
         this.episodes += episodes
     }
@@ -95,9 +83,8 @@ class FakeEpisodeRepository(
     }
 }
 
-class FakeEpisodeLedgerRepository(
-    initial: List<EpisodeLedgerRow> = emptyList(),
-) : EpisodeLedgerRepository,
+class FakeEpisodeLedgerRepository(initial: List<EpisodeLedgerRow> = emptyList()) :
+    EpisodeLedgerRepository,
     EpisodeListRepository {
     private val rows = MutableStateFlow(initial.associateBy { it.episodeKey })
 
@@ -121,10 +108,8 @@ class FakeEpisodeLedgerRepository(
      */
     override fun observeRecentActions(limit: Int): Flow<List<EpisodeListItem>> = flowOf(emptyList())
 
-    override fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerRow>> = MutableStateFlow(emptyList())
+    override fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerRow>> =
+        MutableStateFlow(emptyList())
 
     override fun observeUnsyncedCount(): Flow<Int> = MutableStateFlow(0)
 

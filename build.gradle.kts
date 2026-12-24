@@ -53,10 +53,6 @@ subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
     apply(plugin = "io.gitlab.arturbosch.detekt")
 
-    dependencies {
-        add("detektPlugins", rootProject.libs.detekt.formatting)
-    }
-
     extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
         buildUponDefaultConfig = true
         parallel = true

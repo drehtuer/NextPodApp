@@ -63,8 +63,5 @@ interface EpisodeLedgerDao {
             "WHERE (:feedUrl IS NULL OR feedUrl = :feedUrl) AND (:state IS NULL OR state = :state) " +
             "ORDER BY actionedAt DESC",
     )
-    fun observeRows(
-        feedUrl: String?,
-        state: String?,
-    ): Flow<List<EpisodeLedgerEntity>>
+    fun observeRows(feedUrl: String?, state: String?): Flow<List<EpisodeLedgerEntity>>
 }

@@ -16,7 +16,6 @@ const val SETTINGS_DATASTORE_NAME: String = "podsilo_settings"
  * delegate) so `:app`'s Hilt module can provide it as a singleton and tests can build one over a
  * temp file instead. There must be at most one DataStore instance per file per process.
  */
-fun createSettingsDataStore(context: Context): DataStore<Preferences> =
-    PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(SETTINGS_DATASTORE_NAME) },
-    )
+fun createSettingsDataStore(context: Context): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+    produceFile = { context.preferencesDataStoreFile(SETTINGS_DATASTORE_NAME) },
+)

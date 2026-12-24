@@ -73,13 +73,12 @@ class DataStoreSettingsRepository(
         dataStore.edit { it[Keys.THEME] = theme.name }
     }
 
-    override fun observeSwipeMapping(): Flow<SwipeMapping> =
-        dataStore.data.map { prefs ->
-            SwipeMapping(
-                right = prefs[Keys.SWIPE_RIGHT].toEnumOr(SwipeAction.DOWNLOAD),
-                left = prefs[Keys.SWIPE_LEFT].toEnumOr(SwipeAction.MARK_AS_PLAYED),
-            )
-        }
+    override fun observeSwipeMapping(): Flow<SwipeMapping> = dataStore.data.map { prefs ->
+        SwipeMapping(
+            right = prefs[Keys.SWIPE_RIGHT].toEnumOr(SwipeAction.DOWNLOAD),
+            left = prefs[Keys.SWIPE_LEFT].toEnumOr(SwipeAction.MARK_AS_PLAYED),
+        )
+    }
 
     override suspend fun setSwipeMapping(mapping: SwipeMapping) {
         dataStore.edit { prefs ->
@@ -136,13 +135,12 @@ class DataStoreSettingsRepository(
         }
     }
 
-    private fun Preferences.toNamingSettings(): NamingSettings =
-        NamingSettings(
-            folderTemplate = this[Keys.FOLDER_TEMPLATE] ?: NamingSettings.DEFAULT_FOLDER_TEMPLATE,
-            fileTemplate = this[Keys.FILE_TEMPLATE] ?: NamingSettings.DEFAULT_FILE_TEMPLATE,
-            transliterate = this[Keys.TRANSLITERATE] ?: false,
-            titleCleanupRules = decodeRules(this[Keys.TITLE_CLEANUP_RULES]),
-        )
+    private fun Preferences.toNamingSettings(): NamingSettings = NamingSettings(
+        folderTemplate = this[Keys.FOLDER_TEMPLATE] ?: NamingSettings.DEFAULT_FOLDER_TEMPLATE,
+        fileTemplate = this[Keys.FILE_TEMPLATE] ?: NamingSettings.DEFAULT_FILE_TEMPLATE,
+        transliterate = this[Keys.TRANSLITERATE] ?: false,
+        titleCleanupRules = decodeRules(this[Keys.TITLE_CLEANUP_RULES]),
+    )
 
     private fun Preferences.toNextcloudAccount(): NextcloudAccount? {
         val url = this[Keys.NEXTCLOUD_SERVER_URL]

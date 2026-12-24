@@ -22,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.launch
 import net.drehtuer.podsilo.core.download.DownloadFolderAccess
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
@@ -30,7 +31,6 @@ import net.drehtuer.podsilo.ui.EpisodeViewModelFactory
 import net.drehtuer.podsilo.ui.HostActions
 import net.drehtuer.podsilo.ui.PodsiloNavHost
 import net.drehtuer.podsilo.ui.theme.PodsiloTheme
-import javax.inject.Inject
 
 /** What the export is written as, and the first filter the restore picker offers. */
 private const val ZIP_MIME = "application/zip"
@@ -126,20 +126,20 @@ class MainActivity : ComponentActivity() {
                 PodsiloNavHost(
                     factory = viewModelFactory,
                     actions =
-                        HostActions(
-                            openUrl = ::openUrl,
-                            chooseFolder = { folderPicker.launch(null) },
-                            copy = ::copyToClipboard,
-                            share = ::shareText,
-                            createBackupFile = { name, onPicked ->
-                                pendingPick = onPicked
-                                backupCreator.launch(name)
-                            },
-                            openBackupFile = { onPicked ->
-                                pendingPick = onPicked
-                                backupOpener.launch(BACKUP_MIME_TYPES)
-                            },
-                        ),
+                    HostActions(
+                        openUrl = ::openUrl,
+                        chooseFolder = { folderPicker.launch(null) },
+                        copy = ::copyToClipboard,
+                        share = ::shareText,
+                        createBackupFile = { name, onPicked ->
+                            pendingPick = onPicked
+                            backupCreator.launch(name)
+                        },
+                        openBackupFile = { onPicked ->
+                            pendingPick = onPicked
+                            backupOpener.launch(BACKUP_MIME_TYPES)
+                        },
+                    ),
                 )
             }
         }

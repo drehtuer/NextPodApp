@@ -42,15 +42,14 @@ fun decodeFeedXml(bytes: ByteArray): String {
     return PROLOG_ENCODING_ATTRIBUTE.replaceFirst(decoded, "$1UTF-8$2")
 }
 
-private fun charsetOrNull(name: String): Charset? =
-    try {
-        Charset.forName(name)
-    } catch (
-        @Suppress("SwallowedException") unrecognised: IllegalCharsetNameException,
-    ) {
-        null
-    } catch (
-        @Suppress("SwallowedException") unsupported: UnsupportedCharsetException,
-    ) {
-        null
-    }
+private fun charsetOrNull(name: String): Charset? = try {
+    Charset.forName(name)
+} catch (
+    @Suppress("SwallowedException") unrecognised: IllegalCharsetNameException,
+) {
+    null
+} catch (
+    @Suppress("SwallowedException") unsupported: UnsupportedCharsetException,
+) {
+    null
+}

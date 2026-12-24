@@ -36,30 +36,19 @@ interface DatabaseArchive {
 }
 
 sealed interface ArchiveOutcome {
-    data class Exported(
-        val contents: ArchiveContents,
-    ) : ArchiveOutcome
+    data class Exported(val contents: ArchiveContents) : ArchiveOutcome
 
-    data class Imported(
-        val contents: ArchiveContents,
-    ) : ArchiveOutcome
+    data class Imported(val contents: ArchiveContents) : ArchiveOutcome
 
     /**
      * @property detail the underlying exception message, for the error log — never shown as the
      *   user-facing sentence, which comes from [reason] so it can be phrased as advice.
      */
-    data class Failed(
-        val reason: ArchiveFailure,
-        val detail: String? = null,
-    ) : ArchiveOutcome
+    data class Failed(val reason: ArchiveFailure, val detail: String? = null) : ArchiveOutcome
 }
 
 /** What the archive turned out to hold. Reported back so the confirmation is about real numbers. */
-data class ArchiveContents(
-    val feeds: Int,
-    val episodes: Int,
-    val ledgerRows: Int,
-)
+data class ArchiveContents(val feeds: Int, val episodes: Int, val ledgerRows: Int)
 
 /**
  * The failures worth telling apart, because each has a different next step for the user.

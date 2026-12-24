@@ -25,12 +25,6 @@
     "helpers:pinGitHubActionDigests",
   ],
 
-  // Off by default in Renovate. Updates the remote hooks in
-  // .pre-commit-config.yaml (actionlint, zizmor); the builtin ones need none.
-  "pre-commit": {
-    enabled: true,
-  },
-
   // Monday morning, author's timezone: a week's bumps land together, before
   // anything else is in flight, rather than trickling in mid-task. The window is
   // six hours wide because the hosted Renovate app only runs every few hours; a

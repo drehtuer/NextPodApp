@@ -2,11 +2,11 @@
 
 package net.drehtuer.podsilo.core.model.port
 
+import java.time.Instant
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.Instant
-import java.time.ZoneId
 
 /**
  * `decisions/0013`'s cutoff. Calendar arithmetic, not fixed day counts — this rule *writes*

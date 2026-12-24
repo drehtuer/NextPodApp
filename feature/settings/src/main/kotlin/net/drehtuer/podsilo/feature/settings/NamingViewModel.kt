@@ -4,6 +4,7 @@ package net.drehtuer.podsilo.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,7 +15,6 @@ import net.drehtuer.podsilo.core.model.Feed
 import net.drehtuer.podsilo.core.model.port.NamingSettings
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
 import net.drehtuer.podsilo.core.naming.DefaultNamingTemplateEngine
-import java.time.ZoneId
 
 /**
  * S6 — the naming template editor (`UI.adoc` §9).
@@ -55,10 +55,7 @@ class NamingViewModel(
         }
     }
 
-    private fun update(
-        folder: String = _state.value.folderTemplate,
-        file: String = _state.value.fileTemplate,
-    ) {
+    private fun update(folder: String = _state.value.folderTemplate, file: String = _state.value.fileTemplate) {
         _state.value = _state.value.copy(folderTemplate = folder, fileTemplate = file)
         viewModelScope.launch {
             val stored = settingsRepository.observeNaming().first()
@@ -98,29 +95,25 @@ class NamingViewModel(
         _state.value =
             _state.value.copy(
                 previews =
-                    PreviewCase.entries.map { case ->
-                        val episode = if (case == PreviewCase.RECENT_EPISODE && recent != null) recent else sample(case)
-                        NamingPreviewLine(
-                            case = case,
-                            resolved = runCatching { resolve(settings, case, episode) }.getOrElse { "—" },
-                        )
-                    },
+                PreviewCase.entries.map { case ->
+                    val episode = if (case == PreviewCase.RECENT_EPISODE && recent != null) recent else sample(case)
+                    NamingPreviewLine(
+                        case = case,
+                        resolved = runCatching { resolve(settings, case, episode) }.getOrElse { "—" },
+                    )
+                },
             )
     }
 
-    private fun resolve(
-        settings: NamingSettings,
-        case: PreviewCase,
-        episode: Episode,
-    ): String {
+    private fun resolve(settings: NamingSettings, case: PreviewCase, episode: Episode): String {
         val engine =
             DefaultNamingTemplateEngine(
                 zoneId = zone,
                 titleCleanupRules =
-                    settings.titleCleanupRules.map {
-                        net.drehtuer.podsilo.core.naming
-                            .TitleCleanupRule(Regex(it.pattern), it.replacement)
-                    },
+                settings.titleCleanupRules.map {
+                    net.drehtuer.podsilo.core.naming
+                        .TitleCleanupRule(Regex(it.pattern), it.replacement)
+                },
                 transliterate = settings.transliterate,
             )
         val resolved =
@@ -142,25 +135,21 @@ class NamingViewModel(
  * *expected* to render `00000000` (`architecture.adoc` §11) — if it ever shows an empty segment, the
  * engine regressed, not this screen.
  */
-internal fun sample(case: PreviewCase): Episode =
-    when (case) {
-        PreviewCase.RECENT_EPISODE ->
-            sampleEpisode("Warum Hamburg immer regnet", pubDate = SAMPLE_PUB_DATE)
-        PreviewCase.MISSING_DATE ->
-            sampleEpisode("Folge ohne Datum", pubDate = null)
-        PreviewCase.OVERLONG_TITLE ->
-            sampleEpisode("Über ".repeat(OVERLONG_REPEATS) + "Ende", pubDate = SAMPLE_PUB_DATE)
-        PreviewCase.ILLEGAL_CHARACTERS ->
-            sampleEpisode("Ep 3/4: \"Regen\" <live> | CON.  ", pubDate = SAMPLE_PUB_DATE)
-    }
+internal fun sample(case: PreviewCase): Episode = when (case) {
+    PreviewCase.RECENT_EPISODE ->
+        sampleEpisode("Warum Hamburg immer regnet", pubDate = SAMPLE_PUB_DATE)
+    PreviewCase.MISSING_DATE ->
+        sampleEpisode("Folge ohne Datum", pubDate = null)
+    PreviewCase.OVERLONG_TITLE ->
+        sampleEpisode("Über ".repeat(OVERLONG_REPEATS) + "Ende", pubDate = SAMPLE_PUB_DATE)
+    PreviewCase.ILLEGAL_CHARACTERS ->
+        sampleEpisode("Ep 3/4: \"Regen\" <live> | CON.  ", pubDate = SAMPLE_PUB_DATE)
+}
 
 private const val OVERLONG_REPEATS = 80
 private const val SAMPLE_PUB_DATE = 1_784_019_600_000L
 
-private fun sampleEpisode(
-    title: String,
-    pubDate: Long?,
-) = Episode(
+private fun sampleEpisode(title: String, pubDate: Long?) = Episode(
     episodeKey = "sample",
     feedUrl = SAMPLE_FEED.url,
     guid = "sample",

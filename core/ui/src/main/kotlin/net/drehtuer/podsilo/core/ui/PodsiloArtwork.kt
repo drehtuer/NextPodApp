@@ -35,12 +35,7 @@ import coil3.compose.AsyncImage
  * @param title the podcast (or episode) name, used for the monogram letter and the description.
  */
 @Composable
-fun PodsiloArtwork(
-    url: String?,
-    title: String,
-    modifier: Modifier = Modifier,
-    size: Dp = ArtworkSize,
-) {
+fun PodsiloArtwork(url: String?, title: String, modifier: Modifier = Modifier, size: Dp = ArtworkSize) {
     val description = "cover art for $title"
 
     // The monogram is drawn *underneath* and the image on top of it, rather than the image having

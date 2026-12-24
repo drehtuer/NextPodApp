@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,7 +21,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
 
 /**
  * S1's rendering. The load-bearing assertions are the two the design keeps insisting on: a screen
@@ -144,12 +144,12 @@ class PodcastListScreenTest {
             PodcastListUiState(
                 content = PodcastListUiState.Content.Feeds(emptyList()),
                 setup =
-                    SetupChecklist(
-                        nextcloudConnected = true,
-                        instanceLabel = "https://cloud.example.org",
-                        folderState = FolderState.NOT_CHOSEN,
-                        namingPreview = "Der Podcast/20260714_Warum.mp3",
-                    ),
+                SetupChecklist(
+                    nextcloudConnected = true,
+                    instanceLabel = "https://cloud.example.org",
+                    folderState = FolderState.NOT_CHOSEN,
+                    namingPreview = "Der Podcast/20260714_Warum.mp3",
+                ),
             ),
         )
 
@@ -167,12 +167,12 @@ class PodcastListScreenTest {
             PodcastListUiState(
                 content = PodcastListUiState.Content.Feeds(emptyList()),
                 setup =
-                    SetupChecklist(
-                        nextcloudConnected = true,
-                        instanceLabel = "https://cloud.example.org",
-                        folderState = FolderState.REVOKED,
-                        namingPreview = "x",
-                    ),
+                SetupChecklist(
+                    nextcloudConnected = true,
+                    instanceLabel = "https://cloud.example.org",
+                    folderState = FolderState.REVOKED,
+                    namingPreview = "x",
+                ),
             ),
         )
 
@@ -188,12 +188,12 @@ class PodcastListScreenTest {
                 content = PodcastListUiState.Content.NoSubscriptions,
                 queueStatus = QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_NOT_CHOSEN, queuedCount = 0),
                 setup =
-                    SetupChecklist(
-                        nextcloudConnected = false,
-                        instanceLabel = null,
-                        folderState = FolderState.NOT_CHOSEN,
-                        namingPreview = "x",
-                    ),
+                SetupChecklist(
+                    nextcloudConnected = false,
+                    instanceLabel = null,
+                    folderState = FolderState.NOT_CHOSEN,
+                    namingPreview = "x",
+                ),
             ),
         )
 

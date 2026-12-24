@@ -108,10 +108,10 @@ class ConnectViewModel(
                             // leaves the device sends the reader to look at their network. An empty
                             // field is not a mistake yet, so it stays silent.
                             inlineError =
-                                event.value
-                                    .trim()
-                                    .takeIf { it.isNotEmpty() }
-                                    ?.let(::hostProblem),
+                            event.value
+                                .trim()
+                                .takeIf { it.isNotEmpty() }
+                                ?.let(::hostProblem),
                         )
                 }
             ConnectEvent.Submit -> submit()
@@ -194,9 +194,9 @@ class ConnectViewModel(
                     NewLogEntry(
                         category = LogCategory.AUTH,
                         message =
-                            "The app password for the account you declined could not be deleted " +
-                                "from Nextcloud. It is unused here; remove it under Settings → " +
-                                "Security if you want it gone.",
+                        "The app password for the account you declined could not be deleted " +
+                            "from Nextcloud. It is unused here; remove it under Settings → " +
+                            "Security if you want it gone.",
                         detail = it.message,
                     ),
                 )
@@ -324,10 +324,7 @@ class ConnectViewModel(
      * [detail] comes from an exception message, never from the credentials: the app password travels
      * in an `Authorization` header, not in any URL that could end up here (`LogRepository.record`).
      */
-    private fun fail(
-        error: ConnectError,
-        detail: String?,
-    ) {
+    private fun fail(error: ConnectError, detail: String?) {
         _state.value = _state.value.copy(phase = ConnectUiState.Phase.Editing, inlineError = error)
         viewModelScope.launch {
             logRepository.record(
@@ -347,17 +344,16 @@ class ConnectViewModel(
  * `null` means "good enough to try" — the server is the real authority on whether it exists, and
  * guessing harder here would only reject valid setups.
  */
-internal fun hostProblem(host: String): ConnectError? =
-    when {
-        host.isBlank() -> ConnectError.ADDRESS_INVALID
-        host.any { it.isWhitespace() } -> ConnectError.ADDRESS_HAS_SPACE
-        // Before parsing, because a scheme with nothing after it survives [normaliseHost] as a
-        // *host*: "https://" loses its slashes to `trimEnd('/')`, no longer matches the prefix
-        // test, and is re-prefixed into "https://https:" — which parses, with host "https".
-        host.withoutScheme().isBlank() -> ConnectError.ADDRESS_INVALID
-        !parsesAsAHost(host) -> ConnectError.ADDRESS_INVALID
-        else -> null
-    }
+internal fun hostProblem(host: String): ConnectError? = when {
+    host.isBlank() -> ConnectError.ADDRESS_INVALID
+    host.any { it.isWhitespace() } -> ConnectError.ADDRESS_HAS_SPACE
+    // Before parsing, because a scheme with nothing after it survives [normaliseHost] as a
+    // *host*: "https://" loses its slashes to `trimEnd('/')`, no longer matches the prefix
+    // test, and is re-prefixed into "https://https:" — which parses, with host "https".
+    host.withoutScheme().isBlank() -> ConnectError.ADDRESS_INVALID
+    !parsesAsAHost(host) -> ConnectError.ADDRESS_INVALID
+    else -> null
+}
 
 /**
  * Whether a host can be parsed out of what was typed.

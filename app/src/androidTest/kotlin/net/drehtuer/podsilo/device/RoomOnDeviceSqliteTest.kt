@@ -5,6 +5,7 @@ package net.drehtuer.podsilo.device
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.podsilo.core.database.PODSILO_MIGRATIONS
 import net.drehtuer.podsilo.core.database.PodsiloDatabase
@@ -18,7 +19,6 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * The schema against the **device's own SQLite**, which is not the one the JVM tests use.
@@ -57,64 +57,63 @@ class RoomOnDeviceSqliteTest {
     }
 
     @Test
-    fun removingAFeedPrunesEpisodesAndKeepsTheLedger() =
-        runBlocking {
-            val feedUrl = "https://example.org/feed.xml"
-            db.feedDao().upsertAll(
-                listOf(
-                    FeedEntity(
-                        url = feedUrl,
-                        title = "Der Podcast",
-                        imageUrl = null,
-                        firstSeenAt = 1,
-                        lastRefreshedAt = null,
-                        httpEtag = null,
-                        httpLastModified = null,
-                    ),
+    fun removingAFeedPrunesEpisodesAndKeepsTheLedger() = runBlocking {
+        val feedUrl = "https://example.org/feed.xml"
+        db.feedDao().upsertAll(
+            listOf(
+                FeedEntity(
+                    url = feedUrl,
+                    title = "Der Podcast",
+                    imageUrl = null,
+                    firstSeenAt = 1,
+                    lastRefreshedAt = null,
+                    httpEtag = null,
+                    httpLastModified = null,
                 ),
-            )
-            db.episodeDao().insertAll(
-                listOf(
-                    EpisodeEntity(
-                        episodeKey = "ep-1",
-                        feedUrl = feedUrl,
-                        guid = "ep-1",
-                        enclosureUrl = "https://example.org/ep-1.mp3",
-                        title = "Folge 1",
-                        description = null,
-                        pubDate = 1,
-                        durationMs = null,
-                    ),
-                ),
-            )
-            db.episodeLedgerDao().upsert(
-                EpisodeLedgerEntity(
+            ),
+        )
+        db.episodeDao().insertAll(
+            listOf(
+                EpisodeEntity(
                     episodeKey = "ep-1",
                     feedUrl = feedUrl,
+                    guid = "ep-1",
                     enclosureUrl = "https://example.org/ep-1.mp3",
-                    state = "DOWNLOADED",
-                    actionedAt = 1,
-                    syncedToServer = true,
-                    attempts = 1,
-                    lastError = null,
-                    writtenFileName = "20260101_Folge-1.mp3",
-                    durationSeconds = 1800,
+                    title = "Folge 1",
+                    description = null,
+                    pubDate = 1,
+                    durationMs = null,
                 ),
-            )
+            ),
+        )
+        db.episodeLedgerDao().upsert(
+            EpisodeLedgerEntity(
+                episodeKey = "ep-1",
+                feedUrl = feedUrl,
+                enclosureUrl = "https://example.org/ep-1.mp3",
+                state = "DOWNLOADED",
+                actionedAt = 1,
+                syncedToServer = true,
+                attempts = 1,
+                lastError = null,
+                writtenFileName = "20260101_Folge-1.mp3",
+                durationSeconds = 1800,
+            ),
+        )
 
-            // What a subscription disappearing from the server does.
-            db.feedDao().replaceAll(emptyList())
+        // What a subscription disappearing from the server does.
+        db.feedDao().replaceAll(emptyList())
 
-            assertEquals("the episode cache must be pruned", 0, db.episodeDao().count())
-            assertNotNull(
-                "THE ledger row must outlive its feed, or a re-subscribe re-downloads everything",
-                db.episodeLedgerDao().get("ep-1"),
-            )
-            assertEquals(
-                "20260101_Folge-1.mp3",
-                db.episodeLedgerDao().get("ep-1")?.writtenFileName,
-            )
-        }
+        assertEquals("the episode cache must be pruned", 0, db.episodeDao().count())
+        assertNotNull(
+            "THE ledger row must outlive its feed, or a re-subscribe re-downloads everything",
+            db.episodeLedgerDao().get("ep-1"),
+        )
+        assertEquals(
+            "20260101_Folge-1.mp3",
+            db.episodeLedgerDao().get("ep-1")?.writtenFileName,
+        )
+    }
 
     /**
      * The migrations run forward on this device's SQLite, from the oldest schema Room can open to
@@ -122,18 +121,17 @@ class RoomOnDeviceSqliteTest {
      * the same statements are accepted by the SQLite that actually ships on the phone.
      */
     @Test
-    fun everyMigrationAppliesOnTheDevice() =
-        runBlocking {
-            // Opening the database runs whatever migration chain is needed; querying every table
-            // proves the resulting schema is usable rather than merely created.
-            //
-            // `sync_state` is queried but NOT asserted non-null: it has no row until a sync pass
-            // writes one, and asserting otherwise is what this test did on its first run. A fresh
-            // install legitimately has no cursor.
-            assertEquals(0, db.feedDao().count())
-            assertEquals(0, db.episodeDao().count())
-            assertEquals(0, db.episodeLedgerDao().count())
-            assertEquals(0, db.logDao().count())
-            assertNull("a database nothing has synced yet has no cursor", db.syncStateDao().get())
-        }
+    fun everyMigrationAppliesOnTheDevice() = runBlocking {
+        // Opening the database runs whatever migration chain is needed; querying every table
+        // proves the resulting schema is usable rather than merely created.
+        //
+        // `sync_state` is queried but NOT asserted non-null: it has no row until a sync pass
+        // writes one, and asserting otherwise is what this test did on its first run. A fresh
+        // install legitimately has no cursor.
+        assertEquals(0, db.feedDao().count())
+        assertEquals(0, db.episodeDao().count())
+        assertEquals(0, db.episodeLedgerDao().count())
+        assertEquals(0, db.logDao().count())
+        assertNull("a database nothing has synced yet has no cursor", db.syncStateDao().get())
+    }
 }

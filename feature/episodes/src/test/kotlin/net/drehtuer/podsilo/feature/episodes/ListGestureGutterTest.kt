@@ -6,6 +6,8 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.ui.ListGutter
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -13,8 +15,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Issue #92: a row that reaches the screen edge takes the drag the user meant for the system.
@@ -38,25 +38,25 @@ class ListGestureGutterTest {
                 feedUrl = FEED,
                 feedTitle = "Der Podcast",
                 content =
-                    EpisodeListUiState.Content.Episodes(
-                        listOf(
-                            EpisodeUi(
-                                episodeKey = "e1",
-                                feedUrl = FEED,
-                                feedTitle = "Der Podcast",
-                                title = TITLE,
-                                artworkUrl = null,
-                                publishedAt = Instant.parse("2026-07-14T09:00:00Z"),
-                                duration = null,
-                                sizeBytes = null,
-                                descriptionSnippet = "Eine Folge über Regen",
-                                ledgerState = null,
-                                progress = null,
-                                lastError = null,
-                                episodePageUrl = null,
-                            ),
+                EpisodeListUiState.Content.Episodes(
+                    listOf(
+                        EpisodeUi(
+                            episodeKey = "e1",
+                            feedUrl = FEED,
+                            feedTitle = "Der Podcast",
+                            title = TITLE,
+                            artworkUrl = null,
+                            publishedAt = Instant.parse("2026-07-14T09:00:00Z"),
+                            duration = null,
+                            sizeBytes = null,
+                            descriptionSnippet = "Eine Folge über Regen",
+                            ledgerState = null,
+                            progress = null,
+                            lastError = null,
+                            episodePageUrl = null,
                         ),
                     ),
+                ),
             )
         compose.setContent {
             EpisodeListScreen(state = state, onEvent = {}, zone = ZoneOffset.UTC)
@@ -77,12 +77,12 @@ class ListGestureGutterTest {
         compose.setContent {
             PodcastListScreen(
                 state =
-                    PodcastListUiState(
-                        content =
-                            PodcastListUiState.Content.Feeds(
-                                listOf(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 12)),
-                            ),
+                PodcastListUiState(
+                    content =
+                    PodcastListUiState.Content.Feeds(
+                        listOf(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 12)),
                     ),
+                ),
                 onEvent = {},
                 now = Instant.parse("2026-08-02T12:00:00Z"),
             )

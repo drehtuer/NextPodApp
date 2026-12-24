@@ -46,19 +46,18 @@ fun episode(
     link: String? = null,
     enclosureUrl: String = "https://example.org/$key.mp3",
     imageUrl: String? = null,
-): Episode =
-    Episode(
-        episodeKey = key,
-        feedUrl = feedUrl,
-        guid = key,
-        enclosureUrl = enclosureUrl,
-        title = title,
-        description = description,
-        pubDate = pubDate,
-        durationMs = durationMs,
-        link = link,
-        imageUrl = imageUrl,
-    )
+): Episode = Episode(
+    episodeKey = key,
+    feedUrl = feedUrl,
+    guid = key,
+    enclosureUrl = enclosureUrl,
+    title = title,
+    description = description,
+    pubDate = pubDate,
+    durationMs = durationMs,
+    link = link,
+    imageUrl = imageUrl,
+)
 
 @Suppress("LongParameterList")
 fun ledgerRow(
@@ -70,29 +69,27 @@ fun ledgerRow(
     lastErrorCause: ErrorCause? = null,
     lastErrorRetryable: Boolean? = null,
     syncedToServer: Boolean = false,
-): EpisodeLedgerRow =
-    EpisodeLedgerRow(
-        episodeKey = key,
-        feedUrl = FEED_URL,
-        enclosureUrl = "https://example.org/$key.mp3",
-        state = state,
-        actionedAt = 0,
-        syncedToServer = syncedToServer,
-        attempts = attempts,
-        lastError = lastError,
-        lastErrorCause = lastErrorCause,
-        lastErrorRetryable = lastErrorRetryable,
-        writtenFileName = writtenFileName,
-        durationSeconds = 1_800,
-    )
+): EpisodeLedgerRow = EpisodeLedgerRow(
+    episodeKey = key,
+    feedUrl = FEED_URL,
+    enclosureUrl = "https://example.org/$key.mp3",
+    state = state,
+    actionedAt = 0,
+    syncedToServer = syncedToServer,
+    attempts = attempts,
+    lastError = lastError,
+    lastErrorCause = lastErrorCause,
+    lastErrorRetryable = lastErrorRetryable,
+    writtenFileName = writtenFileName,
+    durationSeconds = 1_800,
+)
 
 /**
  * In-memory ledger that resolves [LedgerFilter] the way the Room DAO does, so a filter test here
  * exercises the same predicate the screen will see rather than a simplification of it.
  */
-class FakeLedgerRepository(
-    private val episodes: MutableList<Episode> = mutableListOf(),
-) : EpisodeLedgerRepository,
+class FakeLedgerRepository(private val episodes: MutableList<Episode> = mutableListOf()) :
+    EpisodeLedgerRepository,
     EpisodeListRepository {
     private val rows = MutableStateFlow<Map<String, EpisodeLedgerRow>>(emptyMap())
 
@@ -109,82 +106,74 @@ class FakeLedgerRepository(
 
     override fun observe(filter: LedgerFilter): Flow<List<EpisodeLedgerRow>> = rows.map { it.values.toList() }
 
-    override fun observeEpisodes(filter: LedgerFilter): Flow<List<EpisodeListItem>> =
-        rows.map { current ->
-            episodes
-                .filter { filter.feedUrl == null || it.feedUrl == filter.feedUrl }
-                .mapNotNull { episode ->
-                    val row = current[episode.episodeKey]
-                    val matches =
-                        when (filter.state) {
-                            // "New" is the absence of a row — no date clause (decisions/0013).
-                            LedgerFilterState.NEW -> row == null
-                            LedgerFilterState.DOWNLOADED -> row?.state == LedgerState.DOWNLOADED
-                            LedgerFilterState.SKIPPED -> row?.state == LedgerState.SKIPPED
-                            LedgerFilterState.ALL -> true
-                        }
-                    if (matches) EpisodeListItem(episode, row) else null
-                }
-        }
+    override fun observeEpisodes(filter: LedgerFilter): Flow<List<EpisodeListItem>> = rows.map { current ->
+        episodes
+            .filter { filter.feedUrl == null || it.feedUrl == filter.feedUrl }
+            .mapNotNull { episode ->
+                val row = current[episode.episodeKey]
+                val matches =
+                    when (filter.state) {
+                        // "New" is the absence of a row — no date clause (decisions/0013).
+                        LedgerFilterState.NEW -> row == null
+                        LedgerFilterState.DOWNLOADED -> row?.state == LedgerState.DOWNLOADED
+                        LedgerFilterState.SKIPPED -> row?.state == LedgerState.SKIPPED
+                        LedgerFilterState.ALL -> true
+                    }
+                if (matches) EpisodeListItem(episode, row) else null
+            }
+    }
 
     override suspend fun get(episodeKey: String): EpisodeLedgerRow? = rows.value[episodeKey]
 
     override fun observeRow(episodeKey: String): Flow<EpisodeLedgerRow?> = rows.map { it[episodeKey] }
 
     /** Derived from the same map, so this cannot disagree with [observeEpisodes] about a row's state. */
-    override fun observeInFlight(): Flow<List<EpisodeListItem>> =
-        rows.map { current ->
-            episodes.mapNotNull { episode ->
-                current[episode.episodeKey]
-                    ?.takeIf { it.state in IN_FLIGHT_STATES }
-                    ?.let { EpisodeListItem(episode, it) }
-            }
+    override fun observeInFlight(): Flow<List<EpisodeListItem>> = rows.map { current ->
+        episodes.mapNotNull { episode ->
+            current[episode.episodeKey]
+                ?.takeIf { it.state in IN_FLIGHT_STATES }
+                ?.let { EpisodeListItem(episode, it) }
         }
+    }
 
     /**
      * Backed by the same store as everything else, so a test that writes a decision and then reads
      * the history sees its own write (issue #90).
      */
-    override fun observeRecentActions(limit: Int): Flow<List<EpisodeListItem>> =
-        rows.map { current ->
-            current.values
-                .filter {
-                    it.state in
-                        setOf(
-                            LedgerState.DOWNLOADED,
-                            LedgerState.SKIPPED,
-                            LedgerState.UNPLAYED,
-                            LedgerState.HANDLED_REMOTELY,
-                        )
-                }.sortedByDescending { it.actionedAt }
-                .take(limit)
-                .mapNotNull { row ->
-                    episodes.firstOrNull { it.episodeKey == row.episodeKey }?.let { EpisodeListItem(it, row) }
-                }
-        }
+    override fun observeRecentActions(limit: Int): Flow<List<EpisodeListItem>> = rows.map { current ->
+        current.values
+            .filter {
+                it.state in
+                    setOf(
+                        LedgerState.DOWNLOADED,
+                        LedgerState.SKIPPED,
+                        LedgerState.UNPLAYED,
+                        LedgerState.HANDLED_REMOTELY,
+                    )
+            }.sortedByDescending { it.actionedAt }
+            .take(limit)
+            .mapNotNull { row ->
+                episodes.firstOrNull { it.episodeKey == row.episodeKey }?.let { EpisodeListItem(it, row) }
+            }
+    }
 
-    override fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerRow>> =
-        rows.map { current ->
-            current.values
-                .filter { it.state == LedgerState.DOWNLOADED && it.writtenFileName != null && it.actionedAt > since }
-                .sortedByDescending { it.actionedAt }
-                .take(limit)
-        }
+    override fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerRow>> = rows.map { current ->
+        current.values
+            .filter { it.state == LedgerState.DOWNLOADED && it.writtenFileName != null && it.actionedAt > since }
+            .sortedByDescending { it.actionedAt }
+            .take(limit)
+    }
 
     override fun observeUnsyncedCount(): Flow<Int> = rows.map { current -> current.values.count { !it.syncedToServer } }
 
     /** Derived from the same map as everything else, so a badge here cannot drift from its list. */
-    override fun observeUndecidedCounts(): Flow<List<FeedUndecidedCount>> =
-        rows.map { current ->
-            episodes
-                .filter { current[it.episodeKey] == null }
-                .groupingBy { it.feedUrl }
-                .eachCount()
-                .map { FeedUndecidedCount(it.key, it.value) }
-        }
+    override fun observeUndecidedCounts(): Flow<List<FeedUndecidedCount>> = rows.map { current ->
+        episodes
+            .filter { current[it.episodeKey] == null }
+            .groupingBy { it.feedUrl }
+            .eachCount()
+            .map { FeedUndecidedCount(it.key, it.value) }
+    }
 
     override suspend fun upsert(row: EpisodeLedgerRow) {
         writes += listOf(row)
@@ -207,9 +196,7 @@ class FakeLedgerRepository(
         episodes.filter { rows.value[it.episodeKey] == null }
 }
 
-class FakeEpisodeRepository(
-    private val episodes: MutableList<Episode> = mutableListOf(),
-) : EpisodeRepository {
+class FakeEpisodeRepository(private val episodes: MutableList<Episode> = mutableListOf()) : EpisodeRepository {
     fun seed(vararg items: Episode) {
         episodes += items
     }
@@ -220,23 +207,17 @@ class FakeEpisodeRepository(
     override suspend fun get(episodeKey: String): Episode? = episodes.firstOrNull { it.episodeKey == episodeKey }
 
     /** Undated episodes contribute nothing, so a feed with only those is absent — never zero. */
-    override suspend fun latestPublicationByFeed(): Map<String, Long> =
-        episodes
-            .mapNotNull { episode -> episode.pubDate?.let { episode.feedUrl to it } }
-            .groupBy(Pair<String, Long>::first, Pair<String, Long>::second)
-            .mapValues { (_, dates) -> dates.max() }
+    override suspend fun latestPublicationByFeed(): Map<String, Long> = episodes
+        .mapNotNull { episode -> episode.pubDate?.let { episode.feedUrl to it } }
+        .groupBy(Pair<String, Long>::first, Pair<String, Long>::second)
+        .mapValues { (_, dates) -> dates.max() }
 
-    override suspend fun replaceForFeed(
-        feedUrl: String,
-        episodes: List<Episode>,
-    ) = Unit
+    override suspend fun replaceForFeed(feedUrl: String, episodes: List<Episode>) = Unit
 
     override suspend fun deleteForFeed(feedUrl: String) = Unit
 }
 
-class FakeFeedRepository(
-    private val feeds: MutableList<Feed> = mutableListOf(),
-) : FeedRepository {
+class FakeFeedRepository(private val feeds: MutableList<Feed> = mutableListOf()) : FeedRepository {
     /**
      * Seeding the same URL twice **replaces** it, as the real table's primary key would.
      *
@@ -264,10 +245,7 @@ class FakeFeedRepository(
 
     override suspend fun replaceAll(feeds: List<Feed>) = Unit
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) = Unit
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) = Unit
 }
 
 fun feed(
@@ -275,20 +253,17 @@ fun feed(
     title: String = "Der Podcast",
     imageUrl: String? = null,
     lastRefreshedAt: Long? = null,
-): Feed =
-    Feed(
-        url = url,
-        title = title,
-        imageUrl = imageUrl,
-        firstSeenAt = 0,
-        lastRefreshedAt = lastRefreshedAt,
-        httpEtag = null,
-        httpLastModified = null,
-    )
+): Feed = Feed(
+    url = url,
+    title = title,
+    imageUrl = imageUrl,
+    firstSeenAt = 0,
+    lastRefreshedAt = lastRefreshedAt,
+    httpEtag = null,
+    httpLastModified = null,
+)
 
-class FakeConnectivityMonitor(
-    var online: Boolean = true,
-) : ConnectivityMonitor {
+class FakeConnectivityMonitor(var online: Boolean = true) : ConnectivityMonitor {
     override fun observe(): Flow<Connectivity> = MutableStateFlow(Connectivity(online = online, metered = false))
 }
 
@@ -298,10 +273,7 @@ class RecordingScheduler : EpisodeScheduler {
     val cancellations = mutableListOf<String>()
     val refreshes = mutableListOf<String?>()
 
-    override fun enqueueDownload(
-        episodeKey: String,
-        userRequested: Boolean,
-    ) {
+    override fun enqueueDownload(episodeKey: String, userRequested: Boolean) {
         downloads += episodeKey to userRequested
     }
 
@@ -337,9 +309,7 @@ class RecordingScheduler : EpisodeScheduler {
     }
 }
 
-class FakeSettingsRepository(
-    var swipeMapping: SwipeMapping = SwipeMapping(),
-) : SettingsRepository {
+class FakeSettingsRepository(var swipeMapping: SwipeMapping = SwipeMapping()) : SettingsRepository {
     override fun observeNaming(): Flow<NamingSettings> = MutableStateFlow(NamingSettings())
 
     override suspend fun setNaming(settings: NamingSettings) = Unit
@@ -384,16 +354,12 @@ class FakeSettingsRepository(
 }
 
 /** Free space the dialog would report; `null` is the "provider cannot say" case it must tolerate. */
-class FakeSpaceProbe(
-    var freeBytes: Long? = null,
-) : DownloadSpaceProbe {
+class FakeSpaceProbe(var freeBytes: Long? = null) : DownloadSpaceProbe {
     override suspend fun freeBytes(): Long? = freeBytes
 }
 
 /** Folder grant the screen sees; flip it to exercise the paused banner. */
-class FakeFolderStatus(
-    var state: FolderState = FolderState.GRANTED,
-) : DownloadFolderStatus {
+class FakeFolderStatus(var state: FolderState = FolderState.GRANTED) : DownloadFolderStatus {
     override fun observe(): Flow<FolderState> = MutableStateFlow(state)
 }
 
@@ -405,9 +371,7 @@ private val IN_FLIGHT_STATES =
  * A settable [DownloadWorkMonitor], so a test can say "this episode is running and 62 % done" without
  * a WorkManager anywhere near it.
  */
-class FakeDownloadWorkMonitor(
-    initial: DownloadWork = DownloadWork(),
-) : DownloadWorkMonitor {
+class FakeDownloadWorkMonitor(initial: DownloadWork = DownloadWork()) : DownloadWorkMonitor {
     private val state = MutableStateFlow(initial)
 
     override fun observe(): Flow<DownloadWork> = state

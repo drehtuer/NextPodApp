@@ -5,6 +5,10 @@ package net.drehtuer.podsilo.core.database
 import android.content.Context
 import android.net.Uri
 import androidx.room.Room
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import net.drehtuer.podsilo.core.database.entity.EpisodeEntity
@@ -23,10 +27,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 
 /**
  * The backup/restore round trip.
@@ -56,154 +56,145 @@ class DatabaseArchiveStoreTest {
         context.getDatabasePath(PodsiloDatabase.DATABASE_NAME).delete()
     }
 
-    private fun openLive(): PodsiloDatabase =
-        Room
-            .databaseBuilder(context, PodsiloDatabase::class.java, PodsiloDatabase.DATABASE_NAME)
-            .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
-            .build()
+    private fun openLive(): PodsiloDatabase = Room
+        .databaseBuilder(context, PodsiloDatabase::class.java, PodsiloDatabase.DATABASE_NAME)
+        .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
+        .build()
 
     @Test
-    fun `round trip restores the ledger the app cannot rebuild from anywhere else`() =
-        runTest {
-            seed()
-            val file = tempFile("backup.zip")
+    fun `round trip restores the ledger the app cannot rebuild from anywhere else`() = runTest {
+        seed()
+        val file = tempFile("backup.zip")
 
-            val exported = archive.exportTo(Uri.fromFile(file).toString())
-            assertTrue("export failed: $exported", exported is ArchiveOutcome.Exported)
-            assertEquals(1, (exported as ArchiveOutcome.Exported).contents.feeds)
-            assertEquals(2, exported.contents.episodes)
-            assertEquals(1, exported.contents.ledgerRows)
+        val exported = archive.exportTo(Uri.fromFile(file).toString())
+        assertTrue("export failed: $exported", exported is ArchiveOutcome.Exported)
+        assertEquals(1, (exported as ArchiveOutcome.Exported).contents.feeds)
+        assertEquals(2, exported.contents.episodes)
+        assertEquals(1, exported.contents.ledgerRows)
 
-            // Losing everything is the scenario this feature exists for.
-            db.feedDao().deleteAll()
-            db.episodeLedgerDao().deleteAll()
-            db.logDao().clear()
-            assertEquals(0, db.episodeLedgerDao().count())
+        // Losing everything is the scenario this feature exists for.
+        db.feedDao().deleteAll()
+        db.episodeLedgerDao().deleteAll()
+        db.logDao().clear()
+        assertEquals(0, db.episodeLedgerDao().count())
 
-            val imported = archive.importFrom(Uri.fromFile(file).toString())
-            assertTrue("import failed: $imported", imported is ArchiveOutcome.Imported)
+        val imported = archive.importFrom(Uri.fromFile(file).toString())
+        assertTrue("import failed: $imported", imported is ArchiveOutcome.Imported)
 
-            assertEquals(1, db.feedDao().count())
-            assertEquals(2, db.episodeDao().count())
-            val row = db.episodeLedgerDao().get("ep-1")
-            assertNotNull("the ledger row did not come back", row)
-            // The two fields that exist nowhere but here: an unsynced row (Nextcloud never saw it)
-            // and the name a retry must reuse rather than write a second file (CLAUDE.md §6).
-            assertEquals(false, row?.syncedToServer)
-            assertEquals("20260101_Episode-one.mp3", row?.writtenFileName)
-            assertEquals(715L, db.syncStateDao().get()?.lastEpisodeActionSyncTs)
-            // S8's history comes back too, collapse counter and all — it is the diagnostics a user
-            // restoring after a failure most needs.
-            val logEntry = db.logDao().getAll().single()
-            assertEquals("Feed server did not respond", logEntry.message)
-            assertEquals(3, logEntry.occurrences)
-        }
-
-    @Test
-    fun `an export to a destination that cannot be written reports WRITE_FAILED`() =
-        runTest {
-            seed()
-            File(context.cacheDir, "no-such-dir").deleteRecursively()
-            val unwritable = File(context.cacheDir, "no-such-dir/backup.zip")
-
-            val outcome = archive.exportTo(Uri.fromFile(unwritable).toString())
-
-            assertEquals(ArchiveFailure.WRITE_FAILED, (outcome as ArchiveOutcome.Failed).reason)
-        }
+        assertEquals(1, db.feedDao().count())
+        assertEquals(2, db.episodeDao().count())
+        val row = db.episodeLedgerDao().get("ep-1")
+        assertNotNull("the ledger row did not come back", row)
+        // The two fields that exist nowhere but here: an unsynced row (Nextcloud never saw it)
+        // and the name a retry must reuse rather than write a second file (CLAUDE.md §6).
+        assertEquals(false, row?.syncedToServer)
+        assertEquals("20260101_Episode-one.mp3", row?.writtenFileName)
+        assertEquals(715L, db.syncStateDao().get()?.lastEpisodeActionSyncTs)
+        // S8's history comes back too, collapse counter and all — it is the diagnostics a user
+        // restoring after a failure most needs.
+        val logEntry = db.logDao().getAll().single()
+        assertEquals("Feed server did not respond", logEntry.message)
+        assertEquals(3, logEntry.occurrences)
+    }
 
     @Test
-    fun `an import from a file that is not there is unreadable and changes nothing`() =
-        runTest {
-            seed()
+    fun `an export to a destination that cannot be written reports WRITE_FAILED`() = runTest {
+        seed()
+        File(context.cacheDir, "no-such-dir").deleteRecursively()
+        val unwritable = File(context.cacheDir, "no-such-dir/backup.zip")
 
-            val outcome = archive.importFrom(Uri.fromFile(tempFile("vanished.zip")).toString())
+        val outcome = archive.exportTo(Uri.fromFile(unwritable).toString())
 
-            assertEquals(ArchiveFailure.UNREADABLE, (outcome as ArchiveOutcome.Failed).reason)
-            assertEquals(1, db.episodeLedgerDao().count())
-        }
+        assertEquals(ArchiveFailure.WRITE_FAILED, (outcome as ArchiveOutcome.Failed).reason)
+    }
+
+    @Test
+    fun `an import from a file that is not there is unreadable and changes nothing`() = runTest {
+        seed()
+
+        val outcome = archive.importFrom(Uri.fromFile(tempFile("vanished.zip")).toString())
+
+        assertEquals(ArchiveFailure.UNREADABLE, (outcome as ArchiveOutcome.Failed).reason)
+        assertEquals(1, db.episodeLedgerDao().count())
+    }
 
     /** Both entries are required: a manifest alone has nothing to restore from. */
     @Test
-    fun `a manifest without a database is not a backup`() =
-        runTest {
-            val file = tempFile("manifest-only.zip")
-            ZipOutputStream(file.outputStream()).use { zip ->
-                zip.putNextEntry(ZipEntry("podsilo-backup.properties"))
-                zip.write("archiveFormat=1\nschemaVersion=1\n".toByteArray())
-                zip.closeEntry()
-            }
-
-            val outcome = archive.importFrom(Uri.fromFile(file).toString())
-            assertEquals(ArchiveFailure.NOT_AN_ARCHIVE, (outcome as ArchiveOutcome.Failed).reason)
+    fun `a manifest without a database is not a backup`() = runTest {
+        val file = tempFile("manifest-only.zip")
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("podsilo-backup.properties"))
+            zip.write("archiveFormat=1\nschemaVersion=1\n".toByteArray())
+            zip.closeEntry()
         }
+
+        val outcome = archive.importFrom(Uri.fromFile(file).toString())
+        assertEquals(ArchiveFailure.NOT_AN_ARCHIVE, (outcome as ArchiveOutcome.Failed).reason)
+    }
 
     /** A backup file the user may copy to a PC must not double as a credential file. */
     @Test
-    fun `the archive holds only the manifest and the database`() =
-        runTest {
-            seed()
-            val file = tempFile("contents.zip")
-            archive.exportTo(Uri.fromFile(file).toString())
+    fun `the archive holds only the manifest and the database`() = runTest {
+        seed()
+        val file = tempFile("contents.zip")
+        archive.exportTo(Uri.fromFile(file).toString())
 
-            val names = mutableListOf<String>()
-            ZipInputStream(file.inputStream()).use { zip ->
-                generateSequence { zip.nextEntry }.forEach { names += it.name }
-            }
-            assertEquals(listOf("podsilo-backup.properties", "podsilo.db"), names)
+        val names = mutableListOf<String>()
+        ZipInputStream(file.inputStream()).use { zip ->
+            generateSequence { zip.nextEntry }.forEach { names += it.name }
         }
+        assertEquals(listOf("podsilo-backup.properties", "podsilo.db"), names)
+    }
 
     @Test
-    fun `some other zip is reported as not a backup rather than as unreadable`() =
-        runTest {
-            val file = tempFile("holiday-photos.zip")
-            ZipOutputStream(file.outputStream()).use { zip ->
-                zip.putNextEntry(ZipEntry("beach.jpg"))
-                zip.write(byteArrayOf(1, 2, 3))
-                zip.closeEntry()
-            }
-
-            val outcome = archive.importFrom(Uri.fromFile(file).toString())
-            assertEquals(ArchiveFailure.NOT_AN_ARCHIVE, (outcome as ArchiveOutcome.Failed).reason)
+    fun `some other zip is reported as not a backup rather than as unreadable`() = runTest {
+        val file = tempFile("holiday-photos.zip")
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("beach.jpg"))
+            zip.write(byteArrayOf(1, 2, 3))
+            zip.closeEntry()
         }
+
+        val outcome = archive.importFrom(Uri.fromFile(file).toString())
+        assertEquals(ArchiveFailure.NOT_AN_ARCHIVE, (outcome as ArchiveOutcome.Failed).reason)
+    }
 
     /**
      * "Update Podsilo" is a different instruction from "that isn't a backup", and the user cannot
      * act on the right one if both arrive as the same sentence.
      */
     @Test
-    fun `a backup from a newer Podsilo says so instead of claiming the file is broken`() =
-        runTest {
-            seed()
-            val real = tempFile("real.zip")
-            archive.exportTo(Uri.fromFile(real).toString())
-            val fromTheFuture =
-                rewriteManifest(real, tempFile("future.zip"), manifest = "archiveFormat=1\nschemaVersion=99\n")
+    fun `a backup from a newer Podsilo says so instead of claiming the file is broken`() = runTest {
+        seed()
+        val real = tempFile("real.zip")
+        archive.exportTo(Uri.fromFile(real).toString())
+        val fromTheFuture =
+            rewriteManifest(real, tempFile("future.zip"), manifest = "archiveFormat=1\nschemaVersion=99\n")
 
-            val outcome = archive.importFrom(Uri.fromFile(fromTheFuture).toString())
-            assertEquals(ArchiveFailure.NEWER_SCHEMA, (outcome as ArchiveOutcome.Failed).reason)
-        }
+        val outcome = archive.importFrom(Uri.fromFile(fromTheFuture).toString())
+        assertEquals(ArchiveFailure.NEWER_SCHEMA, (outcome as ArchiveOutcome.Failed).reason)
+    }
 
     /** The all-or-nothing claim: a bad archive must not leave a half-replaced database behind. */
     @Test
-    fun `a corrupt archive leaves the existing data exactly as it was`() =
-        runTest {
-            seed()
-            val file = tempFile("corrupt.zip")
-            ZipOutputStream(file.outputStream()).use { zip ->
-                zip.putNextEntry(ZipEntry("podsilo-backup.properties"))
-                zip.write("archiveFormat=1\nschemaVersion=1\n".toByteArray())
-                zip.closeEntry()
-                zip.putNextEntry(ZipEntry("podsilo.db"))
-                zip.write("this is not a database".toByteArray())
-                zip.closeEntry()
-            }
-
-            val outcome = archive.importFrom(Uri.fromFile(file).toString())
-            assertEquals(ArchiveFailure.UNREADABLE, (outcome as ArchiveOutcome.Failed).reason)
-            assertEquals(1, db.feedDao().count())
-            assertEquals(2, db.episodeDao().count())
-            assertEquals(1, db.episodeLedgerDao().count())
+    fun `a corrupt archive leaves the existing data exactly as it was`() = runTest {
+        seed()
+        val file = tempFile("corrupt.zip")
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("podsilo-backup.properties"))
+            zip.write("archiveFormat=1\nschemaVersion=1\n".toByteArray())
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("podsilo.db"))
+            zip.write("this is not a database".toByteArray())
+            zip.closeEntry()
         }
+
+        val outcome = archive.importFrom(Uri.fromFile(file).toString())
+        assertEquals(ArchiveFailure.UNREADABLE, (outcome as ArchiveOutcome.Failed).reason)
+        assertEquals(1, db.feedDao().count())
+        assertEquals(2, db.episodeDao().count())
+        assertEquals(1, db.episodeLedgerDao().count())
+    }
 
     /**
      * The half of the guard the header check cannot cover: a file that opens fine but holds less
@@ -211,22 +202,21 @@ class DatabaseArchiveStoreTest {
      * read and recorded counts disagree, so nothing is replaced.
      */
     @Test
-    fun `an archive whose contents disagree with its own manifest is refused`() =
-        runTest {
-            seed()
-            val real = tempFile("real.zip")
-            archive.exportTo(Uri.fromFile(real).toString())
-            val tampered =
-                rewriteManifest(
-                    real,
-                    tempFile("tampered.zip"),
-                    manifest = "archiveFormat=1\nschemaVersion=4\nfeeds=1\nepisodes=99\nledgerRows=1\n",
-                )
+    fun `an archive whose contents disagree with its own manifest is refused`() = runTest {
+        seed()
+        val real = tempFile("real.zip")
+        archive.exportTo(Uri.fromFile(real).toString())
+        val tampered =
+            rewriteManifest(
+                real,
+                tempFile("tampered.zip"),
+                manifest = "archiveFormat=1\nschemaVersion=4\nfeeds=1\nepisodes=99\nledgerRows=1\n",
+            )
 
-            val outcome = archive.importFrom(Uri.fromFile(tampered).toString())
-            assertEquals(ArchiveFailure.UNREADABLE, (outcome as ArchiveOutcome.Failed).reason)
-            assertEquals(1, db.episodeLedgerDao().count())
-        }
+        val outcome = archive.importFrom(Uri.fromFile(tampered).toString())
+        assertEquals(ArchiveFailure.UNREADABLE, (outcome as ArchiveOutcome.Failed).reason)
+        assertEquals(1, db.episodeLedgerDao().count())
+    }
 
     private suspend fun seed() {
         db.feedDao().upsertAll(
@@ -281,10 +271,7 @@ class DatabaseArchiveStoreTest {
         )
     }
 
-    private fun episodeEntity(
-        key: String,
-        title: String,
-    ) = EpisodeEntity(
+    private fun episodeEntity(key: String, title: String) = EpisodeEntity(
         episodeKey = key,
         feedUrl = "https://example.org/feed.xml",
         guid = key,
@@ -296,11 +283,7 @@ class DatabaseArchiveStoreTest {
     )
 
     /** Copies [source] entry for entry, replacing the manifest with [manifest]. */
-    private fun rewriteManifest(
-        source: File,
-        destination: File,
-        manifest: String,
-    ): File {
+    private fun rewriteManifest(source: File, destination: File, manifest: String): File {
         ZipOutputStream(destination.outputStream()).use { out ->
             ZipInputStream(source.inputStream()).use { zip ->
                 generateSequence { zip.nextEntry }.forEach { entry -> out.copyEntry(entry.name, zip, manifest) }
@@ -309,11 +292,7 @@ class DatabaseArchiveStoreTest {
         return destination
     }
 
-    private fun ZipOutputStream.copyEntry(
-        name: String,
-        from: ZipInputStream,
-        manifest: String,
-    ) {
+    private fun ZipOutputStream.copyEntry(name: String, from: ZipInputStream, manifest: String) {
         putNextEntry(ZipEntry(name))
         if (name == "podsilo-backup.properties") write(manifest.toByteArray()) else from.copyTo(this)
         closeEntry()

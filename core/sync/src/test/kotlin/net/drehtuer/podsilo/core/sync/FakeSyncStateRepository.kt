@@ -5,9 +5,8 @@ package net.drehtuer.podsilo.core.sync
 import net.drehtuer.podsilo.core.model.SyncState
 import net.drehtuer.podsilo.core.model.port.SyncStateRepository
 
-class FakeSyncStateRepository(
-    initial: SyncState = SyncState(lastEpisodeActionSyncTs = 0L, deviceId = "fake-device"),
-) : SyncStateRepository {
+class FakeSyncStateRepository(initial: SyncState = SyncState(lastEpisodeActionSyncTs = 0L, deviceId = "fake-device")) :
+    SyncStateRepository {
     var current: SyncState = initial
         private set
 

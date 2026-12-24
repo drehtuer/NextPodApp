@@ -31,10 +31,7 @@ interface EpisodeRepository {
      */
     suspend fun latestPublicationByFeed(): Map<String, Long>
 
-    suspend fun replaceForFeed(
-        feedUrl: String,
-        episodes: List<Episode>,
-    )
+    suspend fun replaceForFeed(feedUrl: String, episodes: List<Episode>)
 
     /** Called when a feed disappears from the subscription list; never cascades to the ledger. */
     suspend fun deleteForFeed(feedUrl: String)

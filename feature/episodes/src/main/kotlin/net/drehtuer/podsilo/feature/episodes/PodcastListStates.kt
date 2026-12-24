@@ -35,10 +35,7 @@ import net.drehtuer.podsilo.core.ui.RowPadding
  * job: the screen composes, these render one state each.
  */
 @Composable
-internal fun PodcastPausedBanner(
-    status: QueueStatus.Paused,
-    onEvent: (PodcastListEvent) -> Unit,
-) {
+internal fun PodcastPausedBanner(status: QueueStatus.Paused, onEvent: (PodcastListEvent) -> Unit) {
     val (message, action) =
         when (status.cause) {
             QueueStatus.PauseCause.FOLDER_NOT_CHOSEN ->
@@ -50,11 +47,11 @@ internal fun PodcastPausedBanner(
         }
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.errorContainer)
-                .padding(RowPadding)
-                .semantics { contentDescription = message },
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(RowPadding)
+            .semantics { contentDescription = message },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -75,10 +72,10 @@ internal fun PodcastPausedBanner(
 internal fun PodcastOfflineBanner() {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -95,11 +92,11 @@ internal fun PodcastLoadingState() {
         repeat(SHIMMER_ROWS) {
             Row(
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = ArtworkSize + RowPadding)
-                        .padding(RowPadding)
-                        .semantics { contentDescription = "Loading podcasts" },
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = ArtworkSize + RowPadding)
+                    .padding(RowPadding)
+                    .semantics { contentDescription = "Loading podcasts" },
             ) {
                 Text("…", style = MaterialTheme.typography.bodyLarge)
             }

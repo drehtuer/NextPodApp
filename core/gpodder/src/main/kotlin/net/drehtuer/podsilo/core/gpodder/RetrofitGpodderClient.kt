@@ -2,6 +2,8 @@
 
 package net.drehtuer.podsilo.core.gpodder
 
+import java.io.IOException
+import java.net.SocketTimeoutException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -20,8 +22,6 @@ import okhttp3.OkHttpClient
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import java.io.IOException
-import java.net.SocketTimeoutException
 
 /** Path the gpoddersync app is mounted at, appended to the user's Nextcloud root URL. */
 private const val GPODDERSYNC_PATH = "index.php/apps/gpoddersync/"
@@ -54,22 +54,19 @@ private val json =
  * never a bare `SerializationException`. That is what lets `SyncOrchestrator` tell an expired app
  * password (`AUTH`, not worth retrying) from a server that is merely down (`SYNC`, retry).
  */
-class RetrofitGpodderClient internal constructor(
-    private val service: GpodderService,
-) : GpodderClient {
+class RetrofitGpodderClient internal constructor(private val service: GpodderService) : GpodderClient {
     override suspend fun fetchSubscriptions(since: Long?): Result<SubscriptionDelta> =
         guarded { service.subscriptions(since).bodyOrFail().toDomain() }
 
     override suspend fun fetchEpisodeActions(since: Long): Result<EpisodeActionPage> =
         guarded { service.episodeActions(since).bodyOrFail().toDomain() }
 
-    override suspend fun postEpisodeActions(actions: List<EpisodeAction>): Result<Unit> =
-        guarded {
-            val response = service.createEpisodeActions(actions.map { it.toDto() })
-            // The body is deliberately not read: the two servers disagree on its shape and Podsilo
-            // needs nothing from it beyond the status (`GpodderService.createEpisodeActions`).
-            if (!response.isSuccessful) throw response.asFailure()
-        }
+    override suspend fun postEpisodeActions(actions: List<EpisodeAction>): Result<Unit> = guarded {
+        val response = service.createEpisodeActions(actions.map { it.toDto() })
+        // The body is deliberately not read: the two servers disagree on its shape and Podsilo
+        // needs nothing from it beyond the status (`GpodderService.createEpisodeActions`).
+        if (!response.isSuccessful) throw response.asFailure()
+    }
 
     companion object {
         /**
@@ -110,23 +107,22 @@ class RetrofitGpodderClient internal constructor(
  * how a truncated response used to reach `SyncOrchestrator`'s non-retryable branch with no note of
  * what had actually gone wrong.
  */
-private suspend inline fun <T> guarded(block: () -> T): Result<T> =
-    try {
-        Result.success(block())
-    } catch (cancellation: CancellationException) {
-        throw cancellation
-    } catch (typed: GpodderException) {
-        Result.failure(typed)
-    } catch (timeout: SocketTimeoutException) {
-        // Before the IOException branch it is a subclass of. Nextcloud's bruteforce protection
-        // delays repeated requests from one address, so a correct server answering slowly is a
-        // normal case here rather than an unreachable one.
-        Result.failure(GpodderException(GpodderFailure.TIMED_OUT, timeout.message ?: "the server did not answer"))
-    } catch (io: IOException) {
-        Result.failure(GpodderException(GpodderFailure.UNREACHABLE, io.message ?: "could not reach the server"))
-    } catch (malformed: SerializationException) {
-        Result.failure(GpodderException(GpodderFailure.MALFORMED, malformed.message ?: "unreadable response body"))
-    }
+private suspend inline fun <T> guarded(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (cancellation: CancellationException) {
+    throw cancellation
+} catch (typed: GpodderException) {
+    Result.failure(typed)
+} catch (timeout: SocketTimeoutException) {
+    // Before the IOException branch it is a subclass of. Nextcloud's bruteforce protection
+    // delays repeated requests from one address, so a correct server answering slowly is a
+    // normal case here rather than an unreachable one.
+    Result.failure(GpodderException(GpodderFailure.TIMED_OUT, timeout.message ?: "the server did not answer"))
+} catch (io: IOException) {
+    Result.failure(GpodderException(GpodderFailure.UNREACHABLE, io.message ?: "could not reach the server"))
+} catch (malformed: SerializationException) {
+    Result.failure(GpodderException(GpodderFailure.MALFORMED, malformed.message ?: "unreadable response body"))
+}
 
 /** The parsed body of a 2xx, or a typed failure. A 2xx with no body at all is [GpodderFailure.MALFORMED]. */
 private fun <T> Response<T>.bodyOrFail(): T {
@@ -154,17 +150,16 @@ private const val HTTP_SERVER_ERROR_FIRST = 500
 private const val HTTP_SERVER_ERROR_LAST = 599
 private val HTTP_SERVER_ERROR_RANGE = HTTP_SERVER_ERROR_FIRST..HTTP_SERVER_ERROR_LAST
 
-private fun basicAuthInterceptor(credentials: GpodderCredentials) =
-    Interceptor { chain ->
-        val authorized =
-            chain
-                .request()
-                .newBuilder()
-                .header("Authorization", Credentials.basic(credentials.username, credentials.password))
-                .header("Accept", "application/json")
-                .build()
-        chain.proceed(authorized)
-    }
+private fun basicAuthInterceptor(credentials: GpodderCredentials) = Interceptor { chain ->
+    val authorized =
+        chain
+            .request()
+            .newBuilder()
+            .header("Authorization", Credentials.basic(credentials.username, credentials.password))
+            .header("Accept", "application/json")
+            .build()
+    chain.proceed(authorized)
+}
 
 /** Retrofit requires a trailing slash on the base URL or it silently drops the last path segment. */
 private fun String.toGpoddersyncBaseUrl(): HttpUrl {

@@ -9,9 +9,7 @@ import java.io.File
  * Behaves like the SAF implementation in the ways the pipeline depends on (folders created on
  * demand, same-named documents replaced) without needing a `DocumentsProvider`.
  */
-class FakeDownloadTarget(
-    private val root: File,
-) : DownloadTarget {
+class FakeDownloadTarget(private val root: File) : DownloadTarget {
     /** Set to simulate a revoked grant / removed SD card on the next call. */
     var unavailable: DownloadFolderUnavailableException? = null
 
@@ -31,11 +29,7 @@ class FakeDownloadTarget(
         return Result.success(names)
     }
 
-    override suspend fun deliver(
-        folder: String,
-        fileName: String,
-        source: File,
-    ): Result<Unit> {
+    override suspend fun deliver(folder: String, fileName: String, source: File): Result<Unit> {
         unavailable?.let { return Result.failure(it) }
         val directory = File(root, folder)
         directory.mkdirs()
@@ -47,17 +41,11 @@ class FakeDownloadTarget(
     override suspend fun freeBytes(): Long? = freeSpace
 
     /** Puts a file in the folder without going through [deliver] — i.e. "it was already there". */
-    fun seed(
-        folder: String,
-        fileName: String,
-    ) {
+    fun seed(folder: String, fileName: String) {
         val directory = File(root, folder)
         directory.mkdirs()
         File(directory, fileName).writeText("previously delivered")
     }
 
-    fun delivered(
-        folder: String,
-        fileName: String,
-    ): File = File(File(root, folder), fileName)
+    fun delivered(folder: String, fileName: String): File = File(File(root, folder), fileName)
 }

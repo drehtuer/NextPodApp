@@ -66,23 +66,16 @@ data class EpisodeListUiState(
     sealed interface Content {
         data object Loading : Content
 
-        data class Empty(
-            val filter: EpisodeFilter,
-        ) : Content
+        data class Empty(val filter: EpisodeFilter) : Content
 
-        data class Episodes(
-            val items: List<EpisodeUi>,
-        ) : Content
+        data class Episodes(val items: List<EpisodeUi>) : Content
     }
 
     val inSelectionMode: Boolean get() = selection != null
 }
 
 /** Non-null only in selection mode; [allInFilter] backs *Select all*, which is scoped to the filter. */
-data class Selection(
-    val keys: Set<String>,
-    val allInFilter: Int,
-)
+data class Selection(val keys: Set<String>, val allInFilter: Int)
 
 /**
  * A swipe decision being held for its undo window (`UI.adoc` §12.3).
@@ -90,10 +83,7 @@ data class Selection(
  * Exactly one at a time: a second swipe commits this one first. Two live undo windows would need two
  * snackbars and an answer to "which does *Undo* mean", and neither is worth having.
  */
-data class PendingUndo(
-    val episodeKey: String,
-    val action: EpisodeUiAction,
-)
+data class PendingUndo(val episodeKey: String, val action: EpisodeUiAction)
 
 /**
  * The four chips of `UI.adoc` §5. `TO_DECIDE` is the default and the primary working surface.
@@ -101,9 +91,7 @@ data class PendingUndo(
  * Maps to [LedgerFilterState] rather than being it: the UI vocabulary ("Played / handled" covers
  * both a local skip and another client's decision) is not the storage vocabulary.
  */
-enum class EpisodeFilter(
-    val ledgerState: LedgerFilterState,
-) {
+enum class EpisodeFilter(val ledgerState: LedgerFilterState) {
     TO_DECIDE(LedgerFilterState.NEW),
     DOWNLOADED(LedgerFilterState.DOWNLOADED),
     PLAYED_OR_HANDLED(LedgerFilterState.SKIPPED),
@@ -113,9 +101,7 @@ enum class EpisodeFilter(
 /** Everything S2 can emit upward. Composables never call a repository or `WorkManager` themselves. */
 sealed interface EpisodeListEvent {
     /** Opens S3. **Never triages** — a mis-tap must not queue a download (`UI.adoc` §5). */
-    data class RowClicked(
-        val episodeKey: String,
-    ) : EpisodeListEvent
+    data class RowClicked(val episodeKey: String) : EpisodeListEvent
 
     /** Up navigation. Back from S2 returns to S1 with its scroll position intact (`UI.adoc` §3). */
     data object BackClicked : EpisodeListEvent
@@ -123,27 +109,15 @@ sealed interface EpisodeListEvent {
     /** S2's app bar → S7, one of the two routes into Activity the navigation map draws. */
     data object ActivityClicked : EpisodeListEvent
 
-    data class Triage(
-        val episodeKey: String,
-        val action: EpisodeUiAction,
-    ) : EpisodeListEvent
+    data class Triage(val episodeKey: String, val action: EpisodeUiAction) : EpisodeListEvent
 
-    data class SwipeCommitted(
-        val episodeKey: String,
-        val direction: SwipeDirection,
-    ) : EpisodeListEvent
+    data class SwipeCommitted(val episodeKey: String, val direction: SwipeDirection) : EpisodeListEvent
 
-    data class FilterChanged(
-        val filter: EpisodeFilter,
-    ) : EpisodeListEvent
+    data class FilterChanged(val filter: EpisodeFilter) : EpisodeListEvent
 
-    data class SelectionToggled(
-        val episodeKey: String,
-    ) : EpisodeListEvent
+    data class SelectionToggled(val episodeKey: String) : EpisodeListEvent
 
-    data class SelectionStarted(
-        val episodeKey: String,
-    ) : EpisodeListEvent
+    data class SelectionStarted(val episodeKey: String) : EpisodeListEvent
 
     data object SelectionCleared : EpisodeListEvent
 
@@ -154,16 +128,11 @@ sealed interface EpisodeListEvent {
      * [BulkConfirmed] does, which is the same "name the count before you write" rule
      * *Download all* and *Mark all as played* already follow (`UI.adoc` §5).
      */
-    data class SelectionActionRequested(
-        val action: EpisodeUiAction,
-    ) : EpisodeListEvent
+    data class SelectionActionRequested(val action: EpisodeUiAction) : EpisodeListEvent
 
     data object SelectionActionDismissed : EpisodeListEvent
 
-    data class BulkConfirmed(
-        val action: EpisodeUiAction,
-        val keys: Set<String>,
-    ) : EpisodeListEvent
+    data class BulkConfirmed(val action: EpisodeUiAction, val keys: Set<String>) : EpisodeListEvent
 
     /** Opens the confirmation for marking every episode in the current filter as played. */
     data object MarkAllRequested : EpisodeListEvent
@@ -174,9 +143,7 @@ sealed interface EpisodeListEvent {
 
     data object DownloadAllRequested : EpisodeListEvent
 
-    data class DownloadAllConfirmed(
-        val keys: List<String>,
-    ) : EpisodeListEvent
+    data class DownloadAllConfirmed(val keys: List<String>) : EpisodeListEvent
 
     /** Dismissing the confirmation writes nothing — the whole point of the dialog. */
     data object DownloadAllDismissed : EpisodeListEvent
@@ -198,31 +165,23 @@ sealed interface EpisodeListEvent {
  * navigation cannot replay on rotation (`UI.adoc` §B0.7).
  */
 sealed interface EpisodeListEffect {
-    data class OpenDetail(
-        val episodeKey: String,
-    ) : EpisodeListEffect
+    data class OpenDetail(val episodeKey: String) : EpisodeListEffect
 
     /** Pops back to S1. An effect rather than a screen-local `popBackStack`: the screen owns no navigation. */
     data object NavigateUp : EpisodeListEffect
 
     data object OpenActivity : EpisodeListEffect
 
-    data class OpenUrl(
-        val url: String,
-    ) : EpisodeListEffect
+    data class OpenUrl(val url: String) : EpisodeListEffect
 
     /**
      * *Copy episode link*. Its own effect because copying is not opening — both actions existed and
      * both emitted `OpenUrl`, so "copy" launched a browser and `SnackbarText.LinkCopied` had no
      * producer at all. Found when the row overflow gave the action its first call site.
      */
-    data class CopyLink(
-        val url: String,
-    ) : EpisodeListEffect
+    data class CopyLink(val url: String) : EpisodeListEffect
 
-    data class ShowMessage(
-        val text: SnackbarText,
-    ) : EpisodeListEffect
+    data class ShowMessage(val text: SnackbarText) : EpisodeListEffect
 
     /**
      * The snackbar that carries *Undo* (`UI.adoc` §12.3).
@@ -232,9 +191,7 @@ sealed interface EpisodeListEffect {
      * window, not the snackbar's own duration: an undo that arrives after the write must be ignored,
      * and only one of the two can be the authority on when that is.
      */
-    data class ShowUndo(
-        val action: EpisodeUiAction,
-    ) : EpisodeListEffect
+    data class ShowUndo(val action: EpisodeUiAction) : EpisodeListEffect
 
     /** Ask the host to fix whatever is holding the queue — in practice, the folder picker. */
     data object ResolvePausedQueue : EpisodeListEffect
@@ -245,27 +202,17 @@ sealed interface EpisodeListEffect {
  * user-facing sentence (`UI.adoc` §B0.6).
  */
 sealed interface SnackbarText {
-    data class Queued(
-        val count: Int,
-    ) : SnackbarText
+    data class Queued(val count: Int) : SnackbarText
 
-    data class BulkApplied(
-        val count: Int,
-    ) : SnackbarText
+    data class BulkApplied(val count: Int) : SnackbarText
 
     /** The inverse of [BulkApplied] — a decision withdrawn (`decisions/0024`). */
-    data class MarkedUnplayed(
-        val count: Int,
-    ) : SnackbarText
+    data class MarkedUnplayed(val count: Int) : SnackbarText
 
     /** Informational, **not** an error: the file was already there (`decisions/0012` §4). */
-    data class AlreadyInFolder(
-        val fileName: String,
-    ) : SnackbarText
+    data class AlreadyInFolder(val fileName: String) : SnackbarText
 
-    data class DownloadFailed(
-        val cause: ErrorCause,
-    ) : SnackbarText
+    data class DownloadFailed(val cause: ErrorCause) : SnackbarText
 
     data object LinkCopied : SnackbarText
 
@@ -275,9 +222,8 @@ sealed interface SnackbarText {
 }
 
 /** The action a swipe in [direction] performs, per the user's mapping. `NONE` means the swipe is disabled. */
-internal fun SwipeMapping.triageFor(direction: SwipeDirection): EpisodeUiAction? =
-    when (actionFor(direction)) {
-        SwipeAction.DOWNLOAD -> EpisodeUiAction.DOWNLOAD
-        SwipeAction.MARK_AS_PLAYED -> EpisodeUiAction.MARK_AS_PLAYED
-        SwipeAction.NONE -> null
-    }
+internal fun SwipeMapping.triageFor(direction: SwipeDirection): EpisodeUiAction? = when (actionFor(direction)) {
+    SwipeAction.DOWNLOAD -> EpisodeUiAction.DOWNLOAD
+    SwipeAction.MARK_AS_PLAYED -> EpisodeUiAction.MARK_AS_PLAYED
+    SwipeAction.NONE -> null
+}

@@ -14,15 +14,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.ErrorCause
 import net.drehtuer.podsilo.core.model.LedgerState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Duration
-import java.time.Instant
-import java.time.ZoneOffset
 
 private const val TEST_FEED_URL = "https://example.org/feed.xml"
 
@@ -49,10 +49,7 @@ class EpisodeListScreenInstrumentedTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun row(
-        ledgerState: LedgerState? = null,
-        failure: FailureUi? = null,
-    ) = EpisodeUi(
+    private fun row(ledgerState: LedgerState? = null, failure: FailureUi? = null) = EpisodeUi(
         episodeKey = "e1",
         feedUrl = TEST_FEED_URL,
         feedTitle = "Der Podcast",
@@ -65,12 +62,11 @@ class EpisodeListScreenInstrumentedTest {
         lastError = failure,
     )
 
-    private fun stateWith(vararg rows: EpisodeUi) =
-        EpisodeListUiState(
-            feedUrl = TEST_FEED_URL,
-            feedTitle = "Der Podcast",
-            content = EpisodeListUiState.Content.Episodes(rows.toList()),
-        )
+    private fun stateWith(vararg rows: EpisodeUi) = EpisodeListUiState(
+        feedUrl = TEST_FEED_URL,
+        feedTitle = "Der Podcast",
+        content = EpisodeListUiState.Content.Episodes(rows.toList()),
+    )
 
     @Test
     fun anEpisodeRendersAndTappingItOpensDetailWithoutTriaging() {
@@ -99,18 +95,18 @@ class EpisodeListScreenInstrumentedTest {
         compose.setContent {
             EpisodeListScreen(
                 state =
-                    stateWith(
-                        row(
-                            ledgerState = LedgerState.ERROR,
-                            failure =
-                                FailureUi(
-                                    cause = ErrorCause.FOLDER_UNAVAILABLE,
-                                    message = "the download folder is no longer accessible",
-                                    attempts = 1,
-                                    retryable = false,
-                                ),
+                stateWith(
+                    row(
+                        ledgerState = LedgerState.ERROR,
+                        failure =
+                        FailureUi(
+                            cause = ErrorCause.FOLDER_UNAVAILABLE,
+                            message = "the download folder is no longer accessible",
+                            attempts = 1,
+                            retryable = false,
                         ),
                     ),
+                ),
                 onEvent = { },
                 zone = ZoneOffset.UTC,
             )

@@ -25,19 +25,17 @@ private const val REDACTED = "<redacted>"
  * URL is already shown on S1 as the title fallback: redacting it here alone would be theatre that
  * broke the *tap an entry to reach the episode* affordance for nothing.
  */
-fun redactSecrets(text: String): String =
-    text
-        .replace(AUTHORIZATION_HEADER) { "${it.groupValues[1]}$REDACTED" }
-        .replace(AUTH_SCHEME_TOKEN) { "${it.groupValues[1]} $REDACTED" }
-        .replace(URL_USERINFO) { it.groupValues[1] }
-        .replace(SECRET_QUERY_PARAM) { "${it.groupValues[1]}$REDACTED" }
+fun redactSecrets(text: String): String = text
+    .replace(AUTHORIZATION_HEADER) { "${it.groupValues[1]}$REDACTED" }
+    .replace(AUTH_SCHEME_TOKEN) { "${it.groupValues[1]} $REDACTED" }
+    .replace(URL_USERINFO) { it.groupValues[1] }
+    .replace(SECRET_QUERY_PARAM) { "${it.groupValues[1]}$REDACTED" }
 
 /** [redactSecrets] applied to the free-text fields. */
-fun NewLogEntry.redacted(): NewLogEntry =
-    copy(
-        message = redactSecrets(message),
-        detail = detail?.let(::redactSecrets),
-    )
+fun NewLogEntry.redacted(): NewLogEntry = copy(
+    message = redactSecrets(message),
+    detail = detail?.let(::redactSecrets),
+)
 
 /**
  * `Authorization: Basic dXNlcjpwdw==`, however it was spelled or delimited.

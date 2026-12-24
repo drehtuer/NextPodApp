@@ -2,14 +2,14 @@
 
 package net.drehtuer.podsilo.feature.episodes
 
+import java.time.Duration
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.ErrorCause
 import net.drehtuer.podsilo.core.model.LedgerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.Duration
-import java.time.ZoneOffset
 
 /**
  * What a row may do and how it reads, as the pure functions S2, S3 and S7 all share
@@ -17,11 +17,7 @@ import java.time.ZoneOffset
  * state answered differently here is the row and the sheet disagreeing about one episode.
  */
 class EpisodeRowTextTest {
-    private fun ui(
-        state: LedgerState? = null,
-        failure: FailureUi? = null,
-        duration: Duration? = null,
-    ) = EpisodeUi(
+    private fun ui(state: LedgerState? = null, failure: FailureUi? = null, duration: Duration? = null) = EpisodeUi(
         episodeKey = "e1",
         feedUrl = FEED_URL,
         feedTitle = "Der Podcast",

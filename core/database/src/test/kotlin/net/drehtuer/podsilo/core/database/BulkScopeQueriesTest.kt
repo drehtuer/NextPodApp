@@ -117,34 +117,32 @@ class BulkScopeQueriesTest : RoomTestBase() {
         )
 
     @Test
-    fun `preview and write select the same episodes for every scope`() =
-        runTest {
-            seed()
+    fun `preview and write select the same episodes for every scope`() = runTest {
+        seed()
 
-            cases.forEach { case ->
-                val keys = list.undecided(case.scope).map { it.episodeKey }
-                val counts = list.previewUndecided(case.scope)
+        cases.forEach { case ->
+            val keys = list.undecided(case.scope).map { it.episodeKey }
+            val counts = list.previewUndecided(case.scope)
 
-                assertEquals("${case.name}: rows, newest first", case.expectedKeys, keys)
-                assertEquals("${case.name}: dialog counts", case.expectedCounts, counts)
-                assertEquals(
-                    "${case.name}: the dialog promises exactly what gets written",
-                    keys.size,
-                    counts.sumOf { it.count },
-                )
-            }
-        }
-
-    @Test
-    fun `feeds with equal counts are listed in a stable order`() =
-        runTest {
-            feeds.replaceAll(listOf(feed("z"), feed("m")))
-            episodes.replaceForFeed("z", listOf(episode("z1", "z", pubDate = 1)))
-            episodes.replaceForFeed("m", listOf(episode("m1", "m", pubDate = 1)))
-
+            assertEquals("${case.name}: rows, newest first", case.expectedKeys, keys)
+            assertEquals("${case.name}: dialog counts", case.expectedCounts, counts)
             assertEquals(
-                listOf("m", "z"),
-                list.previewUndecided(BulkScope(kind = BulkScopeKind.ALL_UNDECIDED)).map { it.feedUrl },
+                "${case.name}: the dialog promises exactly what gets written",
+                keys.size,
+                counts.sumOf { it.count },
             )
         }
+    }
+
+    @Test
+    fun `feeds with equal counts are listed in a stable order`() = runTest {
+        feeds.replaceAll(listOf(feed("z"), feed("m")))
+        episodes.replaceForFeed("z", listOf(episode("z1", "z", pubDate = 1)))
+        episodes.replaceForFeed("m", listOf(episode("m1", "m", pubDate = 1)))
+
+        assertEquals(
+            listOf("m", "z"),
+            list.previewUndecided(BulkScope(kind = BulkScopeKind.ALL_UNDECIDED)).map { it.feedUrl },
+        )
+    }
 }

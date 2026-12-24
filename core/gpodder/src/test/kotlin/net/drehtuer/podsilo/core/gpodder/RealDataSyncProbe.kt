@@ -138,15 +138,10 @@ internal suspend fun realDataSyncPass(
  * here — the point of this probe is the *sync* path, and the feed is only a source of a genuine
  * `guid` and enclosure URL.
  */
-private fun firstRealEpisode(
-    http: OkHttpClient,
-    feedUrls: List<String>,
-): Episode? = feedUrls.firstNotNullOfOrNull { feedUrl -> episodeFrom(http, feedUrl) }
+private fun firstRealEpisode(http: OkHttpClient, feedUrls: List<String>): Episode? =
+    feedUrls.firstNotNullOfOrNull { feedUrl -> episodeFrom(http, feedUrl) }
 
-private fun episodeFrom(
-    http: OkHttpClient,
-    feedUrl: String,
-): Episode? {
+private fun episodeFrom(http: OkHttpClient, feedUrl: String): Episode? {
     val xml =
         runCatching {
             http.newCall(Request.Builder().url(feedUrl).build()).execute().use { it.body.string() }
@@ -196,10 +191,7 @@ private class InMemoryFeeds : FeedRepository {
         this.feeds.value = feeds
     }
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) = Unit
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) = Unit
 }
 
 private class InMemoryLedger : EpisodeLedgerRepository {

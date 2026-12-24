@@ -2,11 +2,11 @@
 
 package net.drehtuer.podsilo.core.naming
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
 class DateVariableTest {
     private val utc: ZoneId = ZoneOffset.UTC

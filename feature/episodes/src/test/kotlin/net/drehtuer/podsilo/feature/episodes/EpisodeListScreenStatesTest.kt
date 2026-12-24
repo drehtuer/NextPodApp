@@ -15,13 +15,13 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import java.time.Instant
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * S2's states that `EpisodeListScreenTest` never rendered: every pause cause, the offline and
@@ -167,12 +167,12 @@ class EpisodeListScreenStatesTest {
         render(
             base.copy(
                 pendingBulk =
-                    BulkPreview(
-                        episodeKeys = listOf("a", "b"),
-                        perFeed = listOf(FeedBreakdown(FEED_URL, 2)),
-                        estimatedBytes = null,
-                        freeBytes = null,
-                    ),
+                BulkPreview(
+                    episodeKeys = listOf("a", "b"),
+                    perFeed = listOf(FeedBreakdown(FEED_URL, 2)),
+                    estimatedBytes = null,
+                    freeBytes = null,
+                ),
             ),
         )
 

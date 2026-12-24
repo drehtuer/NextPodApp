@@ -2,6 +2,9 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.SyncOutcome
@@ -12,9 +15,6 @@ import net.drehtuer.podsilo.core.model.port.SubscriptionDelta
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * CLAUDE.md section 7 item 6 -- the no-auto-download invariant. A large freshly-followed
@@ -46,61 +46,59 @@ class NoAutoDownloadInvariantTest {
     private fun manyFeedUrls(count: Int) = (1..count).map { "https://example.com/feed-$it.xml" }
 
     @Test
-    fun `a full sync over a large fresh subscription list posts no actions and writes no ledger rows`() =
-        runBlocking {
-            val feedUrls = manyFeedUrls(FEED_COUNT)
-            val feedRepository = FakeFeedRepository()
-            val ledgerRepository = FakeEpisodeLedgerRepository() // empty: nothing triaged yet
-            val gpodderClient =
-                FakeGpodderClient(
-                    subscriptions = SubscriptionDelta(add = feedUrls, remove = emptyList(), timestamp = 100L),
-                    episodeActionsPage = EpisodeActionPage(actions = emptyList(), timestamp = 100L),
-                )
+    fun `a full sync over a large fresh subscription list posts no actions and writes no ledger rows`() = runBlocking {
+        val feedUrls = manyFeedUrls(FEED_COUNT)
+        val feedRepository = FakeFeedRepository()
+        val ledgerRepository = FakeEpisodeLedgerRepository() // empty: nothing triaged yet
+        val gpodderClient =
+            FakeGpodderClient(
+                subscriptions = SubscriptionDelta(add = feedUrls, remove = emptyList(), timestamp = 100L),
+                episodeActionsPage = EpisodeActionPage(actions = emptyList(), timestamp = 100L),
+            )
 
-            val outcome =
-                SyncOrchestrator(
-                    feedRepository,
-                    ledgerRepository,
-                    FakeSyncStateRepository(),
-                    gpodderClient,
-                    RecordingLogRepository(),
-                    fixedClock,
-                ).sync()
+        val outcome =
+            SyncOrchestrator(
+                feedRepository,
+                ledgerRepository,
+                FakeSyncStateRepository(),
+                gpodderClient,
+                RecordingLogRepository(),
+                fixedClock,
+            ).sync()
 
-            assertEquals(SyncOutcome.Success, outcome)
-            assertEquals("all feeds mirrored", FEED_COUNT, feedRepository.current.size)
+        assertEquals(SyncOutcome.Success, outcome)
+        assertEquals("all feeds mirrored", FEED_COUNT, feedRepository.current.size)
 
-            // The two assertions that matter:
-            assertEquals("no episode actions may be posted", 0, gpodderClient.postEpisodeActionsCallCount)
-            assertTrue("no ledger rows may be created", ledgerRepository.allRows.isEmpty())
-        }
+        // The two assertions that matter:
+        assertEquals("no episode actions may be posted", 0, gpodderClient.postEpisodeActionsCallCount)
+        assertTrue("no ledger rows may be created", ledgerRepository.allRows.isEmpty())
+    }
 
     @Test
-    fun `repeated syncs of the same untouched backlog stay at zero -- no drift over time`() =
-        runBlocking {
-            val feedRepository = FakeFeedRepository()
-            val ledgerRepository = FakeEpisodeLedgerRepository()
-            val syncStateRepository = FakeSyncStateRepository()
-            val gpodderClient =
-                FakeGpodderClient(
-                    subscriptions = SubscriptionDelta(manyFeedUrls(FEED_COUNT), emptyList(), timestamp = 100L),
-                    episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = 100L),
-                )
+    fun `repeated syncs of the same untouched backlog stay at zero -- no drift over time`() = runBlocking {
+        val feedRepository = FakeFeedRepository()
+        val ledgerRepository = FakeEpisodeLedgerRepository()
+        val syncStateRepository = FakeSyncStateRepository()
+        val gpodderClient =
+            FakeGpodderClient(
+                subscriptions = SubscriptionDelta(manyFeedUrls(FEED_COUNT), emptyList(), timestamp = 100L),
+                episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = 100L),
+            )
 
-            repeat(SYNC_PASSES) {
-                SyncOrchestrator(
-                    feedRepository,
-                    ledgerRepository,
-                    syncStateRepository,
-                    gpodderClient,
-                    RecordingLogRepository(),
-                    fixedClock,
-                ).sync()
-            }
-
-            assertEquals(0, gpodderClient.postEpisodeActionsCallCount)
-            assertTrue(ledgerRepository.allRows.isEmpty())
+        repeat(SYNC_PASSES) {
+            SyncOrchestrator(
+                feedRepository,
+                ledgerRepository,
+                syncStateRepository,
+                gpodderClient,
+                RecordingLogRepository(),
+                fixedClock,
+            ).sync()
         }
+
+        assertEquals(0, gpodderClient.postEpisodeActionsCallCount)
+        assertTrue(ledgerRepository.allRows.isEmpty())
+    }
 
     @Test
     fun `a large inbound remote action log marks episodes handled, still without posting anything back`() =
@@ -148,42 +146,41 @@ class NoAutoDownloadInvariantTest {
         }
 
     @Test
-    fun `no sync path ever writes a QUEUED row`() =
-        runBlocking {
-            // `decisions/0014` allows bulk download as a *command* and forbids it as a *rule*.
-            // QUEUED is the state that causes a file to be fetched, so "sync never writes QUEUED" is
-            // the narrow, checkable form of "no rule downloads anything". The tests above assert the
-            // stronger property for a fresh list (zero rows at all); this one holds even when there
-            // *is* remote traffic to react to.
-            val remoteActions =
-                (1..REMOTE_ACTION_COUNT).map { index ->
-                    EpisodeAction(
-                        podcast = "https://example.com/feed-1.xml",
-                        episode = "https://example.com/ep-$index.mp3",
-                        guid = "guid-$index",
-                        action = if (index % 2 == 0) EpisodeActionType.DOWNLOAD else EpisodeActionType.DELETE,
-                        timestamp = "2026-07-14T09:00:00",
-                    )
-                }
-            val ledgerRepository = FakeEpisodeLedgerRepository()
+    fun `no sync path ever writes a QUEUED row`() = runBlocking {
+        // `decisions/0014` allows bulk download as a *command* and forbids it as a *rule*.
+        // QUEUED is the state that causes a file to be fetched, so "sync never writes QUEUED" is
+        // the narrow, checkable form of "no rule downloads anything". The tests above assert the
+        // stronger property for a fresh list (zero rows at all); this one holds even when there
+        // *is* remote traffic to react to.
+        val remoteActions =
+            (1..REMOTE_ACTION_COUNT).map { index ->
+                EpisodeAction(
+                    podcast = "https://example.com/feed-1.xml",
+                    episode = "https://example.com/ep-$index.mp3",
+                    guid = "guid-$index",
+                    action = if (index % 2 == 0) EpisodeActionType.DOWNLOAD else EpisodeActionType.DELETE,
+                    timestamp = "2026-07-14T09:00:00",
+                )
+            }
+        val ledgerRepository = FakeEpisodeLedgerRepository()
 
-            SyncOrchestrator(
-                FakeFeedRepository(),
-                ledgerRepository,
-                FakeSyncStateRepository(),
-                FakeGpodderClient(
-                    subscriptions = SubscriptionDelta(manyFeedUrls(1), emptyList(), timestamp = 100L),
-                    episodeActionsPage = EpisodeActionPage(remoteActions, timestamp = 100L),
-                ),
-                RecordingLogRepository(),
-                fixedClock,
-            ).sync()
+        SyncOrchestrator(
+            FakeFeedRepository(),
+            ledgerRepository,
+            FakeSyncStateRepository(),
+            FakeGpodderClient(
+                subscriptions = SubscriptionDelta(manyFeedUrls(1), emptyList(), timestamp = 100L),
+                episodeActionsPage = EpisodeActionPage(remoteActions, timestamp = 100L),
+            ),
+            RecordingLogRepository(),
+            fixedClock,
+        ).sync()
 
-            assertTrue(
-                "a sync pass may mark episodes handled, but must never queue one for download",
-                ledgerRepository.allRows.none { it.state == LedgerState.QUEUED },
-            )
-        }
+        assertTrue(
+            "a sync pass may mark episodes handled, but must never queue one for download",
+            ledgerRepository.allRows.none { it.state == LedgerState.QUEUED },
+        )
+    }
 
     private companion object {
         private const val FEED_COUNT = 25

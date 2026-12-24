@@ -3,6 +3,9 @@
 package net.drehtuer.podsilo.feature.settings
 
 import app.cash.turbine.test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,9 +23,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * S4's two directional sync rows (`decisions/0025`).
@@ -52,29 +52,25 @@ class DirectionalSyncViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() =
-        SettingsViewModel(
-            settingsRepository = settings,
-            ledgerRepository = ledger,
-            listRepository = FakeListRepository(),
-            feedRepository = FakeFeedRepository(),
-            folderStatus = { MutableStateFlow(FolderUi()) },
-            counts = FakeCounts(),
-            namingSummary = { "" },
-            syncStatus = { MutableStateFlow(null) },
-            archive = FakeDatabaseArchive(),
-            syncTrigger = RecordingSyncTrigger(),
-            directionalSync = directionalSync,
-            clock = clock,
-            version = "0.1.0",
-            build = "42",
-            zone = ZoneOffset.UTC,
-        )
+    private fun viewModel() = SettingsViewModel(
+        settingsRepository = settings,
+        ledgerRepository = ledger,
+        listRepository = FakeListRepository(),
+        feedRepository = FakeFeedRepository(),
+        folderStatus = { MutableStateFlow(FolderUi()) },
+        counts = FakeCounts(),
+        namingSummary = { "" },
+        syncStatus = { MutableStateFlow(null) },
+        archive = FakeDatabaseArchive(),
+        syncTrigger = RecordingSyncTrigger(),
+        directionalSync = directionalSync,
+        clock = clock,
+        version = "0.1.0",
+        build = "42",
+        zone = ZoneOffset.UTC,
+    )
 
-    private fun ledgerRow(
-        key: String,
-        state: LedgerState,
-    ) = EpisodeLedgerRow(
+    private fun ledgerRow(key: String, state: LedgerState) = EpisodeLedgerRow(
         episodeKey = key,
         feedUrl = "https://example.org/feed.xml",
         enclosureUrl = "https://example.org/$key.mp3",
@@ -88,68 +84,65 @@ class DirectionalSyncViewModelTest {
     )
 
     @Test
-    fun `requesting a pass opens a confirmation, and cancelling it starts nothing`() =
-        runTest {
-            listOf(SyncDirection.PULL, SyncDirection.PUSH).forEach { direction ->
-                val viewModel = viewModel()
-                viewModel.state.test {
-                    viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(direction))
-                    val pending = awaitUntil { it.pendingDirectionalSync != null }.pendingDirectionalSync
-                    assertEquals(direction, pending?.direction)
-                    assertTrue(
-                        "$direction: the confirmation is the safeguard, so nothing may run yet",
-                        directionalSync.requests.isEmpty(),
-                    )
+    fun `requesting a pass opens a confirmation, and cancelling it starts nothing`() = runTest {
+        listOf(SyncDirection.PULL, SyncDirection.PUSH).forEach { direction ->
+            val viewModel = viewModel()
+            viewModel.state.test {
+                viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(direction))
+                val pending = awaitUntil { it.pendingDirectionalSync != null }.pendingDirectionalSync
+                assertEquals(direction, pending?.direction)
+                assertTrue(
+                    "$direction: the confirmation is the safeguard, so nothing may run yet",
+                    directionalSync.requests.isEmpty(),
+                )
 
-                    viewModel.onEvent(SettingsEvent.DirectionalSyncCancelled)
-                    awaitUntil { it.pendingDirectionalSync == null }
-                }
-
-                assertTrue("$direction: cancelling must not run it either", directionalSync.requests.isEmpty())
+                viewModel.onEvent(SettingsEvent.DirectionalSyncCancelled)
+                awaitUntil { it.pendingDirectionalSync == null }
             }
+
+            assertTrue("$direction: cancelling must not run it either", directionalSync.requests.isEmpty())
         }
+    }
 
     @Test
-    fun `confirming runs the direction that was asked for`() =
-        runTest {
-            listOf(SyncDirection.PULL, SyncDirection.PUSH).forEach { direction ->
-                directionalSync.requests.clear()
-                val viewModel = viewModel()
+    fun `confirming runs the direction that was asked for`() = runTest {
+        listOf(SyncDirection.PULL, SyncDirection.PUSH).forEach { direction ->
+            directionalSync.requests.clear()
+            val viewModel = viewModel()
 
-                viewModel.state.test {
-                    viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(direction))
-                    awaitUntil { it.pendingDirectionalSync != null }
-                    viewModel.onEvent(SettingsEvent.DirectionalSyncConfirmed)
-                    awaitUntil { it.pendingDirectionalSync == null }
-                }
-
-                assertEquals(listOf(direction), directionalSync.requests)
+            viewModel.state.test {
+                viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(direction))
+                awaitUntil { it.pendingDirectionalSync != null }
+                viewModel.onEvent(SettingsEvent.DirectionalSyncConfirmed)
+                awaitUntil { it.pendingDirectionalSync == null }
             }
+
+            assertEquals(listOf(direction), directionalSync.requests)
         }
+    }
 
     /**
      * The count is what makes the push's confirmation mean anything, and it counts *what would
      * actually be sent* — the three states that map to an action — rather than every ledger row.
      */
     @Test
-    fun `the push names how many decisions it would send`() =
-        runTest {
-            ledger.upsert(ledgerRow("a", LedgerState.SKIPPED))
-            ledger.upsert(ledgerRow("b", LedgerState.DOWNLOADED))
-            ledger.upsert(ledgerRow("c", LedgerState.UNPLAYED))
-            // None of these can be represented as an episode action, so none of them count.
-            ledger.upsert(ledgerRow("d", LedgerState.QUEUED))
-            ledger.upsert(ledgerRow("e", LedgerState.ERROR))
-            ledger.upsert(ledgerRow("f", LedgerState.HANDLED_REMOTELY))
-            val viewModel = viewModel()
+    fun `the push names how many decisions it would send`() = runTest {
+        ledger.upsert(ledgerRow("a", LedgerState.SKIPPED))
+        ledger.upsert(ledgerRow("b", LedgerState.DOWNLOADED))
+        ledger.upsert(ledgerRow("c", LedgerState.UNPLAYED))
+        // None of these can be represented as an episode action, so none of them count.
+        ledger.upsert(ledgerRow("d", LedgerState.QUEUED))
+        ledger.upsert(ledgerRow("e", LedgerState.ERROR))
+        ledger.upsert(ledgerRow("f", LedgerState.HANDLED_REMOTELY))
+        val viewModel = viewModel()
 
-            viewModel.state.test {
-                viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PUSH))
-                val state = awaitUntil { it.pendingDirectionalSync != null }
+        viewModel.state.test {
+            viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PUSH))
+            val state = awaitUntil { it.pendingDirectionalSync != null }
 
-                assertEquals(3, state.pendingDirectionalSync?.pushableCount)
-            }
+            assertEquals(3, state.pendingDirectionalSync?.pushableCount)
         }
+    }
 
     /**
      * **Refused without an account**, the same rule *Restore from backup* follows. The rows are not
@@ -157,15 +150,14 @@ class DirectionalSyncViewModelTest {
      * event arrives.
      */
     @Test
-    fun `neither direction is offered without a connected account`() =
-        runTest {
-            settings.storedCredentials = null
-            val viewModel = viewModel()
+    fun `neither direction is offered without a connected account`() = runTest {
+        settings.storedCredentials = null
+        val viewModel = viewModel()
 
-            viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PUSH))
-            runCurrent()
+        viewModel.onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PUSH))
+        runCurrent()
 
-            assertNull(viewModel.state.value.pendingDirectionalSync)
-            assertTrue(directionalSync.requests.isEmpty())
-        }
+        assertNull(viewModel.state.value.pendingDirectionalSync)
+        assertTrue(directionalSync.requests.isEmpty())
+    }
 }

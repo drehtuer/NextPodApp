@@ -25,12 +25,11 @@ import org.robolectric.RobolectricTestRunner
 class GuidFidelityTest {
     private val parser = FeedXmlParser()
 
-    private fun parseFixture(name: String) =
-        runBlocking {
-            val stream = javaClass.classLoader?.getResourceAsStream("feeds/$name")
-            val bytes = requireNotNull(stream?.use { it.readBytes() }) { "missing fixture: $name" }
-            parser.parse("https://example.com/feed.xml", bytes)
-        }
+    private fun parseFixture(name: String) = runBlocking {
+        val stream = javaClass.classLoader?.getResourceAsStream("feeds/$name")
+        val bytes = requireNotNull(stream?.use { it.readBytes() }) { "missing fixture: $name" }
+        parser.parse("https://example.com/feed.xml", bytes)
+    }
 
     @Test
     fun `every guid shape survives parsing exactly as the feed wrote it`() {

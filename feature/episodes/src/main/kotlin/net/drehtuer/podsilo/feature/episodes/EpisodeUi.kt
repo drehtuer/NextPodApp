@@ -2,11 +2,11 @@
 
 package net.drehtuer.podsilo.feature.episodes
 
+import java.time.Duration
+import java.time.Instant
 import net.drehtuer.podsilo.core.model.EpochTime
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.port.EpisodeListItem
-import java.time.Duration
-import java.time.Instant
 
 /**
  * One row of the triage list (`UI.adoc` §B1).
@@ -50,10 +50,7 @@ data class EpisodeUi(
 }
 
 /** Never reconstructed from a ledger row — only ever from a live update (`UI.adoc` §B7). */
-data class DownloadProgress(
-    val bytesDownloaded: Long,
-    val totalBytes: Long?,
-) {
+data class DownloadProgress(val bytesDownloaded: Long, val totalBytes: Long?) {
     val percent: Int?
         get() = totalBytes?.takeIf { it > 0 }?.let { ((bytesDownloaded * PERCENT) / it).toInt() }
 
@@ -95,11 +92,7 @@ private val TERMINAL_STATES = setOf(LedgerState.DOWNLOADED, LedgerState.SKIPPED,
  * present-and-failing, because a Download button that always errors is worse than none
  * (`UI.adoc` §B14.3).
  */
-internal fun actionsFor(
-    state: LedgerState?,
-    hasEnclosure: Boolean,
-    hasPage: Boolean,
-): Set<EpisodeUiAction> {
+internal fun actionsFor(state: LedgerState?, hasEnclosure: Boolean, hasPage: Boolean): Set<EpisodeUiAction> {
     val browse =
         buildSet {
             if (hasPage) {
@@ -150,31 +143,30 @@ fun EpisodeListItem.toUi(
     feedTitle: String,
     feedArtworkUrl: String? = null,
     work: DownloadWork = DownloadWork(),
-): EpisodeUi =
-    EpisodeUi(
-        episodeKey = episode.episodeKey,
-        feedUrl = episode.feedUrl,
-        feedTitle = feedTitle,
-        title = episode.title,
-        // "episode image if the feed supplies one, else the feed's" (UI.adoc §5). `Episode.imageUrl`
-        // has existed since schema v4 and was ignored here — every row showed the podcast's cover
-        // even for the 9,558-of-9,565 episodes in the author's own feeds that carry their own.
-        artworkUrl = episode.imageUrl ?: feedArtworkUrl,
-        publishedAt = EpochTime.ofMillisOrNull(episode.pubDate),
-        duration = EpochTime.durationOfMillis(episode.durationMs),
-        sizeBytes = episode.sizeBytes,
-        // Stripped here, not at write time: the raw HTML stays in the database so the detail sheet
-        // can render it properly (architecture §4). This is only the two-line list preview.
-        descriptionSnippet = sanitizeEpisodeHtml(episode.description).text.replace('\n', ' ').trim(),
-        // Presentation only — nothing rewrites the ledger row, which still says DOWNLOADING and is
-        // still the durable record. This is what the *user* is told is happening.
-        ledgerState = if (work.isStranded(this)) LedgerState.QUEUED else ledger?.state,
-        progress = work.progress[episode.episodeKey],
-        writtenFileName = ledger?.writtenFileName,
-        lastError = ledger?.toFailureUi(),
-        hasEnclosure = episode.enclosureUrl.isNotBlank(),
-        episodePageUrl = episode.link,
-    )
+): EpisodeUi = EpisodeUi(
+    episodeKey = episode.episodeKey,
+    feedUrl = episode.feedUrl,
+    feedTitle = feedTitle,
+    title = episode.title,
+    // "episode image if the feed supplies one, else the feed's" (UI.adoc §5). `Episode.imageUrl`
+    // has existed since schema v4 and was ignored here — every row showed the podcast's cover
+    // even for the 9,558-of-9,565 episodes in the author's own feeds that carry their own.
+    artworkUrl = episode.imageUrl ?: feedArtworkUrl,
+    publishedAt = EpochTime.ofMillisOrNull(episode.pubDate),
+    duration = EpochTime.durationOfMillis(episode.durationMs),
+    sizeBytes = episode.sizeBytes,
+    // Stripped here, not at write time: the raw HTML stays in the database so the detail sheet
+    // can render it properly (architecture §4). This is only the two-line list preview.
+    descriptionSnippet = sanitizeEpisodeHtml(episode.description).text.replace('\n', ' ').trim(),
+    // Presentation only — nothing rewrites the ledger row, which still says DOWNLOADING and is
+    // still the durable record. This is what the *user* is told is happening.
+    ledgerState = if (work.isStranded(this)) LedgerState.QUEUED else ledger?.state,
+    progress = work.progress[episode.episodeKey],
+    writtenFileName = ledger?.writtenFileName,
+    lastError = ledger?.toFailureUi(),
+    hasEnclosure = episode.enclosureUrl.isNotBlank(),
+    episodePageUrl = episode.link,
+)
 
 /**
  * How a row looks while its swipe decision is still inside the undo window
@@ -187,14 +179,13 @@ fun EpisodeListItem.toUi(
  * The state shown is the one the decision will produce, so the row does not change appearance a
  * second time when the write finally lands.
  */
-internal fun EpisodeUi.asPending(pending: PendingUndo): EpisodeUi =
-    copy(
-        ledgerState =
-            when (pending.action) {
-                EpisodeUiAction.MARK_AS_PLAYED -> LedgerState.SKIPPED
-                else -> LedgerState.QUEUED
-            },
-    )
+internal fun EpisodeUi.asPending(pending: PendingUndo): EpisodeUi = copy(
+    ledgerState =
+    when (pending.action) {
+        EpisodeUiAction.MARK_AS_PLAYED -> LedgerState.SKIPPED
+        else -> LedgerState.QUEUED
+    },
+)
 
 /**
  * A `DOWNLOADING` ledger row with **no work behind it at all** — killed before WorkManager could

@@ -62,10 +62,7 @@ val ListGutter = 16.dp
  * Separate from the composable that reads the insets so it can be tested as arithmetic — the whole
  * rule is "never narrower than the design grid, never narrower than the system's own strip".
  */
-fun gutterFor(
-    systemGestureInset: Dp,
-    minimum: Dp = ListGutter,
-): Dp = maxOf(systemGestureInset, minimum)
+fun gutterFor(systemGestureInset: Dp, minimum: Dp = ListGutter): Dp = maxOf(systemGestureInset, minimum)
 
 /**
  * [gutterFor] applied to the current window's gesture insets, as a [PaddingValues] for a

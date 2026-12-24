@@ -32,7 +32,4 @@ fun interface DownloadWorkMonitor {
  *   progress is gone, and this map is correspondingly empty, which is precisely why a stale
  *   percentage cannot be drawn.
  */
-data class DownloadWork(
-    val progress: Map<String, DownloadProgress> = emptyMap(),
-    val live: Set<String> = emptySet(),
-)
+data class DownloadWork(val progress: Map<String, DownloadProgress> = emptyMap(), val live: Set<String> = emptySet())

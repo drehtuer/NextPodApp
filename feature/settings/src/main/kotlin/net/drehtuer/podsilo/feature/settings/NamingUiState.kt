@@ -22,10 +22,7 @@ data class NamingUiState(
         data object Valid : Validation
 
         /** Shown under the field; an invalid template is never persisted. */
-        data class Invalid(
-            val field: NamingField,
-            val reason: String,
-        ) : Validation
+        data class Invalid(val field: NamingField, val reason: String) : Validation
     }
 
     private companion object {
@@ -35,22 +32,15 @@ data class NamingUiState(
 
 enum class NamingField { FOLDER, FILE }
 
-data class NamingPreviewLine(
-    val case: PreviewCase,
-    val resolved: String,
-)
+data class NamingPreviewLine(val case: PreviewCase, val resolved: String)
 
 /** The one real line plus the three that catch a template which only looks right (`UI.adoc` §9). */
 enum class PreviewCase { RECENT_EPISODE, MISSING_DATE, OVERLONG_TITLE, ILLEGAL_CHARACTERS }
 
 sealed interface NamingEvent {
-    data class FolderTemplateChanged(
-        val value: String,
-    ) : NamingEvent
+    data class FolderTemplateChanged(val value: String) : NamingEvent
 
-    data class FileTemplateChanged(
-        val value: String,
-    ) : NamingEvent
+    data class FileTemplateChanged(val value: String) : NamingEvent
 
     data object ResetToDefault : NamingEvent
 }

@@ -18,9 +18,7 @@ import net.drehtuer.podsilo.core.model.port.LedgerFilterState
  * Room-backed [EpisodeLedgerRepository] + outbox. Reads only the ledger table; the joins a screen
  * renders are [EpisodeListRepositoryImpl]'s.
  */
-class EpisodeLedgerRepositoryImpl(
-    private val ledgerDao: EpisodeLedgerDao,
-) : EpisodeLedgerRepository {
+class EpisodeLedgerRepositoryImpl(private val ledgerDao: EpisodeLedgerDao) : EpisodeLedgerRepository {
     override fun observe(filter: LedgerFilter): Flow<List<EpisodeLedgerRow>> {
         // NEW has no ledger rows by definition (CLAUDE.md §9) — the episode-backed list is
         // EpisodeListRepository.observeEpisodes.

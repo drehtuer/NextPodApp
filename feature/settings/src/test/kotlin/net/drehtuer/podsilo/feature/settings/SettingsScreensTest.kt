@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import java.time.Instant
 import net.drehtuer.podsilo.core.model.port.BulkScope
 import net.drehtuer.podsilo.core.model.port.BulkScopeKind
 import net.drehtuer.podsilo.core.model.port.OlderThan
@@ -21,7 +22,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
 
 /**
  * S4, S5 and S6 rendering, under Robolectric (Tier 1 — headless, no emulator).
@@ -71,12 +71,12 @@ class SettingsScreensTest {
         renderSettings(
             SettingsUiState(
                 nextcloud =
-                    NextcloudUi(
-                        instanceUrl = "https://cloud.example.org",
-                        loginName = "author",
-                        lastSyncAt = now.minusSeconds(600),
-                        outboxDepth = 3,
-                    ),
+                NextcloudUi(
+                    instanceUrl = "https://cloud.example.org",
+                    loginName = "author",
+                    lastSyncAt = now.minusSeconds(600),
+                    outboxDepth = 3,
+                ),
                 version = "0.1.0",
             ),
         )
@@ -130,13 +130,13 @@ class SettingsScreensTest {
             SettingsUiState(
                 version = "0.1.0",
                 pendingBulk =
-                    BulkConfirmation(
-                        scope =
-                            net.drehtuer.podsilo.core.model.port.BulkScope(
-                                net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
-                            ),
-                        perFeed = listOf(FeedCount("Der Podcast", 128), FeedCount("Lage der Nation", 94)),
+                BulkConfirmation(
+                    scope =
+                    net.drehtuer.podsilo.core.model.port.BulkScope(
+                        net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
                     ),
+                    perFeed = listOf(FeedCount("Der Podcast", 128), FeedCount("Lage der Nation", 94)),
+                ),
             ),
         )
 
@@ -216,9 +216,9 @@ class SettingsScreensTest {
         val confirmation =
             BulkConfirmation(
                 scope =
-                    net.drehtuer.podsilo.core.model.port.BulkScope(
-                        net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
-                    ),
+                net.drehtuer.podsilo.core.model.port.BulkScope(
+                    net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
+                ),
                 perFeed = many,
             )
 
@@ -302,9 +302,9 @@ class SettingsScreensTest {
         compose.setContent {
             NamingScreen(
                 state =
-                    NamingUiState(
-                        previews = listOf(NamingPreviewLine(PreviewCase.RECENT_EPISODE, "Der Podcast/x.mp3")),
-                    ),
+                NamingUiState(
+                    previews = listOf(NamingPreviewLine(PreviewCase.RECENT_EPISODE, "Der Podcast/x.mp3")),
+                ),
                 onEvent = { namingEvents += it },
                 onBack = {},
             )
@@ -358,10 +358,10 @@ class SettingsScreensTest {
         compose.setContent {
             NamingScreen(
                 state =
-                    NamingUiState(
-                        validation =
-                            NamingUiState.Validation.Invalid(NamingField.FILE, "The file template can't be empty."),
-                    ),
+                NamingUiState(
+                    validation =
+                    NamingUiState.Validation.Invalid(NamingField.FILE, "The file template can't be empty."),
+                ),
                 onEvent = { namingEvents += it },
                 onBack = {},
             )
@@ -436,9 +436,9 @@ class SettingsScreensTest {
         compose.setContent {
             NamingScreen(
                 state =
-                    NamingUiState(
-                        previews = PreviewCase.entries.map { NamingPreviewLine(it, "Der Podcast/${it.name}.mp3") },
-                    ),
+                NamingUiState(
+                    previews = PreviewCase.entries.map { NamingPreviewLine(it, "Der Podcast/${it.name}.mp3") },
+                ),
                 onEvent = { namingEvents += it },
                 onBack = {},
             )

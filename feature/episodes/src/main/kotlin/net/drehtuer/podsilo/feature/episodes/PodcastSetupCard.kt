@@ -25,16 +25,13 @@ import net.drehtuer.podsilo.core.ui.RowPadding
  * explicitly optional, which is why it never keeps the card open.
  */
 @Composable
-internal fun SetupCard(
-    setup: SetupChecklist,
-    onEvent: (PodcastListEvent) -> Unit,
-) {
+internal fun SetupCard(setup: SetupChecklist, onEvent: (PodcastListEvent) -> Unit) {
     Column(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(RowPadding),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text("Finish setting up", style = MaterialTheme.typography.titleSmall)
@@ -65,13 +62,7 @@ internal fun SetupCard(
 }
 
 @Composable
-private fun SetupStep(
-    done: Boolean,
-    label: String,
-    detail: String?,
-    actionLabel: String?,
-    onAction: () -> Unit,
-) {
+private fun SetupStep(done: Boolean, label: String, detail: String?, actionLabel: String?, onAction: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,

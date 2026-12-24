@@ -16,19 +16,13 @@ package net.drehtuer.podsilo.feature.episodes
  * @property deliveredTo the folder label, shown only for a `DOWNLOADED` episode. Never a check that
  *   the file is still there — the player owns the file and may have deleted it (CLAUDE.md §11).
  */
-data class EpisodeDetailUiState(
-    val episode: EpisodeUi,
-    val descriptionHtml: String,
-    val deliveredTo: String? = null,
-) {
+data class EpisodeDetailUiState(val episode: EpisodeUi, val descriptionHtml: String, val deliveredTo: String? = null) {
     /** `null` → no browser row at all, rather than a dead tap (`UI.adoc` §6). */
     val episodePageUrl: String? get() = episode.episodePageUrl
 }
 
 sealed interface EpisodeDetailEvent {
-    data class Triage(
-        val action: EpisodeUiAction,
-    ) : EpisodeDetailEvent
+    data class Triage(val action: EpisodeUiAction) : EpisodeDetailEvent
 
     data object Dismissed : EpisodeDetailEvent
 
@@ -36,9 +30,7 @@ sealed interface EpisodeDetailEvent {
     data object ErrorDetailsClicked : EpisodeDetailEvent
 
     /** A link inside the sanitised description. Only ever http(s) — see [sanitizeEpisodeHtml]. */
-    data class LinkClicked(
-        val url: String,
-    ) : EpisodeDetailEvent
+    data class LinkClicked(val url: String) : EpisodeDetailEvent
 
     data object OpenInBrowserClicked : EpisodeDetailEvent
 }
@@ -48,21 +40,15 @@ sealed interface EpisodeDetailEffect {
      * Handed to a Custom Tab by the host. **Not navigation**: the sheet stays open behind it,
      * because leaving to read show notes is not a triage decision (`UI.adoc` §6).
      */
-    data class OpenUrl(
-        val url: String,
-    ) : EpisodeDetailEffect
+    data class OpenUrl(val url: String) : EpisodeDetailEffect
 
     /** *Copy episode link*, which used to emit [OpenUrl] and therefore opened a browser instead. */
-    data class CopyLink(
-        val url: String,
-    ) : EpisodeDetailEffect
+    data class CopyLink(val url: String) : EpisodeDetailEffect
 
     /** Deciding closes the sheet (`UI.adoc` §6); dismissal is the host's to perform. */
     data object Close : EpisodeDetailEffect
 
     data object OpenErrorLog : EpisodeDetailEffect
 
-    data class ShowMessage(
-        val text: SnackbarText,
-    ) : EpisodeDetailEffect
+    data class ShowMessage(val text: SnackbarText) : EpisodeDetailEffect
 }

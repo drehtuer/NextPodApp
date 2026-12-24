@@ -2,6 +2,9 @@
 
 package net.drehtuer.podsilo.feature.episodes
 
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -12,9 +15,6 @@ import kotlinx.coroutines.test.setMain
 import net.drehtuer.podsilo.core.model.Episode
 import org.junit.After
 import org.junit.Before
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * S2's fakes and its view-model builder, shared by the test classes that drive it.

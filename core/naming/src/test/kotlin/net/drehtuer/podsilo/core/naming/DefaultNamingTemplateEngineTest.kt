@@ -2,27 +2,26 @@
 
 package net.drehtuer.podsilo.core.naming
 
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.Episode
 import net.drehtuer.podsilo.core.model.Feed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
-import java.time.ZoneOffset
 
 class DefaultNamingTemplateEngineTest {
     private val utc = ZoneOffset.UTC
 
-    private fun feed(title: String = "Der Podcast") =
-        Feed(
-            url = "https://example.com/feed.xml",
-            title = title,
-            imageUrl = null,
-            firstSeenAt = 0L,
-            lastRefreshedAt = null,
-            httpEtag = null,
-            httpLastModified = null,
-        )
+    private fun feed(title: String = "Der Podcast") = Feed(
+        url = "https://example.com/feed.xml",
+        title = title,
+        imageUrl = null,
+        firstSeenAt = 0L,
+        lastRefreshedAt = null,
+        httpEtag = null,
+        httpLastModified = null,
+    )
 
     private fun episode(
         title: String = "Warum Hamburg immer regnet",

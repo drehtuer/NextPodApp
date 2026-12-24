@@ -2,6 +2,8 @@
 
 package net.drehtuer.podsilo.core.gpodder
 
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -16,8 +18,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicReference
 
 private const val CALLER_THREAD = "fake-main"
 
@@ -62,10 +62,9 @@ class LoginFlowDispatcherTest {
         callerExecutor.shutdownNow()
     }
 
-    private fun client() =
-        RetrofitNextcloudLoginFlowClient(
-            httpClient = OkHttpClient.Builder().addInterceptor(threadRecorder).build(),
-        )
+    private fun client() = RetrofitNextcloudLoginFlowClient(
+        httpClient = OkHttpClient.Builder().addInterceptor(threadRecorder).build(),
+    )
 
     @Test
     fun `start does its blocking work off the calling thread`() {

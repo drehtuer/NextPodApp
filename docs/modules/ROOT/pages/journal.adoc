@@ -7144,3 +7144,15 @@ check over the rendered pages this PR touches found three more in older text (`d
 the ktlint `+_errors.bin+` paragraph and `+PODSILO_DEBUG_*+`; `backlog.adoc`: the `run-podsilo` entry),
 left for a separate change. `SECURITY.md` now names `lint` in the checks a fix has to pass, as
 `dev-environment.adoc` does; CLAUDE.adoc §12 is still the author's call.
+
+== 2026-12-24 — Linter configuration shared with the other repositories
+
+`.editorconfig`, `.pre-commit-config.yaml`, `.yamllint` and `config/detekt/detekt.yml` are now written by
+https://github.com/drehtuer/ansible-github[ansible-github], with the same rules in every repository. Changes to them go
+there; an edit here is overwritten.
+
+* ktlint uses the `android_studio` style instead of `ktlint_official`, so `ktlintFormat` rewrote most Kotlin files. No
+behaviour changed.
+* The build no longer loads `detekt-formatting`, whose overlapping rules were already off (`dev-environment.adoc` §8.6).
+Its dependencies left the lock files.
+* yamllint's line limit of 120 columns is an error instead of a warning; three messages in `ci.yml` were split for it.

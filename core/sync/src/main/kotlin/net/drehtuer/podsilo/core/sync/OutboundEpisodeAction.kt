@@ -43,30 +43,28 @@ private const val UNKNOWN_DURATION_SECONDS = 1
  * goes to a player that never reports back — and `DOWNLOAD` alone is invisible on Nextcloud, so a
  * downloaded episode stayed "new" everywhere else for ever. CLAUDE.md §5 is amended to match.
  */
-fun EpisodeLedgerRow.toOutboundActions(): List<EpisodeAction> =
-    when (state) {
-        // Both, in this order. `DOWNLOAD` is the honest record that this device fetched the file, and
-        // it is what a server that keeps it (opodsync) should store. `PLAY` is what makes the episode
-        // read as handled in Nextcloud, where `DOWNLOAD` is discarded on arrival
-        // (`decisions/0008`) — so on that server the second action is the only one that survives,
-        // and on a server that keeps both, the later one wins.
-        LedgerState.DOWNLOADED -> listOf(downloadAction(), playedAction())
-        LedgerState.SKIPPED -> listOf(playedAction())
-        // The one action that *withdraws* a claim rather than making one, and the API's only way of
-        // saying it (`decisions/0024`).
-        LedgerState.UNPLAYED -> listOf(unplayedAction())
-        LedgerState.QUEUED, LedgerState.DOWNLOADING, LedgerState.ERROR, LedgerState.HANDLED_REMOTELY ->
-            emptyList()
-    }
+fun EpisodeLedgerRow.toOutboundActions(): List<EpisodeAction> = when (state) {
+    // Both, in this order. `DOWNLOAD` is the honest record that this device fetched the file, and
+    // it is what a server that keeps it (opodsync) should store. `PLAY` is what makes the episode
+    // read as handled in Nextcloud, where `DOWNLOAD` is discarded on arrival
+    // (`decisions/0008`) — so on that server the second action is the only one that survives,
+    // and on a server that keeps both, the later one wins.
+    LedgerState.DOWNLOADED -> listOf(downloadAction(), playedAction())
+    LedgerState.SKIPPED -> listOf(playedAction())
+    // The one action that *withdraws* a claim rather than making one, and the API's only way of
+    // saying it (`decisions/0024`).
+    LedgerState.UNPLAYED -> listOf(unplayedAction())
+    LedgerState.QUEUED, LedgerState.DOWNLOADING, LedgerState.ERROR, LedgerState.HANDLED_REMOTELY ->
+        emptyList()
+}
 
-private fun EpisodeLedgerRow.downloadAction() =
-    EpisodeAction(
-        podcast = feedUrl,
-        episode = enclosureUrl,
-        guid = guid,
-        action = EpisodeActionType.DOWNLOAD,
-        timestamp = actionedAt.toGpodderTimestamp(),
-    )
+private fun EpisodeLedgerRow.downloadAction() = EpisodeAction(
+    podcast = feedUrl,
+    episode = enclosureUrl,
+    guid = guid,
+    action = EpisodeActionType.DOWNLOAD,
+    timestamp = actionedAt.toGpodderTimestamp(),
+)
 
 /**
  * `position = 0` with the duration left intact — the encoding every gpodder client already uses for
@@ -75,17 +73,16 @@ private fun EpisodeLedgerRow.downloadAction() =
  * `total` keeps the real duration rather than being zeroed, matching what other clients write and
  * leaving the row readable if the same episode is marked played again later.
  */
-private fun EpisodeLedgerRow.unplayedAction(): EpisodeAction =
-    EpisodeAction(
-        podcast = feedUrl,
-        episode = enclosureUrl,
-        guid = guid,
-        action = EpisodeActionType.PLAY,
-        timestamp = actionedAt.toGpodderTimestamp(),
-        started = SKIP_STARTED_SECONDS,
-        position = 0,
-        total = durationSeconds ?: UNKNOWN_DURATION_SECONDS,
-    )
+private fun EpisodeLedgerRow.unplayedAction(): EpisodeAction = EpisodeAction(
+    podcast = feedUrl,
+    episode = enclosureUrl,
+    guid = guid,
+    action = EpisodeActionType.PLAY,
+    timestamp = actionedAt.toGpodderTimestamp(),
+    started = SKIP_STARTED_SECONDS,
+    position = 0,
+    total = durationSeconds ?: UNKNOWN_DURATION_SECONDS,
+)
 
 /** `position == total > 0` — the encoding every reader treats as *finished* (`decisions/0022`). */
 private fun EpisodeLedgerRow.playedAction(): EpisodeAction {

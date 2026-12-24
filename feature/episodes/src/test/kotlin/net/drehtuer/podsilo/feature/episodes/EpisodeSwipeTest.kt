@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.port.SwipeAction
 import net.drehtuer.podsilo.core.model.port.SwipeDirection
 import net.drehtuer.podsilo.core.model.port.SwipeMapping
@@ -18,8 +20,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
-import java.time.ZoneOffset
 
 private const val SWIPE_MS = 400L
 
@@ -52,35 +52,31 @@ class EpisodeSwipeTest {
         compose.waitForIdle()
     }
 
-    private fun row(hasEnclosure: Boolean = true) =
-        EpisodeUi(
-            episodeKey = "e1",
-            feedUrl = FEED_URL,
-            feedTitle = "Der Podcast",
-            title = "Warum Hamburg immer regnet",
-            artworkUrl = null,
-            publishedAt = Instant.parse("2026-07-14T09:00:00Z"),
-            duration = null,
-            descriptionSnippet = "",
-            ledgerState = null,
-            progress = null,
-            lastError = null,
-            hasEnclosure = hasEnclosure,
-        )
+    private fun row(hasEnclosure: Boolean = true) = EpisodeUi(
+        episodeKey = "e1",
+        feedUrl = FEED_URL,
+        feedTitle = "Der Podcast",
+        title = "Warum Hamburg immer regnet",
+        artworkUrl = null,
+        publishedAt = Instant.parse("2026-07-14T09:00:00Z"),
+        duration = null,
+        descriptionSnippet = "",
+        ledgerState = null,
+        progress = null,
+        lastError = null,
+        hasEnclosure = hasEnclosure,
+    )
 
-    private fun render(
-        mapping: SwipeMapping = SwipeMapping(),
-        hasEnclosure: Boolean = true,
-    ) {
+    private fun render(mapping: SwipeMapping = SwipeMapping(), hasEnclosure: Boolean = true) {
         compose.setContent {
             EpisodeListScreen(
                 state =
-                    EpisodeListUiState(
-                        feedUrl = FEED_URL,
-                        feedTitle = "Der Podcast",
-                        content = EpisodeListUiState.Content.Episodes(listOf(row(hasEnclosure))),
-                        swipeMapping = mapping,
-                    ),
+                EpisodeListUiState(
+                    feedUrl = FEED_URL,
+                    feedTitle = "Der Podcast",
+                    content = EpisodeListUiState.Content.Episodes(listOf(row(hasEnclosure))),
+                    swipeMapping = mapping,
+                ),
                 onEvent = { events += it },
                 zone = ZoneOffset.UTC,
             )
@@ -187,17 +183,17 @@ class EpisodeSwipeTest {
         compose.setContent {
             EpisodeListScreen(
                 state =
-                    EpisodeListUiState(
-                        feedUrl = FEED_URL,
-                        feedTitle = "Der Podcast",
-                        content =
-                            if (showRow.value) {
-                                EpisodeListUiState.Content.Episodes(listOf(row()))
-                            } else {
-                                EpisodeListUiState.Content.Empty(EpisodeFilter.DOWNLOADED)
-                            },
-                        swipeMapping = SwipeMapping(),
-                    ),
+                EpisodeListUiState(
+                    feedUrl = FEED_URL,
+                    feedTitle = "Der Podcast",
+                    content =
+                    if (showRow.value) {
+                        EpisodeListUiState.Content.Episodes(listOf(row()))
+                    } else {
+                        EpisodeListUiState.Content.Empty(EpisodeFilter.DOWNLOADED)
+                    },
+                    swipeMapping = SwipeMapping(),
+                ),
                 onEvent = { events += it },
                 zone = ZoneOffset.UTC,
             )
