@@ -34,7 +34,7 @@ dependencies {
 tasks.register<JavaExec>("nextcloudProbe") {
     group = "verification"
     description = "Runs Login Flow v2 against a real Nextcloud and lists its subscriptions. Read-only."
-    mainClass.set("net.drehtuer.podsilo.core.gpodder.ManualNextcloudProbeKt")
+    mainClass.set("net.drehtuer.nextpod.core.gpodder.ManualNextcloudProbeKt")
     classpath = sourceSets["test"].runtimeClasspath
     standardOutput = System.out
     args =

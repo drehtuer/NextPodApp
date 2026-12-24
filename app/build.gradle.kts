@@ -57,19 +57,19 @@ val buildTimestamp: String =
         .format(Instant.now())
 
 android {
-    namespace = "net.drehtuer.podsilo"
+    namespace = "net.drehtuer.nextpod"
     // 37.2, not 37.0: Compose 1.13 (BOM 2026.11.01) fails the AAR metadata check below 37.1.
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
-        applicationId = "net.drehtuer.podsilo"
+        applicationId = "net.drehtuer.nextpod"
         minSdk = 33
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = gitCommitCount()
-        versionName = "0.7.3"
+        versionName = "0.8.0"
 
         buildConfigField("String", "BUILD_TIME", "\"$buildTimestamp\"")
         buildConfigField("String", "GIT_SHA", "\"${gitShortSha()}\"")
@@ -103,7 +103,7 @@ android {
 
         // Relative paths resolve against the repository root, so one `keystore.properties` works from
         // the dev container and the host alike — they do not agree on absolute paths.
-        val storeFile = setting("storeFile", "PODSILO_KEYSTORE_FILE")?.let { rootProject.file(it) }
+        val storeFile = setting("storeFile", "NEXTPOD_KEYSTORE_FILE")?.let { rootProject.file(it) }
         when {
             storeFile == null -> logger.info("No release keystore configured; the release build will be unsigned.")
             !storeFile.exists() ->
@@ -111,11 +111,11 @@ android {
             else ->
                 create("release") {
                     this.storeFile = storeFile
-                    storePassword = setting("storePassword", "PODSILO_KEYSTORE_PASSWORD")
-                    keyAlias = setting("keyAlias", "PODSILO_KEY_ALIAS")
+                    storePassword = setting("storePassword", "NEXTPOD_KEYSTORE_PASSWORD")
+                    keyAlias = setting("keyAlias", "NEXTPOD_KEY_ALIAS")
                     // keytool lets a key share the store's password, and leaving `keyPassword` empty
                     // is how that is expressed. Passing "" instead would be rejected as a wrong one.
-                    keyPassword = setting("keyPassword", "PODSILO_KEY_PASSWORD") ?: storePassword
+                    keyPassword = setting("keyPassword", "NEXTPOD_KEY_PASSWORD") ?: storePassword
 
                     // Stated rather than inherited. v1 (JAR signing) is dead weight at minSdk 33 —
                     // it only matters below Android 7 — and it is the scheme that puts a
@@ -144,15 +144,15 @@ android {
         // convention (alias `androiddebugkey`, password `android`), it signs nothing anyone installs
         // from a release, and Android's own default debug keystore uses the same well-known values.
         // It lives under the ignored `keystore/` only because that is where signing material goes.
-        val debugStoreFile = setting("debugStoreFile", "PODSILO_DEBUG_KEYSTORE_FILE")?.let { rootProject.file(it) }
+        val debugStoreFile = setting("debugStoreFile", "NEXTPOD_DEBUG_KEYSTORE_FILE")?.let { rootProject.file(it) }
         if (debugStoreFile != null && debugStoreFile.exists()) {
             getByName("debug") {
                 // `this.`, because the release block's `val storeFile` above shadows the receiver's
                 // property of the same name — the same reason the release config qualifies it.
                 this.storeFile = debugStoreFile
-                storePassword = setting("debugStorePassword", "PODSILO_DEBUG_KEYSTORE_PASSWORD")
-                keyAlias = setting("debugKeyAlias", "PODSILO_DEBUG_KEY_ALIAS")
-                keyPassword = setting("debugKeyPassword", "PODSILO_DEBUG_KEY_PASSWORD") ?: storePassword
+                storePassword = setting("debugStorePassword", "NEXTPOD_DEBUG_KEYSTORE_PASSWORD")
+                keyAlias = setting("debugKeyAlias", "NEXTPOD_DEBUG_KEY_ALIAS")
+                keyPassword = setting("debugKeyPassword", "NEXTPOD_DEBUG_KEY_PASSWORD") ?: storePassword
             }
         } else {
             logger.info("No debug keystore configured; debug builds use AGP's generated ~/.android/debug.keystore.")
@@ -196,7 +196,7 @@ android {
 }
 
 /**
- * Names the APKs `podsilo-<version>.apk` and `podsilo-<version>-debug.apk`.
+ * Names the APKs `nextpod-<version>.apk` and `nextpod-<version>-debug.apk`.
  *
  * AGP's default is `app-debug.apk` — the module name, which says nothing about which build it is.
  * A release asset called `app-debug.apk` is actively misleading, and two downloaded builds of
@@ -213,7 +213,7 @@ androidComponents {
         val suffix = if (variant.buildType == "debug") "-debug" else ""
         variant.outputs.forEach { output ->
             (output as? VariantOutputImpl)?.outputFileName?.set(
-                "podsilo-${android.defaultConfig.versionName}$suffix.apk",
+                "nextpod-${android.defaultConfig.versionName}$suffix.apk",
             )
         }
     }

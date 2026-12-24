@@ -7168,3 +7168,30 @@ rather than override the style for this repository.
 but `build` is a container job, whose steps run under `sh`, which is dash in that image. Each sits on an error path, so an
 undecodable keystore secret would have failed the build instead of warning. They use the POSIX form now, and each error
 path was run in the CI image.
+
+== 2026-12-24 — Podsilo becomes NextPod
+
+The app, its application ID (`net.drehtuer.nextpod`), packages, resources, signing variables, dev container and documents
+have the new name (`decisions/0033`, OpenSpec change `rename-to-nextpod`). Nothing outside the repository has changed yet.
+
+* The one thing a search and replace could have broken silently is the backup format. So the first step was a test that
+restores a file written by the old code. With the entry names changed on purpose, three of its four tests fail.
+* File moves and content are separate commits, so `git log --follow` keeps working. The first one does not build alone.
+* The replacement went too far in three places, found by reading the diff: the keystore alias in the documentation, the
+file names of the designs, and the rule that the wordmark is lowercase.
+* Three tests failed afterwards because they told the wordmark from the app bar title by its lowercase letters. They count
+now.
+* Release and debug APK have the same certificates as 0.7.3 (`apksigner verify --print-certs`).
+* The guide in the README was followed on the emulator with Podsilo 0.7.3 and a stand-in Nextcloud. Three handled episodes
+stayed handled, one of them never sent before the move; the sync sent it and downloaded nothing. Podsilo kept its data.
+* `emulator-start.sh` found the author's phone, connected over the shared adb keys, and took it for the emulator. Only two
+read-only commands reached it. The rest ran against a private adb server (`ANDROID_ADB_SERVER_PORT=5099`, `ADB_MDNS=0`,
+`ANDROID_SERIAL=emulator-5600`). The fix for the script is in `backlog.adoc`.
+* `DownloadPipelineInstrumentedTest` failed once: it looks its file up by name, and the smoke run of `run-nextpod` had left
+one with the same name in another podcast's folder. It passes with the leftovers removed.
+* `connectedDebugAndroidTest` on the library modules reported success after running *zero* tests; only the result files
+showed it. Started with `am instrument` instead, all 39 pass, and so do the 23 of `:app`. Whether the private adb server
+causes this or it happens in `device-test.sh` too was not examined.
+
+*Not verified:* CI with the renamed secrets, the move on the author's phone, a real Nextcloud, and the links to the new
+addresses, which do not exist until the repository is renamed.

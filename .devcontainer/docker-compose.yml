@@ -26,7 +26,7 @@
 # opodsync itself is AGPL-3.0. That is fine here and does NOT conflict with
 # CLAUDE.md §2's "never add anything AGPL": that rule governs *dependencies linked
 # into the app*. This is a separate server process we run for tests, never link
-# against and never distribute — no AGPL obligation reaches Podsilo. CLAUDE.md §4
+# against and never distribute — no AGPL obligation reaches NextPod. CLAUDE.md §4
 # names opodsync explicitly as the preferred test server.
 
 services:
@@ -38,7 +38,7 @@ services:
       # IPv4 default route, Docker's IPv4-only default bridge leaves the build with
       # no path out and every apt-get/git-clone times out. Harmless when IPv4 works.
       network: host
-    container_name: podsilo-opodsync
+    container_name: nextpod-opodsync
     ports:
       # Host 8080 -> Apache 8080, unprivileged because the image runs as www-data.
       # Change the host side if 8080 is taken.
@@ -46,8 +46,8 @@ services:
     environment:
       # Consumed by opodsync-entrypoint.sh to seed a first user via opodsync's own
       # GPodder::subscribe(), so tests get credentials with no manual registration.
-      OPODSYNC_USER: "${OPODSYNC_USER:-podsilo}"
-      OPODSYNC_PASSWORD: "${OPODSYNC_PASSWORD:-podsilo-test-password}"
+      OPODSYNC_USER: "${OPODSYNC_USER:-nextpod}"
+      OPODSYNC_PASSWORD: "${OPODSYNC_PASSWORD:-nextpod-test-password}"
       OPODSYNC_PORT: "${OPODSYNC_PORT:-8080}"
     volumes:
       # Must be <webroot>/data: opodsync derives DATA_ROOT — the SQLite file, the

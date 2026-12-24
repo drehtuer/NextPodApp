@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Podsilo development container: the shared Android build image plus what only
+# NextPod development container: the shared Android build image plus what only
 # this repository uses.
 #
 # The toolchain - JDK 21, the Android SDK (platforms 37.x, build-tools 37.0.0,

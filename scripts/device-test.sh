@@ -102,7 +102,7 @@ fi
 # `adb install` using AGP's own flags (`-r -g`), and the tests then pass.
 #
 # Ruled out, each by experiment rather than by reading:
-#   - a stale package         — clearing every podsilo package changed nothing
+#   - a stale package         — clearing every nextpod package changed nothing
 #   - AGP's install timeout   — `installation { timeOutInMs }` at 30 min made no difference
 #   - the permission flags    — `adb install -r -g` of both APKs succeeds every time
 #   - disabling UTP           — `useUnifiedTestPlatform=false` is deprecated and ignored in AGP 9
@@ -115,7 +115,7 @@ echo "==> :app via adb + am instrument (see the comment in this script for why)"
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -q
 
 # The app APK is NOT `app-debug.apk`. `androidComponents.onVariants` in app/build.gradle.kts renames
-# it to `podsilo-<versionName>-debug.apk`, and that rename applies only to the *main* variant — the
+# it to `nextpod-<versionName>-debug.apk`, and that rename applies only to the *main* variant — the
 # androidTest APK keeps AGP's default name. Globbing rather than hardcoding the version keeps this
 # working when versionName changes.
 #
@@ -127,14 +127,14 @@ echo "==> :app via adb + am instrument (see the comment in this script for why)"
 # (which the check below is waiting for) and it never parses a filename out of ls's output
 # (ShellCheck SC2012). Expansion is sorted, so "first match" means what it meant before.
 shopt -s nullglob
-app_apk_matches=(app/build/outputs/apk/debug/podsilo-*-debug.apk)
+app_apk_matches=(app/build/outputs/apk/debug/nextpod-*-debug.apk)
 shopt -u nullglob
 app_apk="${app_apk_matches[0]:-}"
 test_apk=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 
 if [[ -z "$app_apk" ]] || [[ ! -f "$test_apk" ]]; then
     echo "==> Expected APKs are missing after assembleDebug:" >&2
-    echo "    app:  ${app_apk:-<no match for podsilo-*-debug.apk>}" >&2
+    echo "    app:  ${app_apk:-<no match for nextpod-*-debug.apk>}" >&2
     echo "    test: $test_apk" >&2
     exit 1
 fi
@@ -153,7 +153,7 @@ adb install -r -g -t "$test_apk" >/dev/null
 #
 # That is not hypothetical: it is how "41 instrumented tests green" got claimed on 2026-08-03 when
 # 35 had run. Skips are now counted and reported, and the run is not called green while any exist.
-result="$(adb shell am instrument -w -r net.drehtuer.podsilo.test/androidx.test.runner.AndroidJUnitRunner 2>&1)"
+result="$(adb shell am instrument -w -r net.drehtuer.nextpod.test/androidx.test.runner.AndroidJUnitRunner 2>&1)"
 
 failures="$(echo "$result" | grep -c 'INSTRUMENTATION_STATUS_CODE: -2' || true)"
 skipped="$(echo "$result" | grep -c 'AssumptionViolatedException' || true)"

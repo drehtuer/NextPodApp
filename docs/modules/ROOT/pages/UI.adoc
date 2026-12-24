@@ -1,9 +1,9 @@
-= Podsilo UI -- design, seam and brand mark
+= NextPod UI -- design, seam and brand mark
 :doctype: book
 :idprefix:
 :idseparator: -
 
-The whole of Podsilo's user interface, in three parts:
+The whole of NextPod's user interface, in three parts:
 
 |===
 | Part | What it decides | Numbered
@@ -215,7 +215,7 @@ finger.
 ----
 block-beta
   columns 1
-  bar["Podsilo                                  [activity•]  [gear]"]
+  bar["NextPod                                  [activity•]  [gear]"]
   seg["( With new episodes )  ( All podcasts )"]
   hint["↓ pull to refresh from Nextcloud"]
   block:r1
@@ -269,7 +269,7 @@ The Material 3 pull-to-refresh indicator stays visible for the whole chain; coun
 live as Room emits. Completion is silent; failure shows a snackbar (§12.8) *and* appends to the
 error log (S8), leaving the previously loaded list on screen -- refresh never clears content.
 
-*App bar* -- title `Podsilo`; actions: *Activity* (badge dot when any download is running or any
+*App bar* -- title `NextPod`; actions: *Activity* (badge dot when any download is running or any
 `ERROR`/unsynced row exists) → S7, and *Settings* (gear) → S4.
 
 *Footer/summary line* -- total undecided episodes across all feeds.
@@ -277,7 +277,7 @@ error log (S8), leaving the previously loaded list on screen -- refresh never cl
 *States*
 
 * _No Nextcloud configured_ (first run): the list is replaced by a centred empty state -- one sentence
-("Podsilo follows the podcast subscriptions in your Nextcloud.") plus a single *Connect Nextcloud*
+("NextPod follows the podcast subscriptions in your Nextcloud.") plus a single *Connect Nextcloud*
 button opening S5. No decorative illustration.
 * _Configured, no feeds yet_ (first sync running): three shimmer rows, no spinner overlay.
 * _Configured, zero subscriptions_: empty state explaining subscriptions are managed in Nextcloud,
@@ -396,7 +396,7 @@ opens.
 *Mark all as played* -- on the *Downloaded* filter only, reading _"Mark all n as played"_, behind
 a confirmation naming the count. Scoped there because _To decide_ already has S4's per-feed preview
 and _Played / handled_ would be a no-op; it answers "these are all on the phone now, stop offering
-them anywhere else". The dialog states that the files stay -- Podsilo never deletes them -- and that
+them anywhere else". The dialog states that the files stay -- NextPod never deletes them -- and that
 the state reaches Nextcloud (added 2026-08-03).
 
 *Filter* -- chips: `To decide` (default) / `Downloaded` / `Played / handled` / `All`. Mapping to
@@ -627,7 +627,7 @@ means little without somewhere to get the code, so the licence line and the link
 
 *Backup group*
 
-* *Export database* -- a SAF `CreateDocument`, offered as `podsilo-backup-YYYY-MM-DD.zip` so
+* *Export database* -- a SAF `CreateDocument`, offered as `nextpod-backup-YYYY-MM-DD.zip` so
 successive backups sit beside each other rather than one silently replacing the last. The subtitle
 names what is inside; the snackbar afterwards names the counts.
 * *Restore from backup* -- *disabled until Nextcloud is connected*, reading _"Connect Nextcloud
@@ -643,7 +643,7 @@ soothing: Nextcloud is untouched, and the next sync pulls back whatever happened
 * Both rows go *dead while either operation runs*, so a second tap cannot start a second export
 over the same file. They grey out rather than disappearing -- a row that vanished mid-operation
 reads as a crash.
-* Failures are four separate sentences, not one: _not a Podsilo backup_, _made by a newer Podsilo --
+* Failures are four separate sentences, not one: _not a NextPod backup_, _made by a newer NextPod --
 update the app first_, _couldn't be read, nothing was changed_, _couldn't be written_. Each has a
 different next step for the user.
 
@@ -738,9 +738,9 @@ redirects to `/login/v2/flow?user=&direct=0` with the parameter empty.
 ----
 block-beta
   columns 1
-  t["Connect as podsilo?"]
+  t["Connect as nextpod?"]
   h["This is the account your browser was signed in to. Nextcloud doesn't\noffer a choice here, so check the name before connecting."]
-  w["Podsilo will mark episodes as downloaded and played in this account."]
+  w["NextPod will mark episodes as downloaded and played in this account."]
   b["[ Connect ]        [ Use a different account ]"]
 ----
 
@@ -819,7 +819,7 @@ S8):
 *The connection is HTTPS by default, and stays HTTPS.* The three URLs Login Flow v2 hands back --
 the browser page, the poll endpoint, and the `server` every later request is built on -- come from
 Nextcloud's own `overwriteprotocol` / `overwrite.cli.url`, and behind a TLS-terminating proxy they
-are very often left as `http`. Podsilo *upgrades* those to `https` when the flow was started over
+are very often left as `http`. NextPod *upgrades* those to `https` when the flow was started over
 `https`, and never downgrades. Following them verbatim would be worse than failing: `server` is
 persisted, so one misconfigured field would put the app password on the wire in cleartext on every
 sync from then on. A user who explicitly typed `http://` keeps their choice, and Android's refusal is
@@ -901,7 +901,7 @@ and *details* → S8), and the last ~20 completed downloads showing `writtenFile
 -- the app's only "did it actually land?" affordance.
 
 It is explicitly _not_ a file manager: no delete, no open-file, no existence check -- matching README
-("Podsilo does not delete it, track it, or care whether it still exists").
+("NextPod does not delete it, track it, or care whether it still exists").
 
 *Recent actions* (added 2026-08-23, issue #90) is the last group, and the only one that is not
 about work in progress. It lists the last ~50 *decisions* -- newest first, each naming the episode,
@@ -1098,7 +1098,7 @@ a pre-flight check at explicit user request -- it must *not* become the general 
 downloaded this?" test, which stays the ledger (architecture §4/§11's central invariant, and ADR
 0011's own KDoc). A first-time download (no `writtenFileName`) performs no existence check at all.
 * *Mark as played* on a `DOWNLOADED` episode is allowed too (it changes only the ledger/sync state;
-the file on disk is never touched -- Podsilo does not delete files).
+the file on disk is never touched -- NextPod does not delete files).
 * Bulk actions are the exception that keeps a safeguard: selection-mode actions and _Download all_
 (§5) confirm with a count, and _Mark old / all episodes as played_ (§7) shows a full preview,
 because those are the actions affecting hundreds of rows at once.
@@ -1564,7 +1564,7 @@ did not respond). Swapping them makes a typo look like a system fault and vice v
 * *`cloud-check` is not `check`.* _Handled elsewhere_ must never render as the same ✓ as a download
 this device performed -- the user did not make that decision here, and the affordances differ
 (§12.6).
-* *`play` never means playback.* Podsilo does not play audio (README). It is the _played_ state
+* *`play` never means playback.* NextPod does not play audio (README). It is the _played_ state
 marker only, and it appears beside the word, never alone.
 
 *`server` was the 25th row here*, for S1's not-configured empty state. That state now leads with the
@@ -1576,7 +1576,7 @@ invitation to find it one.
 The *brand mark* is not an icon either, and is deliberately absent from the table above. It carries
 no action, is never tappable, has exactly four placements, and is governed by
 Part C. Adding it to this allow-list would invite call sites to use the logo as a
-glyph -- do not. In code it lives in `PodsiloLogo.kt`, next to `PodsiloIcons` and outside it.
+glyph -- do not. In code it lives in `NextPodLogo.kt`, next to `NextPodIcons` and outside it.
 
 The *monogram tile* is not an icon: a feed with no `imageUrl` gets a filled surface square with its
 first letter, not a generic placeholder glyph. A stock "no image" icon repeated down the list is
@@ -1592,7 +1592,7 @@ landscape. That is the whole strategy: there is no landscape layout, because the
 re-arrange -- a triage worklist is a list, and a list in a wider window is the same list.
 
 *Orientation is not locked.* `screenOrientation` stays unset. Locking would break a device in a car
-mount, a keyboard case, or a foldable, and Podsilo has no reason to -- nothing here depends on aspect
+mount, a keyboard case, or a foldable, and NextPod has no reason to -- nothing here depends on aspect
 ratio. Rotation preserves state (§B14.2): scroll position, filter, open sheet and open
 dialog all survive; one-shot effects do not replay.
 
@@ -1616,7 +1616,7 @@ buttons must never be the parts that scroll off, since they are the whole decisi
 address field *and* the primary button visible; the explanatory line is what gives way. Same
 pinned-actions rule as item 3, so it is one fix, not two.
 
-Display-scale type on the empty states (S1's "Podsilo follows the podcast subscriptions in your
+Display-scale type on the empty states (S1's "NextPod follows the podcast subscriptions in your
 Nextcloud.", "Nothing new. All caught up.") is left alone: an empty state may scroll, and shrinking
 type per orientation is more machinery than the problem deserves.
 
@@ -1643,7 +1643,7 @@ dark) and `Podsilo Prototype.dc.html` (tap-through) live in the design project. 
 assets that are committed are `assets/icons/` (Lucide SVG source, see §B17) and `assets/art/`
 (generated placeholder cover art for the mock-ups, never shipped in the app).
 
-Package root for everything below: `net.drehtuer.podsilo`.
+Package root for everything below: `net.drehtuer.nextpod`.
 
 '''
 
@@ -2172,7 +2172,7 @@ sealed interface ActivityEvent {
 when it is non-empty. That is a _display cursor_ -- `SettingsRepository.observeDeliveredClearedAt` --
 and deletes no file and no ledger row: those rows are what stop an episode being downloaded again
 (CLAUDE.md §11), so the label says "list" (added 2026-08-03). There is *no* delete, no
-open-file, and no existence check -- Podsilo is not a file manager (README).
+open-file, and no existence check -- NextPod is not a file manager (README).
 
 A `FOLDER_UNAVAILABLE` failure carries `retryable = false`, so its row renders *Choose folder* and
 not *Retry* (§12.11, architecture §11).
@@ -2325,7 +2325,7 @@ list was not widened for them.
 
 [,kotlin]
 ----
-@Composable fun PodsiloTheme(preference: ThemePreference, content: @Composable () -> Unit)
+@Composable fun NextPodTheme(preference: ThemePreference, content: @Composable () -> Unit)
 ----
 
 One seed colour, two generated Material 3 schemes, *dynamic colour off* so the app looks the same
@@ -2539,7 +2539,7 @@ The cases below are where a plausible implementation is wrong. Each is a test, n
 | a keyed `LazyColumn` with stable ``episodeKey``s -- *not* Paging 3, settled by measurement in `decisions/0027`. The sticky headers and the fast-scroll thumb both depend on stable keys, and `animateItem` misbehaves without them.
 
 | `writtenFileName` present but the file is gone
-| the row still reads `DOWNLOADED`. Podsilo does not check, track, or care whether the file still exists -- the only permitted existence check is the pre-flight duplicate guard on an explicit re-download (`decisions/0012`).
+| the row still reads `DOWNLOADED`. NextPod does not check, track, or care whether the file still exists -- the only permitted existence check is the pre-flight duplicate guard on an explicit re-download (`decisions/0012`).
 |===
 
 === B14.4 Disconnect
@@ -2679,7 +2679,7 @@ Two mechanics that differ from the icon pipeline:
 
 * *The mark is never tinted.* Icons are single-colour and take `Icon(painter, tint = …)`; the mark
 is two-colour and tinting it flattens the bars into the vessel. Ground colour is handled by
-_choosing a drawable_ -- `PodsiloMark` reads the theme's surface luminance and picks the inverse
+_choosing a drawable_ -- `NextPodMark` reads the theme's surface luminance and picks the inverse
 build. Not a `-night` qualifier: the theme is a DataStore preference and can disagree with the
 system's night mode.
 * *The lockups have no drawable at all.* A `VectorDrawable` cannot hold text, so a lockup is
@@ -2725,8 +2725,9 @@ whole job in one figure.
 
 *Settled 2026-08-08: the mark is the _silo_ build* -- a tall, silo-proportioned vessel with two bars
 still falling and one band already stored. It was chosen over the _catch_ build (a wide tray with
-three falling bars, emphasising the catching) because the name pays off in the figure: a silo is
-where things are kept, which is the half of the app the user actually lives with.
+three falling bars, emphasising the catching) because the app was called Podsilo and the name
+paid off in the figure: a silo is where things are kept, which is the half of the app the user actually
+lives with. The mark outlived the name (`decisions/0033`).
 
 The catch set has been deleted and the `-silo` suffix dropped from every filename, per the rule this
 section used to state -- no build should ever have to choose at a call site.
@@ -2762,33 +2763,33 @@ counterpart listed in §C6.
 |===
 | File | Use
 
-| `podsilo-mark.svg`
+| `nextpod-mark.svg`
 | two-colour mark on a light ground
 
-| `podsilo-mark-inverse.svg`
+| `nextpod-mark-inverse.svg`
 | all-white, for the accent field and dark surfaces
 
-| `podsilo-mark-mono.svg`
+| `nextpod-mark-mono.svg`
 | `currentColor` -- takes the theme's `onSurface`; the themed-icon source
 
-| `podsilo-notification.svg`
+| `nextpod-notification.svg`
 | the mono mark at 18 units inside a 24-unit canvas -- the notification small icon (§C3)
 
-| `podsilo-icon.svg`
+| `nextpod-icon.svg`
 | white mark on the accent field, 144 pt, square
 
-| `podsilo-lockup-horizontal.svg`
+| `nextpod-lockup-horizontal.svg`
 | mark + wordmark, one line -- *reference only*, see §C6
 
-| `podsilo-lockup-stacked.svg`
+| `nextpod-lockup-stacked.svg`
 | mark over wordmark, both flush left -- *reference only*, see §C6
 
 | `ic_launcher_foreground.xml`
 | Android adaptive-icon foreground layer, 108 dp, mark inside the 66 dp safe zone
 |===
 
-*Wordmark* -- Archivo 700, all lowercase, letter-spacing −0.04 em, always flush left, never centred
-and never title-cased. The lockup SVGs carry live `<text>`; convert to outlines before shipping any
+*Wordmark* -- Archivo 700, written "NextPod" as everywhere else, letter-spacing −0.04 em, always flush
+left and never centred. The lockup SVGs carry live `<text>`; convert to outlines before shipping any
 asset that leaves the app (store listing, README, press), so the file does not depend on Archivo being
 installed.
 
@@ -2820,7 +2821,7 @@ not Archivo.* The SVGs remain the reference for everything that leaves the app.
 | *shipped.* The system tints it, so the mark must read as a single-colour silhouette -- the bars and the vessel both become the tint colour and stay legible by their gaps alone
 
 | Notification small icon
-| `core/download/src/main/res/drawable/ic_podsilo_notification.xml`
+| `core/download/src/main/res/drawable/ic_nextpod_notification.xml`
 | *shipped.* Android renders it as an alpha mask; the mark is held at 18 of 24 units, or the system's own padding clips the top bar
 |===
 
@@ -2843,7 +2844,7 @@ starts being noise; the screens are already carrying a lot of state.
 === C4.1 S1 app bar -- mark + wordmark
 
 S1 is the launcher screen and the only screen whose app-bar title is the product name (§4). Put
-the *24 dp mark* as the leading element and keep `Podsilo` as live type beside it, at the app bar's
+the *24 dp mark* as the leading element and keep `NextPod` as live type beside it, at the app bar's
 own title style. Do not import the horizontal lockup as an image here: the title has to scale with the
 user's font setting, and an SVG will not.
 
@@ -2890,7 +2891,7 @@ specified is not a dimension a live-type lockup has.
 === C4.4 Store listing and README -- outside the app
 
 Icon asset for the listing; horizontal lockup, outlined, for the README and any press use. The 1024 pt
-store icon is `+podsilo-icon-{v}.svg+` re-exported at size -- the geometry does not change with scale.
+store icon is `+nextpod-icon-{v}.svg+` re-exported at size -- the geometry does not change with scale.
 
 '''
 
@@ -2912,18 +2913,18 @@ geometry assumes it.
 
 == C6. Compose integration
 
-The mark ships as ``VectorDrawable``s and reaches the screen through *`+core/ui/.../PodsiloLogo.kt+`* --
-`PodsiloMark` and `PodsiloLockup`. It does not belong in the Lucide allow-list (§18); that table
+The mark ships as ``VectorDrawable``s and reaches the screen through *`+core/ui/.../NextPodLogo.kt+`* --
+`NextPodMark` and `NextPodLockup`. It does not belong in the Lucide allow-list (§18); that table
 is an allow-list of _functional_ glyphs, and adding a brand asset to it invites call sites to use the
-logo as an icon. `PodsiloLogo.kt` deliberately sits beside `PodsiloIcons` rather than inside it.
+logo as an icon. `NextPodLogo.kt` deliberately sits beside `NextPodIcons` rather than inside it.
 
 ----
 core/ui/src/main/res/drawable/
-  ic_podsilo_mark.xml            // two-colour, light grounds
-  ic_podsilo_mark_inverse.xml    // all-white, ink and accent grounds
-  ic_podsilo_mark_mono.xml       // tintable silhouette
+  ic_nextpod_mark.xml            // two-colour, light grounds
+  ic_nextpod_mark_inverse.xml    // all-white, ink and accent grounds
+  ic_nextpod_mark_mono.xml       // tintable silhouette
 core/download/src/main/res/drawable/
-  ic_podsilo_notification.xml    // 18-in-24 canvas, alpha-masked by the system
+  ic_nextpod_notification.xml    // 18-in-24 canvas, alpha-masked by the system
 app/src/main/res/
   drawable/ic_launcher_foreground.xml
   values/ic_launcher_background.xml   // #EC3013
@@ -2931,17 +2932,17 @@ app/src/main/res/
 
 *Two drawables, chosen by the ground rather than by the system.* The two-colour mark's vessel is ink
 `#201E1D`, invisible against the dark scheme's `#14110F` surface, and §C1 says the whole mark is white
-on ink. `PodsiloMark` therefore picks the inverse build from the _theme's_ surface luminance -- not
+on ink. `NextPodMark` therefore picks the inverse build from the _theme's_ surface luminance -- not
 from a `drawable-night` qualifier, because the theme is a user preference in DataStore (§12.7)
 and can disagree with the device's night mode; a qualifier would then paint a white mark onto a light
 surface.
 
 *No lockup drawables.* The two lockups are composed -- mark drawable plus live type -- for the reasons
-in §C2. `ic_podsilo_lockup.xml` and `ic_podsilo_lockup_stacked.xml` were specified here and are not
+in §C2. `ic_nextpod_lockup.xml` and `ic_nextpod_lockup_stacked.xml` were specified here and are not
 buildable as written.
 
 *Content description: `null` at every placement*, including the empty-state lockup. This section
-previously asked for `"Podsilo"` there because it expected a text-free image; a lockup built from live
+previously asked for `"NextPod"` there because it expected a text-free image; a lockup built from live
 type is not text-free, and the wordmark is the announcement. A description on top of it produces
 exactly the doubled reading the rule was written to avoid.
 

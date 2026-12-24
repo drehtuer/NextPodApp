@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Builds the Antora documentation site and publishes it to GitHub Pages at
-# https://drehtuer.github.io/podsilo.
+# https://drehtuer.github.io/NextPodApp.
 #
 # WHY THIS IS A WORKFLOW AND NOT A PAGES BRANCH: Pages' own build step only knows
 # Jekyll, and these documents are AsciiDoc assembled by Antora (docs/antora.yml,

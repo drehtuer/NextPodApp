@@ -9,7 +9,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:name=".PodsiloApplication"
+        android:name=".NextPodApplication"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -48,7 +48,7 @@
 
         <!-- WorkManager's own startup initializer would build a default Configuration with the
              no-arg WorkerFactory, which cannot construct our @HiltWorkers. Removing it defers
-             initialisation to PodsiloApplication's Configuration.Provider. -->
+             initialisation to NextPodApplication's Configuration.Provider. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

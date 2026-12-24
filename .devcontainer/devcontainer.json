@@ -1,12 +1,12 @@
 {
-  // Podsilo dev container — the shared ghcr.io/drehtuer/android-emulator build
+  // NextPod dev container — the shared ghcr.io/drehtuer/android-emulator build
   // image (JDK 21, Android SDK, emulator) plus a thin layer for this repository's
   // linters, doc toolchain and Tier 2 system image (see the Dockerfile). CI builds
   // in ghcr.io/drehtuer/android, the same layers minus the emulator.
   //
   // Claude Code is not in here: it runs on the host and builds through this
   // container with `devcontainer exec` (dev-environment.adoc §2).
-  "name": "podsilo",
+  "name": "nextpod",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".",
@@ -17,8 +17,8 @@
       "--network=host"
     ]
   },
-  "workspaceFolder": "/workspaces/podsilo",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/podsilo,type=bind,consistency=cached",
+  "workspaceFolder": "/workspaces/nextpod",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/nextpod,type=bind,consistency=cached",
   // The image's user. The devcontainer CLI changes its UID to the host user's at
   // start (updateRemoteUserUID), so files in the workspace stay yours.
   "remoteUser": "builder",
@@ -28,7 +28,7 @@
     // blocks parallel builds. ~/.android (AVDs, adb keys, the debug keystore) is
     // shared with every other repository on the shared build images. The
     // Android SDK is in the image.
-    "source=podsilo-gradle,target=/home/builder/.gradle,type=volume",
+    "source=nextpod-gradle,target=/home/builder/.gradle,type=volume",
     "source=android-user,target=/home/builder/.android,type=volume",
     // Commit identity inside the container. Read-only — nothing in here should be
     // rewriting the host's git config. Requires ~/.gitconfig to exist on the host:

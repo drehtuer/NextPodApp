@@ -6,7 +6,7 @@
 # opodsync (https://github.com/kd2org/opodsync, AGPL-3.0) ships no Dockerfile of its
 # own — it is plain PHP + SQLite intended to be dropped into a webroot — so this
 # builds a minimal one. We only *run* this server for tests; we never link against
-# it or ship it, so its AGPL licence does not reach Podsilo (CLAUDE.md §2/§4).
+# it or ship it, so its AGPL licence does not reach NextPod (CLAUDE.md §2/§4).
 FROM php:8.3-apache
 
 # Pinned to a tag rather than a moving branch, per CLAUDE.md §3's "no floating
