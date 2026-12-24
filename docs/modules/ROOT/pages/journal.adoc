@@ -7156,3 +7156,9 @@ behaviour changed.
 * The build no longer loads `detekt-formatting`, whose overlapping rules were already off (`dev-environment.adoc` §8.6).
 Its dependencies left the lock files.
 * yamllint's line limit of 120 columns is an error instead of a warning; three messages in `ci.yml` were split for it.
+* The review of the pull request asked whether the rewrite really was formatting only; the diff is too large for GitHub to
+show. A throwaway script compared the tokens of all 238 changed Kotlin files with the base, ignoring whitespace, trailing
+commas and import order: the only difference is the removed `detekt-formatting` block in `build.gradle.kts`. Ten raw strings
+in tests have a re-indented closing line, which `trimMargin()` or `trimIndent()` drops.
+* The first pass missed two paragraphs in `dev-environment.adoc` that still described the old yamllint configuration (length
+as a warning, `ignore-from-file: .gitignore`). They are corrected.
