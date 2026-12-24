@@ -725,7 +725,9 @@ under test; inject dispatchers.
 
 == 8. Code conventions
 
-* Kotlin official style; `ktlint` + `detekt` configured and passing.
+* ktlint's `android_studio` style; `ktlint` + `detekt` configured and passing. (Amended 2026-12-24, was
+"Kotlin official style": the linter configuration is shared by all of the author's repositories and
+written by ansible-github.)
 * Coroutines + Flow throughout; *no* RxJava, no callbacks in new code, no `GlobalScope`.
 * No blocking calls on the main dispatcher. Inject dispatchers (`@IoDispatcher`) for testability.
 * Errors: model expected failures as return types (`Result` or a sealed `SyncOutcome`). Reserve

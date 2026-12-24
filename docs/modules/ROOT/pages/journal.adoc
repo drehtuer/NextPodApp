@@ -7162,3 +7162,5 @@ commas and import order: the only difference is the removed `detekt-formatting` 
 in tests have a re-indented closing line, which `trimMargin()` or `trimIndent()` drops.
 * The first pass missed two paragraphs in `dev-environment.adoc` that still described the old yamllint configuration (length
 as a warning, `ignore-from-file: .gitignore`). They are corrected.
+* CLAUDE.md §8 asked for "Kotlin official style", which the shared configuration contradicts. The author chose to amend §8
+rather than override the style for this repository.
