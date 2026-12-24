@@ -7164,3 +7164,7 @@ in tests have a re-indented closing line, which `trimMargin()` or `trimIndent()`
 as a warning, `ignore-from-file: .gitignore`). They are corrected.
 * CLAUDE.md §8 asked for "Kotlin official style", which the shared configuration contradicts. The author chose to amend §8
 rather than override the style for this repository.
+* Splitting the three messages introduced a bug that green CI could not show, and the review found it: `message+=` is bash,
+but `build` is a container job, whose steps run under `sh`, which is dash in that image. Each sits on an error path, so an
+undecodable keystore secret would have failed the build instead of warning. They use the POSIX form now, and each error
+path was run in the CI image.

@@ -271,7 +271,7 @@ jobs:
           if ! printf '%s' "$KEYSTORE" | tr -d '[:space:]' | base64 -d > "$jks" 2>/dev/null || [ ! -s "$jks" ]; then
               rm -f "$jks"
               message="::warning::PODSILO_DEBUG_KEYSTORE_BASE64 could not be decoded — falling back to AGP's"
-              message+=" generated debug key. Regenerate with: base64 -w0 keystore/podsilo-debug.jks"
+              message="$message generated debug key. Regenerate with: base64 -w0 keystore/podsilo-debug.jks"
               echo "$message"
               exit 0
           fi
@@ -305,7 +305,7 @@ jobs:
           if ! printf '%s' "$KEYSTORE" | tr -d '[:space:]' | base64 -d > "$jks" 2>/dev/null || [ ! -s "$jks" ]; then
               rm -f "$jks"
               message="::warning::PODSILO_KEYSTORE_BASE64 could not be decoded — the release APK will be unsigned."
-              message+=" Regenerate the secret with: base64 -w0 podsilo-release.jks"
+              message="$message Regenerate the secret with: base64 -w0 podsilo-release.jks"
               echo "$message"
               exit 0
           fi
@@ -367,7 +367,7 @@ jobs:
           # a silent skip is what left v0.5.0 with no APKs while every check passed.
           if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]; then
               message="::error::$TAG is already published — immutable releases refuse assets, and the tag is now"
-              message+=" spent. Draft first, then publish: dev-environment.adoc §10."
+              message="$message spent. Draft first, then publish: dev-environment.adoc §10."
               echo "$message"
               exit 1
           fi
