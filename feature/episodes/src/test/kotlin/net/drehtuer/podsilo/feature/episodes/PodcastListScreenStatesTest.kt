@@ -13,12 +13,12 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
 
 /**
  * S1's states that `PodcastListScreenTest` never rendered: every pause cause, offline, loading, and
@@ -36,9 +36,9 @@ class PodcastListScreenStatesTest {
     private val base =
         PodcastListUiState(
             content =
-                PodcastListUiState.Content.Feeds(
-                    listOf(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 3)),
-                ),
+            PodcastListUiState.Content.Feeds(
+                listOf(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 3)),
+            ),
         )
 
     private val state = mutableStateOf(base)
@@ -126,12 +126,12 @@ class PodcastListScreenStatesTest {
         render(
             base.copy(
                 setup =
-                    SetupChecklist(
-                        nextcloudConnected = false,
-                        instanceLabel = null,
-                        folderState = FolderState.NOT_CHOSEN,
-                        namingPreview = "Der Podcast/20260714_Warum.mp3",
-                    ),
+                SetupChecklist(
+                    nextcloudConnected = false,
+                    instanceLabel = null,
+                    folderState = FolderState.NOT_CHOSEN,
+                    namingPreview = "Der Podcast/20260714_Warum.mp3",
+                ),
             ),
         )
 
@@ -150,12 +150,12 @@ class PodcastListScreenStatesTest {
         show(
             base.copy(
                 setup =
-                    SetupChecklist(
-                        nextcloudConnected = true,
-                        instanceLabel = "https://cloud.example.org",
-                        folderState = FolderState.NOT_CHOSEN,
-                        namingPreview = "x",
-                    ),
+                SetupChecklist(
+                    nextcloudConnected = true,
+                    instanceLabel = "https://cloud.example.org",
+                    folderState = FolderState.NOT_CHOSEN,
+                    namingPreview = "x",
+                ),
             ),
         )
         compose.onAllNodes(hasText("Connect")).assertCountEquals(0)

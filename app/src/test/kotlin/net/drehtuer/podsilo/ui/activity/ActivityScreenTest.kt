@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import java.time.Instant
 import net.drehtuer.podsilo.core.model.ErrorCause
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.feature.episodes.DownloadProgress
@@ -26,7 +27,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
 
 /**
  * S7's rendering. Two rules get most of the attention: it is **not a file manager** (no delete, no
@@ -79,9 +79,9 @@ class ActivityScreenTest {
         render(
             ActivityUiState(
                 downloading =
-                    listOf(
-                        episode(ledgerState = LedgerState.DOWNLOADING, progress = DownloadProgress(620, 1_000)),
-                    ),
+                listOf(
+                    episode(ledgerState = LedgerState.DOWNLOADING, progress = DownloadProgress(620, 1_000)),
+                ),
             ),
         )
 
@@ -113,12 +113,12 @@ class ActivityScreenTest {
         render(
             ActivityUiState(
                 failed =
-                    listOf(
-                        episode(
-                            ledgerState = LedgerState.ERROR,
-                            failure = FailureUi(ErrorCause.FOLDER_UNAVAILABLE, "folder gone", 1, retryable = false),
-                        ),
+                listOf(
+                    episode(
+                        ledgerState = LedgerState.ERROR,
+                        failure = FailureUi(ErrorCause.FOLDER_UNAVAILABLE, "folder gone", 1, retryable = false),
                     ),
+                ),
             ),
         )
 
@@ -131,12 +131,12 @@ class ActivityScreenTest {
         render(
             ActivityUiState(
                 failed =
-                    listOf(
-                        episode(
-                            ledgerState = LedgerState.ERROR,
-                            failure = FailureUi(ErrorCause.NETWORK, "connection reset", 2, retryable = true),
-                        ),
+                listOf(
+                    episode(
+                        ledgerState = LedgerState.ERROR,
+                        failure = FailureUi(ErrorCause.NETWORK, "connection reset", 2, retryable = true),
                     ),
+                ),
             ),
         )
 
@@ -190,14 +190,14 @@ class ActivityScreenTest {
         render(
             ActivityUiState(
                 recent =
-                    listOf(
-                        DeliveredUi(
-                            fileName = "20260630_Hafen-Kran-Kaffee.mp3",
-                            folderLabel = "Der Podcast",
-                            episodeKey = "e1",
-                            feedUrl = "https://example.org/feed.xml",
-                        ),
+                listOf(
+                    DeliveredUi(
+                        fileName = "20260630_Hafen-Kran-Kaffee.mp3",
+                        folderLabel = "Der Podcast",
+                        episodeKey = "e1",
+                        feedUrl = "https://example.org/feed.xml",
                     ),
+                ),
             ),
         )
 
@@ -227,17 +227,17 @@ class ActivityScreenTest {
         render(
             ActivityUiState(
                 history =
-                    listOf(
-                        ActionUi(
-                            episodeKey = "e1",
-                            feedUrl = "https://example.org/feed.xml",
-                            episodeTitle = "Warum Hamburg immer regnet",
-                            feedTitle = "Der Podcast",
-                            state = LedgerState.SKIPPED,
-                            actionedAt = now.minusSeconds(120),
-                            canMarkAsUnplayed = true,
-                        ),
+                listOf(
+                    ActionUi(
+                        episodeKey = "e1",
+                        feedUrl = "https://example.org/feed.xml",
+                        episodeTitle = "Warum Hamburg immer regnet",
+                        feedTitle = "Der Podcast",
+                        state = LedgerState.SKIPPED,
+                        actionedAt = now.minusSeconds(120),
+                        canMarkAsUnplayed = true,
                     ),
+                ),
             ),
         )
 
@@ -256,17 +256,17 @@ class ActivityScreenTest {
         render(
             ActivityUiState(
                 history =
-                    listOf(
-                        ActionUi(
-                            episodeKey = "e2",
-                            feedUrl = "https://example.org/feed.xml",
-                            episodeTitle = "Regenradar",
-                            feedTitle = "Der Podcast",
-                            state = LedgerState.HANDLED_REMOTELY,
-                            actionedAt = now.minusSeconds(60),
-                            canMarkAsUnplayed = true,
-                        ),
+                listOf(
+                    ActionUi(
+                        episodeKey = "e2",
+                        feedUrl = "https://example.org/feed.xml",
+                        episodeTitle = "Regenradar",
+                        feedTitle = "Der Podcast",
+                        state = LedgerState.HANDLED_REMOTELY,
+                        actionedAt = now.minusSeconds(60),
+                        canMarkAsUnplayed = true,
                     ),
+                ),
             ),
         )
 

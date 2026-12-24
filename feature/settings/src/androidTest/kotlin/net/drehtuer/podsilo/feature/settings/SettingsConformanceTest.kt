@@ -107,13 +107,13 @@ class SettingsConformanceTest {
                 version = "0.1.0",
                 nextcloud = connected,
                 pendingBulk =
-                    BulkConfirmation(
-                        scope =
-                            net.drehtuer.podsilo.core.model.port.BulkScope(
-                                net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
-                            ),
-                        perFeed = listOf(FeedCount("Der Podcast", 128), FeedCount("Lage der Nation", 94)),
+                BulkConfirmation(
+                    scope =
+                    net.drehtuer.podsilo.core.model.port.BulkScope(
+                        net.drehtuer.podsilo.core.model.port.BulkScopeKind.ALL_UNDECIDED,
                     ),
+                    perFeed = listOf(FeedCount("Der Podcast", 128), FeedCount("Lage der Nation", 94)),
+                ),
             ),
         )
 

@@ -40,36 +40,27 @@ import net.drehtuer.podsilo.core.model.port.ThemePreference
 
 const val FEED_URL = "https://example.org/feed.xml"
 
-fun episode(
-    key: String,
-    feedUrl: String = FEED_URL,
-    pubDate: Long? = 1_784_019_600_000,
-): Episode =
-    Episode(
-        episodeKey = key,
-        feedUrl = feedUrl,
-        guid = key,
-        enclosureUrl = "https://example.org/$key.mp3",
-        title = key,
-        description = null,
-        pubDate = pubDate,
-        durationMs = 1_800_000,
-        link = null,
-    )
+fun episode(key: String, feedUrl: String = FEED_URL, pubDate: Long? = 1_784_019_600_000): Episode = Episode(
+    episodeKey = key,
+    feedUrl = feedUrl,
+    guid = key,
+    enclosureUrl = "https://example.org/$key.mp3",
+    title = key,
+    description = null,
+    pubDate = pubDate,
+    durationMs = 1_800_000,
+    link = null,
+)
 
-fun feed(
-    url: String = FEED_URL,
-    title: String = "Der Podcast",
-): Feed =
-    Feed(
-        url = url,
-        title = title,
-        imageUrl = null,
-        firstSeenAt = 0,
-        lastRefreshedAt = null,
-        httpEtag = null,
-        httpLastModified = null,
-    )
+fun feed(url: String = FEED_URL, title: String = "Der Podcast"): Feed = Feed(
+    url = url,
+    title = title,
+    imageUrl = null,
+    firstSeenAt = 0,
+    lastRefreshedAt = null,
+    httpEtag = null,
+    httpLastModified = null,
+)
 
 /** Writes are recorded as batches, because "one transaction" is an assertion about *how many*. */
 class FakeLedgerRepository : EpisodeLedgerRepository {
@@ -98,9 +89,7 @@ class FakeLedgerRepository : EpisodeLedgerRepository {
 }
 
 /** The count and the write share one list, exactly as they share one SQL predicate in Room. */
-class FakeListRepository(
-    private val undecided: MutableList<Episode> = mutableListOf(),
-) : EpisodeListRepository {
+class FakeListRepository(private val undecided: MutableList<Episode> = mutableListOf()) : EpisodeListRepository {
     fun seed(vararg items: Episode) {
         undecided += items
     }
@@ -113,10 +102,8 @@ class FakeListRepository(
     /** S7's *recent actions* group (issue #90) belongs to `:app`; nothing here reads it. */
     override fun observeRecentActions(limit: Int): Flow<List<EpisodeListItem>> = flowOf(emptyList())
 
-    override fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerRow>> = MutableStateFlow(emptyList())
+    override fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerRow>> =
+        MutableStateFlow(emptyList())
 
     override fun observeUnsyncedCount(): Flow<Int> = MutableStateFlow(0)
 
@@ -125,16 +112,13 @@ class FakeListRepository(
     override suspend fun previewUndecided(scope: BulkScope): List<FeedUndecidedCount> =
         undecided(scope).groupingBy { it.feedUrl }.eachCount().map { FeedUndecidedCount(it.key, it.value) }
 
-    override suspend fun undecided(scope: BulkScope): List<Episode> =
-        undecided.filter {
-            scope.olderThanMillis == null ||
-                (it.pubDate != null && it.pubDate!! < scope.olderThanMillis!!)
-        }
+    override suspend fun undecided(scope: BulkScope): List<Episode> = undecided.filter {
+        scope.olderThanMillis == null ||
+            (it.pubDate != null && it.pubDate!! < scope.olderThanMillis!!)
+    }
 }
 
-class FakeFeedRepository(
-    private val feeds: MutableList<Feed> = mutableListOf(),
-) : FeedRepository {
+class FakeFeedRepository(private val feeds: MutableList<Feed> = mutableListOf()) : FeedRepository {
     fun seed(vararg items: Feed) {
         feeds += items
     }
@@ -147,10 +131,7 @@ class FakeFeedRepository(
 
     override suspend fun replaceAll(feeds: List<Feed>) = Unit
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) = Unit
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) = Unit
 }
 
 /** Mutable, so a test can assert that a control actually persisted. */
@@ -221,10 +202,7 @@ class FakeSettingsRepository : SettingsRepository {
     }
 }
 
-class FakeCounts(
-    private val errors: Int = 0,
-    private val outbox: Int = 0,
-) : SettingsCounts {
+class FakeCounts(private val errors: Int = 0, private val outbox: Int = 0) : SettingsCounts {
     override fun observeErrorLogCount(): Flow<Int> = MutableStateFlow(errors)
 
     override fun observeOutboxDepth(): Flow<Int> = MutableStateFlow(outbox)
@@ -316,9 +294,8 @@ class RecordingSyncTrigger : SyncTrigger {
 }
 
 /** Records what it was asked to do and returns whatever [outcome] is set to. */
-class FakeDatabaseArchive(
-    var outcome: ArchiveOutcome = ArchiveOutcome.Exported(ArchiveContents(2, 40, 7)),
-) : DatabaseArchive {
+class FakeDatabaseArchive(var outcome: ArchiveOutcome = ArchiveOutcome.Exported(ArchiveContents(2, 40, 7))) :
+    DatabaseArchive {
     val exported = mutableListOf<String>()
     val imported = mutableListOf<String>()
 

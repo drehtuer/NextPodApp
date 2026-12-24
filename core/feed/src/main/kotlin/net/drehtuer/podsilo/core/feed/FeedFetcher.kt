@@ -2,10 +2,10 @@
 
 package net.drehtuer.podsilo.core.feed
 
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
 
 private const val HTTP_NOT_MODIFIED = 304
 
@@ -18,11 +18,7 @@ private const val HTTP_NOT_MODIFIED = 304
  */
 sealed interface FeedFetchResult {
     /** 200 with a body. [bytes] are raw and undecoded -- [FeedXmlParser] handles the charset. */
-    data class Fetched(
-        val bytes: ByteArray,
-        val httpEtag: String?,
-        val httpLastModified: String?,
-    ) : FeedFetchResult {
+    data class Fetched(val bytes: ByteArray, val httpEtag: String?, val httpLastModified: String?) : FeedFetchResult {
         // ByteArray in a data class gets identity equals/hashCode, which is a footgun in tests
         // and in any future set/map use. Compare by content instead.
         override fun equals(other: Any?): Boolean {
@@ -45,15 +41,10 @@ sealed interface FeedFetchResult {
     data object NotModified : FeedFetchResult
 
     /** Non-2xx (other than 304). [code] lets the caller distinguish 404-gone from 5xx-retry-later. */
-    data class HttpError(
-        val code: Int,
-        val message: String,
-    ) : FeedFetchResult
+    data class HttpError(val code: Int, val message: String) : FeedFetchResult
 
     /** Network-level failure (DNS, connect, timeout, TLS) -- transient, worth retrying. */
-    data class NetworkError(
-        val reason: String,
-    ) : FeedFetchResult
+    data class NetworkError(val reason: String) : FeedFetchResult
 }
 
 /**
@@ -66,14 +57,8 @@ sealed interface FeedFetchResult {
  *
  * Redirects are followed by OkHttp's default policy; nothing here overrides it.
  */
-class FeedFetcher(
-    private val okHttpClient: OkHttpClient = OkHttpClient(),
-) {
-    suspend fun fetch(
-        feedUrl: String,
-        httpEtag: String? = null,
-        httpLastModified: String? = null,
-    ): FeedFetchResult =
+class FeedFetcher(private val okHttpClient: OkHttpClient = OkHttpClient()) {
+    suspend fun fetch(feedUrl: String, httpEtag: String? = null, httpLastModified: String? = null): FeedFetchResult =
         try {
             executeFetch(feedUrl, httpEtag, httpLastModified)
         } catch (cancellation: CancellationException) {
@@ -82,11 +67,7 @@ class FeedFetcher(
             FeedFetchResult.NetworkError(network.message ?: "network error fetching feed")
         }
 
-    private fun executeFetch(
-        feedUrl: String,
-        httpEtag: String?,
-        httpLastModified: String?,
-    ): FeedFetchResult {
+    private fun executeFetch(feedUrl: String, httpEtag: String?, httpLastModified: String?): FeedFetchResult {
         val request =
             Request
                 .Builder()

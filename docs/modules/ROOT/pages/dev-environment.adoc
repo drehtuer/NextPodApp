@@ -470,7 +470,7 @@ run reach the same verdict:
 | Tool | Config | Run it
 
 | `yamllint`
-| `.yamllint.yml`
+| `.yamllint`
 | `yamllint .`
 
 | `shellcheck`
@@ -608,11 +608,10 @@ sequence or an unclosed block is a *warning*, and a warning that does not fail i
 reads. It earned that on the day it was added, catching a converter that had quietly folded an entire
 part of `UI.adoc` into one paragraph.
 
-All three are green as of 2026-08-23, with one yamllint *warning* left standing: a
-`echo "::warning::…"` line in `ci.yml` that is 171 characters and cannot be wrapped without changing
-the text it emits. That is why `line-length` is configured as a warning rather than an error -- an
-error is reserved for YAML that is actually wrong (bad indentation, a duplicate key, an unparsable
-document), so a non-zero exit is always worth acting on.
+All three are green as of 2026-12-24. yamllint's 120-column `line-length` is an error, so a long
+`echo "::warning::…"` in `ci.yml` is assembled in a `message` variable over several lines: the text it
+emits stays on one line. `.yamllint` is written by
+https://github.com/drehtuer/ansible-github[ansible-github]; change the rules there, not here.
 
 `.shellcheckrc` enables four of ShellCheck's nine optional checks: the four the scripts already
 pass, chosen by measuring rather than by taste. The counts for the other five are written into the
@@ -622,7 +621,9 @@ with the numbers in view.
 Two caveats worth knowing. The runner installs both tools from Ubuntu's archive rather than using
 whatever the image preinstalls, which keeps the versions close to the container's, but a linter
 version bump on either side can still surface a finding the other does not have. And `yamllint .`
-walks the tree using `ignore-from-file: .gitignore`, so a YAML file that git ignores is not linted.
+skips only what the `ignore` list in `.yamllint` names, such as `build/` and the workflows
+ansible-github writes. It does not read `.gitignore`, so a YAML file that git ignores is linted
+unless that list covers it.
 
 '''
 
@@ -1105,9 +1106,8 @@ produced, and no code shape satisfies both.
 
 The settlement, in two places:
 
-* `config/detekt/detekt.yml` turns off detekt's duplicate copies of the formatting rules
-(`Indentation`, `ParameterListWrapping`, `ArgumentListWrapping`, `Wrapping`,
-`MaximumLineLength`). *`ktlintCheck` is the single authority on formatting.* Everything detekt
+* The build does not load `detekt-formatting`, detekt's duplicate copies of the formatting rules.
+*`ktlintCheck` is the single authority on formatting.* Everything detekt
 uniquely contributes -- complexity, correctness, naming, its own `MaxLineLength` -- stays on.
 * `.editorconfig` sets `max_line_length = 120`, matching detekt's `MaxLineLength` default. Without
 it ktlint had no line limit at all and would happily join a wrapped expression into a
@@ -1712,7 +1712,7 @@ at least 37.1; `targetSdk` takes no minor level and stays 37
 
 | yamllint
 | *1.37.1* (Ubuntu, _thin layer_)
-| Config: `.yamllint.yml`. Also a CI step
+| Config: `.yamllint`. Also a CI step
 
 | ShellCheck
 | *0.11.0* (Ubuntu, _thin layer_)

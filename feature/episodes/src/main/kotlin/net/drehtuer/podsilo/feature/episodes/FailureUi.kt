@@ -18,12 +18,7 @@ import net.drehtuer.podsilo.core.model.ErrorCause
  *   default to retryable — offering a Retry that fails is recoverable; hiding the only useful button
  *   is not.
  */
-data class FailureUi(
-    val cause: ErrorCause,
-    val message: String,
-    val attempts: Int,
-    val retryable: Boolean,
-) {
+data class FailureUi(val cause: ErrorCause, val message: String, val attempts: Int, val retryable: Boolean) {
     /**
      * What the row offers instead of *Retry* when retrying is pointless. `null` means an ordinary
      * *Retry* is the right affordance.
@@ -60,10 +55,7 @@ internal fun EpisodeLedgerRow.toFailureUi(): FailureUi? {
 sealed interface QueueStatus {
     data object Running : QueueStatus
 
-    data class Paused(
-        val cause: PauseCause,
-        val queuedCount: Int,
-    ) : QueueStatus
+    data class Paused(val cause: PauseCause, val queuedCount: Int) : QueueStatus
 
     enum class PauseCause { FOLDER_NOT_CHOSEN, FOLDER_REVOKED, DISK_FULL }
 }
@@ -88,10 +80,7 @@ enum class FolderState { NOT_CHOSEN, GRANTED, REVOKED }
  * a volume can be nearly full and still fit the next episode, so the honest trigger is "a download
  * already failed for space", not "space looks tight".
  */
-fun queueStatusFor(
-    folder: FolderState,
-    rows: List<EpisodeUi>,
-): QueueStatus {
+fun queueStatusFor(folder: FolderState, rows: List<EpisodeUi>): QueueStatus {
     val queued = rows.count { it.ledgerState == net.drehtuer.podsilo.core.model.LedgerState.QUEUED }
     return when {
         folder == FolderState.NOT_CHOSEN -> QueueStatus.Paused(QueueStatus.PauseCause.FOLDER_NOT_CHOSEN, queued)

@@ -9,6 +9,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+import javax.inject.Singleton
 import net.drehtuer.podsilo.core.database.DatabaseArchiveStore
 import net.drehtuer.podsilo.core.database.PODSILO_MIGRATIONS
 import net.drehtuer.podsilo.core.database.PodsiloDatabase
@@ -25,8 +27,6 @@ import net.drehtuer.podsilo.core.model.port.EpisodeRepository
 import net.drehtuer.podsilo.core.model.port.FeedRepository
 import net.drehtuer.podsilo.core.model.port.LogRepository
 import net.drehtuer.podsilo.core.model.port.SyncStateRepository
-import java.time.Clock
-import javax.inject.Singleton
 
 /**
  * Binds the four persistence ports from `:core:model` to their Room adapters — one of the few
@@ -40,16 +40,13 @@ import javax.inject.Singleton
 object DatabaseModule {
     @Provides
     @Singleton
-    fun provideDatabase(
-        @ApplicationContext context: Context,
-    ): PodsiloDatabase =
-        Room
-            .databaseBuilder(context, PodsiloDatabase::class.java, PodsiloDatabase.DATABASE_NAME)
-            // No fallbackToDestructiveMigration, deliberately: it would drop episode_ledger, and
-            // every episode the author had already handled would come back as new — here and, after
-            // the next sync, on every other client (CLAUDE.md section 5).
-            .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
-            .build()
+    fun provideDatabase(@ApplicationContext context: Context): PodsiloDatabase = Room
+        .databaseBuilder(context, PodsiloDatabase::class.java, PodsiloDatabase.DATABASE_NAME)
+        // No fallbackToDestructiveMigration, deliberately: it would drop episode_ledger, and
+        // every episode the author had already handled would come back as new — here and, after
+        // the next sync, on every other client (CLAUDE.md section 5).
+        .apply { PODSILO_MIGRATIONS.forEach { addMigrations(it) } }
+        .build()
 
     @Provides
     @Singleton
@@ -78,15 +75,11 @@ object DatabaseModule {
     /** The zip backup of the whole database (`UI.adoc` §7). */
     @Provides
     @Singleton
-    fun provideDatabaseArchive(
-        @ApplicationContext context: Context,
-        database: PodsiloDatabase,
-    ): DatabaseArchive = DatabaseArchiveStore(context, database)
+    fun provideDatabaseArchive(@ApplicationContext context: Context, database: PodsiloDatabase): DatabaseArchive =
+        DatabaseArchiveStore(context, database)
 
     @Provides
     @Singleton
-    fun provideLogRepository(
-        database: PodsiloDatabase,
-        clock: Clock,
-    ): LogRepository = LogRepositoryImpl(database.logDao(), clock)
+    fun provideLogRepository(database: PodsiloDatabase, clock: Clock): LogRepository =
+        LogRepositoryImpl(database.logDao(), clock)
 }

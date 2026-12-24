@@ -61,10 +61,7 @@ interface EpisodeListRepository {
      * ledger record that stops the episode being downloaded again (CLAUDE.md §11).
      */
 
-    fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerRow>>
+    fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerRow>>
 
     /**
      * How many ledger rows are still waiting to reach the server — S7's "n actions pending".
@@ -116,28 +113,18 @@ interface EpisodeListRepository {
  * @property feedUrl Narrows to one feed — *Download all* is deliberately per-podcast and there is
  *   no global variant (`decisions/0014`).
  */
-data class BulkScope(
-    val kind: BulkScopeKind,
-    val olderThanMillis: Long? = null,
-    val feedUrl: String? = null,
-)
+data class BulkScope(val kind: BulkScopeKind, val olderThanMillis: Long? = null, val feedUrl: String? = null)
 
 enum class BulkScopeKind { OLDER_THAN, ALL_UNDECIDED }
 
 /** One line of the bulk-confirmation dialog: how many undecided episodes this feed contributes. */
-data class FeedUndecidedCount(
-    val feedUrl: String,
-    val count: Int,
-)
+data class FeedUndecidedCount(val feedUrl: String, val count: Int)
 
 /**
  * One row of the triage list: the parsed [episode] plus its [ledger] state, or `null` [ledger]
  * when the episode has no action anywhere and is therefore "new" (CLAUDE.md §9).
  */
-data class EpisodeListItem(
-    val episode: Episode,
-    val ledger: EpisodeLedgerRow?,
-)
+data class EpisodeListItem(val episode: Episode, val ledger: EpisodeLedgerRow?)
 
 /** The states a [LedgerFilter] can select on — distinct from [net.drehtuer.podsilo.core.model.LedgerState]. */
 enum class LedgerFilterState { NEW, DOWNLOADED, SKIPPED, ALL }
@@ -148,7 +135,4 @@ enum class LedgerFilterState { NEW, DOWNLOADED, SKIPPED, ALL }
  * `decisions/0013` in favour of writing `SKIPPED` rows, which is visible in the UI,
  * reversible per episode, and shared with the author's other clients.
  */
-data class LedgerFilter(
-    val state: LedgerFilterState = LedgerFilterState.NEW,
-    val feedUrl: String? = null,
-)
+data class LedgerFilter(val state: LedgerFilterState = LedgerFilterState.NEW, val feedUrl: String? = null)

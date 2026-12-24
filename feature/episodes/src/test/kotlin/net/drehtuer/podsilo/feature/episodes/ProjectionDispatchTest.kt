@@ -2,6 +2,8 @@
 
 package net.drehtuer.podsilo.feature.episodes
 
+import java.time.ZoneOffset
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -10,8 +12,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.ZoneOffset
-import kotlin.coroutines.CoroutineContext
 
 /**
  * Issue #91: the UI froze during a download, and briefly on every swipe.
@@ -30,57 +30,51 @@ import kotlin.coroutines.CoroutineContext
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProjectionDispatchTest : EpisodeListTestHarness() {
     /** Counts what is handed to [delegate], which is the whole assertion. */
-    private class CountingDispatcher(
-        private val delegate: CoroutineDispatcher,
-    ) : CoroutineDispatcher() {
+    private class CountingDispatcher(private val delegate: CoroutineDispatcher) : CoroutineDispatcher() {
         var dispatches = 0
             private set
 
-        override fun dispatch(
-            context: CoroutineContext,
-            block: Runnable,
-        ) {
+        override fun dispatch(context: CoroutineContext, block: Runnable) {
             dispatches++
             delegate.dispatch(context, block)
         }
     }
 
     @Test
-    fun `the projection is dispatched to the injected context, not run on the collector`() =
-        runTest {
-            seed(episode(key = "e1", title = "Warum Hamburg immer regnet"))
-            feeds.seedIfAbsent(feed())
-            val projection = CountingDispatcher(StandardTestDispatcher(testScheduler))
+    fun `the projection is dispatched to the injected context, not run on the collector`() = runTest {
+        seed(episode(key = "e1", title = "Warum Hamburg immer regnet"))
+        feeds.seedIfAbsent(feed())
+        val projection = CountingDispatcher(StandardTestDispatcher(testScheduler))
 
-            val vm =
-                EpisodeListViewModel(
-                    feedUrl = FEED_URL,
-                    feedRepository = feeds,
-                    episodeRepository = episodes,
-                    listRepository = ledger,
-                    settingsRepository = settings,
-                    connectivityMonitor = connectivity,
-                    triageWriter = TriageWriter(ledger, clock, syncTrigger),
-                    scheduler = scheduler,
-                    spaceProbe = spaceProbe,
-                    folderStatus = folderStatus,
-                    workMonitor = workMonitor,
-                    logRepository = logs,
-                    zone = ZoneOffset.UTC,
-                    commitScope = backgroundScope,
-                    projectionContext = projection,
-                )
-            backgroundScope.launch { vm.state.collect { } }
-            advanceUntilIdle()
+        val vm =
+            EpisodeListViewModel(
+                feedUrl = FEED_URL,
+                feedRepository = feeds,
+                episodeRepository = episodes,
+                listRepository = ledger,
+                settingsRepository = settings,
+                connectivityMonitor = connectivity,
+                triageWriter = TriageWriter(ledger, clock, syncTrigger),
+                scheduler = scheduler,
+                spaceProbe = spaceProbe,
+                folderStatus = folderStatus,
+                workMonitor = workMonitor,
+                logRepository = logs,
+                zone = ZoneOffset.UTC,
+                commitScope = backgroundScope,
+                projectionContext = projection,
+            )
+        backgroundScope.launch { vm.state.collect { } }
+        advanceUntilIdle()
 
-            assertTrue(
-                "the projection never reached the injected dispatcher — it ran on the collector",
-                projection.dispatches > 0,
-            )
-            val content = vm.state.value.content
-            assertTrue(
-                "expected rows once the projection ran, got $content",
-                content is EpisodeListUiState.Content.Episodes,
-            )
-        }
+        assertTrue(
+            "the projection never reached the injected dispatcher — it ran on the collector",
+            projection.dispatches > 0,
+        )
+        val content = vm.state.value.content
+        assertTrue(
+            "expected rows once the projection ran, got $content",
+            content is EpisodeListUiState.Content.Episodes,
+        )
+    }
 }

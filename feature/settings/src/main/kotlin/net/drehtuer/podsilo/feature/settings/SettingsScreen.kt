@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import java.time.Instant
 import net.drehtuer.podsilo.core.model.port.BulkScope
 import net.drehtuer.podsilo.core.model.port.BulkScopeKind
 import net.drehtuer.podsilo.core.model.port.OlderThan
@@ -39,7 +40,6 @@ import net.drehtuer.podsilo.core.ui.PodsiloIcon
 import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.PodsiloLockup
 import net.drehtuer.podsilo.core.ui.RowPadding
-import java.time.Instant
 
 /**
  * S4 — settings (`UI.adoc` §7). A plain scrolling list of grouped rows, reached from S1's gear.
@@ -102,10 +102,7 @@ fun SettingsScreen(
  * and anything still in the outbox) exist on this phone and nowhere else.
  */
 @Composable
-private fun BackupGroup(
-    state: SettingsUiState,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+private fun BackupGroup(state: SettingsUiState, onEvent: (SettingsEvent) -> Unit) {
     GroupHeader("BACKUP")
     SettingsRow(
         title = "Export database",
@@ -122,11 +119,11 @@ private fun BackupGroup(
     SettingsRow(
         title = "Restore from backup",
         subtitle =
-            if (restorable) {
-                "Replaces everything currently on this device"
-            } else {
-                "Connect Nextcloud first"
-            },
+        if (restorable) {
+            "Replaces everything currently on this device"
+        } else {
+            "Connect Nextcloud first"
+        },
         isWarning = !restorable,
         enabled = restorable && !state.archiveBusy,
         onClick = { onEvent(SettingsEvent.RestoreDatabaseClicked) },
@@ -162,15 +159,15 @@ private fun NextcloudGroup(
             title = "Apply Nextcloud's state here",
             subtitle = "Marks episodes played here if they are played in Nextcloud. Nothing is unmarked.",
             onClick =
-                { onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PULL)) }
-                    .takeUnless { directionalSyncBusy },
+            { onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PULL)) }
+                .takeUnless { directionalSyncBusy },
         )
         SettingsRow(
             title = "Send this device's state to Nextcloud",
             subtitle = "Re-sends every decision made here, including ones already sent.",
             onClick =
-                { onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PUSH)) }
-                    .takeUnless { directionalSyncBusy },
+            { onEvent(SettingsEvent.DirectionalSyncRequested(SyncDirection.PUSH)) }
+                .takeUnless { directionalSyncBusy },
         )
     }
     Row(modifier = Modifier.fillMaxWidth().padding(horizontal = RowPadding)) {
@@ -193,10 +190,7 @@ private fun NextcloudGroup(
  * "10 min ago" alone cannot distinguish "nothing to do" from "three things stuck", which is exactly
  * what a user checking this row wants to know (`UI.adoc` §7).
  */
-internal fun lastSyncLine(
-    nextcloud: NextcloudUi,
-    now: Instant,
-): String {
+internal fun lastSyncLine(nextcloud: NextcloudUi, now: Instant): String {
     val when0 = nextcloud.lastSyncAt?.let { relativeTime(it, now) } ?: "never"
     return when (nextcloud.outboxDepth) {
         0 -> when0
@@ -206,21 +200,18 @@ internal fun lastSyncLine(
 }
 
 @Composable
-private fun DownloadsGroup(
-    state: SettingsUiState,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+private fun DownloadsGroup(state: SettingsUiState, onEvent: (SettingsEvent) -> Unit) {
     GroupHeader("DOWNLOADS")
     SettingsRow(
         title = "Download folder",
         // A revoked grant says so in words: re-picking the folder that just failed is the mistake
         // this wording prevents (CLAUDE.md §11).
         subtitle =
-            when (state.downloadFolder.state) {
-                FolderState.NOT_CHOSEN -> "not chosen"
-                FolderState.REVOKED -> "not available — choose it again"
-                FolderState.GRANTED -> state.downloadFolder.label
-            },
+        when (state.downloadFolder.state) {
+            FolderState.NOT_CHOSEN -> "not chosen"
+            FolderState.REVOKED -> "not available — choose it again"
+            FolderState.GRANTED -> state.downloadFolder.label
+        },
         isWarning = state.downloadFolder.state == FolderState.REVOKED,
         onClick = { onEvent(SettingsEvent.ChooseFolderClicked) },
     )
@@ -238,10 +229,7 @@ private fun DownloadsGroup(
 }
 
 @Composable
-private fun TriageGroup(
-    state: SettingsUiState,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+private fun TriageGroup(state: SettingsUiState, onEvent: (SettingsEvent) -> Unit) {
     GroupHeader("TRIAGE")
     SwipeRow("Swipe right", SwipeDirection.RIGHT, state.swipeMapping.right, onEvent)
     SwipeRow("Swipe left", SwipeDirection.LEFT, state.swipeMapping.left, onEvent)
@@ -324,10 +312,7 @@ internal val SwipeAction.label: String
         }
 
 @Composable
-private fun AppearanceGroup(
-    theme: ThemePreference,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+private fun AppearanceGroup(theme: ThemePreference, onEvent: (SettingsEvent) -> Unit) {
     GroupHeader("APPEARANCE")
     FlowRow(
         modifier = Modifier.fillMaxWidth().padding(horizontal = RowPadding),
@@ -345,10 +330,7 @@ private fun AppearanceGroup(
 }
 
 @Composable
-private fun TroubleshootingGroup(
-    errorLogCount: Int,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+private fun TroubleshootingGroup(errorLogCount: Int, onEvent: (SettingsEvent) -> Unit) {
     GroupHeader("TROUBLESHOOTING")
     SettingsRow(
         title = "Error log",
@@ -359,11 +341,7 @@ private fun TroubleshootingGroup(
 
 /** The source is the licence in practice: GPL-3.0 means little without somewhere to get the code. */
 @Composable
-private fun AboutGroup(
-    version: String,
-    build: String,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+private fun AboutGroup(version: String, build: String, onEvent: (SettingsEvent) -> Unit) {
     GroupHeader("ABOUT")
     // `UI.adoc` §C4.3: the horizontal lockup, flush left on the surface ground, no card and no
     // frame. One of only three in-app placements of the mark, and the only one that is purely the

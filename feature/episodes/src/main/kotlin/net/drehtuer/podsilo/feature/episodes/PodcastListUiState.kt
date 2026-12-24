@@ -32,9 +32,7 @@ data class PodcastListUiState(
         /** Configured, and the server's subscription list is genuinely empty. */
         data object NoSubscriptions : Content
 
-        data class Feeds(
-            val feeds: List<FeedUi>,
-        ) : Content
+        data class Feeds(val feeds: List<FeedUi>) : Content
     }
 }
 
@@ -77,13 +75,9 @@ data class SetupChecklist(
 enum class PodcastFilter { WITH_NEW, ALL }
 
 sealed interface PodcastListEvent {
-    data class FeedClicked(
-        val feedUrl: String,
-    ) : PodcastListEvent
+    data class FeedClicked(val feedUrl: String) : PodcastListEvent
 
-    data class FilterChanged(
-        val filter: PodcastFilter,
-    ) : PodcastListEvent
+    data class FilterChanged(val filter: PodcastFilter) : PodcastListEvent
 
     data object PullToRefresh : PodcastListEvent
 
@@ -101,9 +95,7 @@ sealed interface PodcastListEvent {
 }
 
 sealed interface PodcastListEffect {
-    data class OpenEpisodes(
-        val feedUrl: String,
-    ) : PodcastListEffect
+    data class OpenEpisodes(val feedUrl: String) : PodcastListEffect
 
     data object OpenSettings : PodcastListEffect
 
@@ -118,7 +110,5 @@ sealed interface PodcastListEffect {
 
     data object ResolvePausedQueue : PodcastListEffect
 
-    data class ShowMessage(
-        val text: SnackbarText,
-    ) : PodcastListEffect
+    data class ShowMessage(val text: SnackbarText) : PodcastListEffect
 }

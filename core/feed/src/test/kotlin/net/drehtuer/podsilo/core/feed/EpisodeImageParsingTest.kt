@@ -18,14 +18,13 @@ import org.robolectric.RobolectricTestRunner
 class EpisodeImageParsingTest {
     private val parser = FeedXmlParser()
 
-    private fun parse(fixture: String) =
-        runBlocking {
-            val bytes =
-                requireNotNull(javaClass.classLoader?.getResourceAsStream("feeds/$fixture")?.use { it.readBytes() }) {
-                    "missing fixture: $fixture"
-                }
-            parser.parse("https://example.org/feed.xml", bytes)
-        }
+    private fun parse(fixture: String) = runBlocking {
+        val bytes =
+            requireNotNull(javaClass.classLoader?.getResourceAsStream("feeds/$fixture")?.use { it.readBytes() }) {
+                "missing fixture: $fixture"
+            }
+        parser.parse("https://example.org/feed.xml", bytes)
+    }
 
     @Test
     fun `itunes image on an item is the episode's artwork`() {

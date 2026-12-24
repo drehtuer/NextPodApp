@@ -26,14 +26,10 @@ internal interface GpodderService {
      * sync pass looking exactly like a bug (see [RetrofitGpodderClient]).
      */
     @GET("subscriptions")
-    suspend fun subscriptions(
-        @Query("since") since: Long? = null,
-    ): Response<SubscriptionsResponseDto>
+    suspend fun subscriptions(@Query("since") since: Long? = null): Response<SubscriptionsResponseDto>
 
     @GET("episode_action")
-    suspend fun episodeActions(
-        @Query("since") since: Long,
-    ): Response<EpisodeActionPageDto>
+    suspend fun episodeActions(@Query("since") since: Long): Response<EpisodeActionPageDto>
 
     /**
      * The body is a **bare JSON array**, not an envelope object -- `nextcloud-gpodder`'s controller
@@ -45,7 +41,5 @@ internal interface GpodderService {
      * it beyond the status code.
      */
     @POST("episode_action/create")
-    suspend fun createEpisodeActions(
-        @Body actions: List<EpisodeActionDto>,
-    ): Response<Unit>
+    suspend fun createEpisodeActions(@Body actions: List<EpisodeActionDto>): Response<Unit>
 }

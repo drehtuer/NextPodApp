@@ -5,6 +5,8 @@ package net.drehtuer.podsilo.ui
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
 import net.drehtuer.podsilo.ui.activity.ActivityScreen
 import net.drehtuer.podsilo.ui.activity.ActivityUiState
@@ -14,8 +16,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Where the brand mark appears across S7 and S8 (`UI.adoc` §C4 and §5): nowhere.

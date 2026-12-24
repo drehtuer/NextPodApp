@@ -1420,8 +1420,8 @@ exactly one piece of code posts episode actions and `:core:download` has no GPod
 all (§10).
 * *Hilt arrived in Tier 4b, not 4c* -- `@HiltWorker` is how a worker gets its dependencies; the
 alternative was the hand-rolled service locator CLAUDE.md §3 forbids.
-* *`ktlintCheck` is the sole authority on formatting* -- detekt's duplicate formatting rules are
-off and `.editorconfig` sets `max_line_length = 120`, because no code shape satisfies both
+* *`ktlintCheck` is the sole authority on formatting* -- `detekt-formatting` is
+not loaded and `.editorconfig` sets `max_line_length = 120`, because no code shape satisfies both
 bundled ktlint versions on an annotated constructor. See `dev-environment.adoc` §8.6.
 
 === Still open

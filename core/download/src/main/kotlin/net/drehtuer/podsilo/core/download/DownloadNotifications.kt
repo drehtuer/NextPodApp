@@ -20,9 +20,7 @@ private const val PERCENT = 100
  * Uses the platform [Notification.Builder] rather than `NotificationCompat`: `minSdk` is 33, well
  * past the API 26 channel requirement, so the compat layer would buy nothing and cost a dependency.
  */
-class DownloadNotifications(
-    private val context: Context,
-) {
+class DownloadNotifications(private val context: Context) {
     private val manager: NotificationManager? = context.getSystemService(NotificationManager::class.java)
 
     /** Idempotent — creating an existing channel is a no-op, and the user's own channel settings win. */
@@ -41,11 +39,7 @@ class DownloadNotifications(
      * @param totalBytes `null` when the server disclosed no `Content-Length` — the bar goes
      *   indeterminate rather than inventing a percentage.
      */
-    fun buildProgress(
-        episodeTitle: String,
-        bytesWritten: Long,
-        totalBytes: Long?,
-    ): Notification {
+    fun buildProgress(episodeTitle: String, bytesWritten: Long, totalBytes: Long?): Notification {
         ensureChannel()
         val indeterminate = totalBytes == null || totalBytes <= 0
         val progress = if (indeterminate) 0 else ((bytesWritten * PERCENT) / totalBytes).toInt()
@@ -63,11 +57,7 @@ class DownloadNotifications(
             .build()
     }
 
-    fun showProgress(
-        episodeTitle: String,
-        bytesWritten: Long,
-        totalBytes: Long?,
-    ) {
+    fun showProgress(episodeTitle: String, bytesWritten: Long, totalBytes: Long?) {
         manager?.notify(DOWNLOAD_NOTIFICATION_ID, buildProgress(episodeTitle, bytesWritten, totalBytes))
     }
 

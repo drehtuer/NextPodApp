@@ -64,42 +64,39 @@ class EpisodeListScaleTest : RoomTestBase() {
     }
 
     @Test
-    fun `the 500-episode feed named by the UI contract loads in one emission`() =
-        runTest {
-            seed(500)
+    fun `the 500-episode feed named by the UI contract loads in one emission`() = runTest {
+        seed(500)
 
-            val (size, millis) = timeFirstEmission(LedgerFilterState.ALL)
+        val (size, millis) = timeFirstEmission(LedgerFilterState.ALL)
 
-            assertEquals(500, size)
-            assertTrue("500 episodes took ${millis}ms", millis < ONE_SCREENFUL_BUDGET_MS)
-        }
-
-    @Test
-    fun `the author's real library size loads in one emission`() =
-        runTest {
-            // ~9,500 episodes across four feeds is what the real device holds (README). Modelled as
-            // one feed because the query filters by feed or not at all — the row count is the cost.
-            seed(9_500)
-
-            val (size, millis) = timeFirstEmission(LedgerFilterState.ALL)
-
-            assertEquals(9_500, size)
-            assertTrue("9,500 episodes took ${millis}ms", millis < WHOLE_LIBRARY_BUDGET_MS)
-        }
+        assertEquals(500, size)
+        assertTrue("500 episodes took ${millis}ms", millis < ONE_SCREENFUL_BUDGET_MS)
+    }
 
     @Test
-    fun `the To decide filter costs no more than All at the same size`() =
-        runTest {
-            // The default view, and the one with the sub-select against episode_ledger. If paging is
-            // ever needed it will be needed here first, so the NOT IN must not be the thing that
-            // makes it necessary.
-            seed(9_500)
+    fun `the author's real library size loads in one emission`() = runTest {
+        // ~9,500 episodes across four feeds is what the real device holds (README). Modelled as
+        // one feed because the query filters by feed or not at all — the row count is the cost.
+        seed(9_500)
 
-            val (size, millis) = timeFirstEmission(LedgerFilterState.NEW)
+        val (size, millis) = timeFirstEmission(LedgerFilterState.ALL)
 
-            assertEquals("no ledger rows exist, so every episode is undecided", 9_500, size)
-            assertTrue("9,500 undecided episodes took ${millis}ms", millis < WHOLE_LIBRARY_BUDGET_MS)
-        }
+        assertEquals(9_500, size)
+        assertTrue("9,500 episodes took ${millis}ms", millis < WHOLE_LIBRARY_BUDGET_MS)
+    }
+
+    @Test
+    fun `the To decide filter costs no more than All at the same size`() = runTest {
+        // The default view, and the one with the sub-select against episode_ledger. If paging is
+        // ever needed it will be needed here first, so the NOT IN must not be the thing that
+        // makes it necessary.
+        seed(9_500)
+
+        val (size, millis) = timeFirstEmission(LedgerFilterState.NEW)
+
+        assertEquals("no ledger rows exist, so every episode is undecided", 9_500, size)
+        assertTrue("9,500 undecided episodes took ${millis}ms", millis < WHOLE_LIBRARY_BUDGET_MS)
+    }
 
     private companion object {
         /** Generous by design — see the class KDoc. Measured at well under a tenth of this. */

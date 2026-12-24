@@ -2,6 +2,8 @@
 
 package net.drehtuer.podsilo.core.download
 
+import java.io.File
+import java.nio.file.Files
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import org.junit.Assert.assertEquals
@@ -9,8 +11,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
-import java.io.File
-import java.nio.file.Files
 
 class AudioTagWriterTest {
     private val writer = AudioTagWriter()
@@ -101,12 +101,11 @@ class AudioTagWriterTest {
         assertNull(file.embeddedArtwork())
     }
 
-    private fun tagData() =
-        AudioTagData(
-            title = "Warum Hamburg immer regnet",
-            artist = "Der Podcast",
-            album = "Der Podcast",
-        )
+    private fun tagData() = AudioTagData(
+        title = "Warum Hamburg immer regnet",
+        artist = "Der Podcast",
+        album = "Der Podcast",
+    )
 
     @Test
     fun `keeping the file's own artwork is a clean Success, not a reported skip`() {

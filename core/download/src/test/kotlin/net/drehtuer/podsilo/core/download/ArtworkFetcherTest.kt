@@ -34,10 +34,9 @@ class ArtworkFetcherTest {
     @After
     fun tearDown() = server.shutdown()
 
-    private fun image(bytes: ByteArray = jpeg) =
-        MockResponse()
-            .setHeader("Content-Type", "image/jpeg")
-            .setBody(Buffer().write(bytes))
+    private fun image(bytes: ByteArray = jpeg) = MockResponse()
+        .setHeader("Content-Type", "image/jpeg")
+        .setBody(Buffer().write(bytes))
 
     @Test
     fun `the episode's own artwork wins over the podcast's`() {

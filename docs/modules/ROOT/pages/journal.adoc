@@ -7144,3 +7144,27 @@ check over the rendered pages this PR touches found three more in older text (`d
 the ktlint `+_errors.bin+` paragraph and `+PODSILO_DEBUG_*+`; `backlog.adoc`: the `run-podsilo` entry),
 left for a separate change. `SECURITY.md` now names `lint` in the checks a fix has to pass, as
 `dev-environment.adoc` does; CLAUDE.adoc §12 is still the author's call.
+
+== 2026-12-24 — Linter configuration shared with the other repositories
+
+`.editorconfig`, `.pre-commit-config.yaml`, `.yamllint` and `config/detekt/detekt.yml` are now written by
+https://github.com/drehtuer/ansible-github[ansible-github], with the same rules in every repository. Changes to them go
+there; an edit here is overwritten.
+
+* ktlint uses the `android_studio` style instead of `ktlint_official`, so `ktlintFormat` rewrote most Kotlin files. No
+behaviour changed.
+* The build no longer loads `detekt-formatting`, whose overlapping rules were already off (`dev-environment.adoc` §8.6).
+Its dependencies left the lock files.
+* yamllint's line limit of 120 columns is an error instead of a warning; three messages in `ci.yml` were split for it.
+* The review of the pull request asked whether the rewrite really was formatting only; the diff is too large for GitHub to
+show. A throwaway script compared the tokens of all 238 changed Kotlin files with the base, ignoring whitespace, trailing
+commas and import order: the only difference is the removed `detekt-formatting` block in `build.gradle.kts`. Ten raw strings
+in tests have a re-indented closing line, which `trimMargin()` or `trimIndent()` drops.
+* The first pass missed two paragraphs in `dev-environment.adoc` that still described the old yamllint configuration (length
+as a warning, `ignore-from-file: .gitignore`). They are corrected.
+* CLAUDE.md §8 asked for "Kotlin official style", which the shared configuration contradicts. The author chose to amend §8
+rather than override the style for this repository.
+* Splitting the three messages introduced a bug that green CI could not show, and the review found it: `message+=` is bash,
+but `build` is a container job, whose steps run under `sh`, which is dash in that image. Each sits on an error path, so an
+undecodable keystore secret would have failed the build instead of warning. They use the POSIX form now, and each error
+path was run in the CI image.

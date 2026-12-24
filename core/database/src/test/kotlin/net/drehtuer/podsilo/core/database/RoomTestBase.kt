@@ -37,56 +37,44 @@ abstract class RoomTestBase {
         db.close()
     }
 
-    protected fun feed(
-        url: String,
-        title: String = url,
-        firstSeenAt: Long = 0,
-    ): Feed =
-        Feed(
-            url = url,
-            title = title,
-            imageUrl = null,
-            firstSeenAt = firstSeenAt,
-            lastRefreshedAt = null,
-            httpEtag = null,
-            httpLastModified = null,
-        )
+    protected fun feed(url: String, title: String = url, firstSeenAt: Long = 0): Feed = Feed(
+        url = url,
+        title = title,
+        imageUrl = null,
+        firstSeenAt = firstSeenAt,
+        lastRefreshedAt = null,
+        httpEtag = null,
+        httpLastModified = null,
+    )
 
     // guid is null and enclosureUrl == key throughout these tests (episodeKey = guid ?: enclosureUrl,
     // so key doubles as the enclosure URL); kept off the parameter list to stay readable.
-    protected fun episode(
-        key: String,
-        feedUrl: String,
-        title: String = key,
-        pubDate: Long? = null,
-    ): Episode =
-        Episode(
-            episodeKey = key,
-            feedUrl = feedUrl,
-            guid = null,
-            enclosureUrl = key,
-            title = title,
-            description = null,
-            pubDate = pubDate,
-            durationMs = null,
-        )
+    protected fun episode(key: String, feedUrl: String, title: String = key, pubDate: Long? = null): Episode = Episode(
+        episodeKey = key,
+        feedUrl = feedUrl,
+        guid = null,
+        enclosureUrl = key,
+        title = title,
+        description = null,
+        pubDate = pubDate,
+        durationMs = null,
+    )
 
     protected fun ledgerRow(
         key: String,
         feedUrl: String,
         state: LedgerState,
         syncedToServer: Boolean = false,
-    ): EpisodeLedgerRow =
-        EpisodeLedgerRow(
-            episodeKey = key,
-            feedUrl = feedUrl,
-            enclosureUrl = key,
-            state = state,
-            actionedAt = 0,
-            syncedToServer = syncedToServer,
-            attempts = 0,
-            lastError = null,
-            writtenFileName = null,
-            durationSeconds = null,
-        )
+    ): EpisodeLedgerRow = EpisodeLedgerRow(
+        episodeKey = key,
+        feedUrl = feedUrl,
+        enclosureUrl = key,
+        state = state,
+        actionedAt = 0,
+        syncedToServer = syncedToServer,
+        attempts = 0,
+        lastError = null,
+        writtenFileName = null,
+        durationSeconds = null,
+    )
 }

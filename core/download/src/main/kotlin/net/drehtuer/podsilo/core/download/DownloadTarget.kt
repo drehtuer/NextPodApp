@@ -40,11 +40,7 @@ interface DownloadTarget {
      * one exists — a retry reuses the name the ledger recorded, and must replace its own partial
      * predecessor rather than create `… (2)`.
      */
-    suspend fun deliver(
-        folder: String,
-        fileName: String,
-        source: File,
-    ): Result<Unit>
+    suspend fun deliver(folder: String, fileName: String, source: File): Result<Unit>
 
     /**
      * Free space on the volume the download folder lives on, or `null` when it cannot be
@@ -60,6 +56,4 @@ interface DownloadTarget {
 }
 
 /** Raised when the SAF grant is gone (revoked, card removed, app data cleared) — the user must re-pick the folder. */
-class DownloadFolderUnavailableException(
-    message: String,
-) : Exception(message)
+class DownloadFolderUnavailableException(message: String) : Exception(message)

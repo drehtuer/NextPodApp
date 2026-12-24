@@ -2,6 +2,8 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.io.IOException
+import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
@@ -21,8 +23,6 @@ import net.drehtuer.podsilo.core.model.port.LogCategory
 import net.drehtuer.podsilo.core.model.port.LogRepository
 import net.drehtuer.podsilo.core.model.port.NewLogEntry
 import net.drehtuer.podsilo.core.model.port.SyncStateRepository
-import java.io.IOException
-import java.time.Clock
 
 /**
  * How far back the `since` cursor is rewound on every pull, in seconds — **one day**.
@@ -95,10 +95,7 @@ private const val MILLIS_PER_SECOND = 1000L
  * The second half exists because a 2xx is not proof the server kept anything — see
  * [SyncOrchestrator.reportActionsTheServerDidNotKeep], which is the only caller that needs it.
  */
-private data class PushResult(
-    val failure: SyncOutcome?,
-    val accepted: List<EpisodeLedgerRow>,
-)
+private data class PushResult(val failure: SyncOutcome?, val accepted: List<EpisodeLedgerRow>)
 
 /**
  * The one place a [GpodderFailure] becomes words a person reads. Short noun phrases rather than
@@ -108,15 +105,14 @@ private data class PushResult(
  * Neither half ever contains a URL or a header: `UI.adoc` §11 puts the technical detail in the
  * entry's collapsed half, and that half is the exception's own message.
  */
-private fun GpodderFailure.reason(): String =
-    when (this) {
-        GpodderFailure.UNAUTHORIZED -> "Nextcloud rejected the stored app password"
-        GpodderFailure.SERVER_ERROR -> "the server reported an error"
-        GpodderFailure.REJECTED -> "the server refused the request"
-        GpodderFailure.UNREACHABLE -> "the server could not be reached"
-        GpodderFailure.TIMED_OUT -> "the server did not answer in time"
-        GpodderFailure.MALFORMED -> "the server's answer could not be read"
-    }
+private fun GpodderFailure.reason(): String = when (this) {
+    GpodderFailure.UNAUTHORIZED -> "Nextcloud rejected the stored app password"
+    GpodderFailure.SERVER_ERROR -> "the server reported an error"
+    GpodderFailure.REJECTED -> "the server refused the request"
+    GpodderFailure.UNREACHABLE -> "the server could not be reached"
+    GpodderFailure.TIMED_OUT -> "the server did not answer in time"
+    GpodderFailure.MALFORMED -> "the server's answer could not be read"
+}
 
 /** The [reason] of a failure that may not be a [GpodderException] at all — `null` when it is not one. */
 private fun Throwable.reasonOrNull(): String? = (this as? GpodderException)?.failure?.reason()
@@ -129,12 +125,11 @@ private fun Throwable.retryable(): Boolean = (this as? GpodderException)?.failur
  * than the shared frame, because it is the only failure here the user can do something about, and
  * naming the *something* is the difference between an error and an instruction.
  */
-private fun GpodderException.plainMessage(): String =
-    if (failure == GpodderFailure.UNAUTHORIZED) {
-        "Nextcloud rejected the stored app password. Connect the account again in Settings."
-    } else {
-        "Sync with Nextcloud failed: ${failure.reason()}."
-    }
+private fun GpodderException.plainMessage(): String = if (failure == GpodderFailure.UNAUTHORIZED) {
+    "Nextcloud rejected the stored app password. Connect the account again in Settings."
+} else {
+    "Sync with Nextcloud failed: ${failure.reason()}."
+}
 
 /**
  * Runs one full sync pass in the exact order CLAUDE.md section 5 mandates: pull subscriptions
@@ -161,19 +156,18 @@ class SyncOrchestrator(
     private val logRepository: LogRepository,
     private val clock: Clock = Clock.systemUTC(),
 ) {
-    suspend fun sync(): SyncOutcome =
-        guarded {
-            pullSubscriptions()
-            val push = pushUnsyncedLedgerRows()
-            if (push.failure != null) {
-                push.failure
-            } else {
-                // The pull is handed what the push just sent, because the pull's own answer is what
-                // proves the server kept it -- see [reportActionsTheServerDidNotKeep].
-                pullAndReconcileEpisodeActions(pushed = push.accepted)
-                SyncOutcome.Success
-            }
+    suspend fun sync(): SyncOutcome = guarded {
+        pullSubscriptions()
+        val push = pushUnsyncedLedgerRows()
+        if (push.failure != null) {
+            push.failure
+        } else {
+            // The pull is handed what the push just sent, because the pull's own answer is what
+            // proves the server kept it -- see [reportActionsTheServerDidNotKeep].
+            pullAndReconcileEpisodeActions(pushed = push.accepted)
+            SyncOutcome.Success
         }
+    }
 
     /**
      * *Apply Nextcloud's state here* — the ordinary pull, run over the **whole** action log rather
@@ -189,12 +183,11 @@ class SyncOrchestrator(
      * CLAUDE.md §5 warns that `since = 0` is unbounded and must not be the normal path. It is fine
      * once, on a button press, which is why it lives here and not in [sync].
      */
-    suspend fun forcePull(): SyncOutcome =
-        guarded {
-            pullSubscriptions()
-            pullAndReconcileEpisodeActions(since = FULL_HISTORY)
-            SyncOutcome.Success
-        }
+    suspend fun forcePull(): SyncOutcome = guarded {
+        pullSubscriptions()
+        pullAndReconcileEpisodeActions(since = FULL_HISTORY)
+        SyncOutcome.Success
+    }
 
     /**
      * *Send this device's state to Nextcloud* — re-posts **every** ledger row that maps to an action,
@@ -206,11 +199,10 @@ class SyncOrchestrator(
      * a download recorded before `decisions/0023` sent `DOWNLOAD` alone, which Nextcloud
      * discards, and its row is already `syncedToServer = true` so no ordinary pass will retry it.
      */
-    suspend fun forcePush(): SyncOutcome =
-        guarded {
-            val rows = episodeLedgerRepository.observe(LedgerFilter(state = LedgerFilterState.ALL)).first()
-            pushRows(rows).failure ?: SyncOutcome.Success
-        }
+    suspend fun forcePush(): SyncOutcome = guarded {
+        val rows = episodeLedgerRepository.observe(LedgerFilter(state = LedgerFilterState.ALL)).first()
+        pushRows(rows).failure ?: SyncOutcome.Success
+    }
 
     /**
      * The failure classification every pass shares.
@@ -226,34 +218,33 @@ class SyncOrchestrator(
      * deliberate and local: one classification boundary for a sequence of steps that must stop at
      * the first failure, instead of threading a `Result` through each of them.
      */
-    private suspend inline fun guarded(block: () -> SyncOutcome): SyncOutcome =
-        try {
-            block()
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (gpodder: GpodderException) {
-            record(message = gpodder.plainMessage(), failure = gpodder)
-            val why = gpodder.message ?: "GPodder request failed"
-            if (gpodder.failure.retryable) SyncOutcome.Retry(why) else SyncOutcome.Failure(why)
-        } catch (network: IOException) {
-            record(
-                message = "Sync with Nextcloud failed: the server could not be reached.",
-                failure = network,
-            )
-            SyncOutcome.Retry(network.message ?: "network error during sync")
-        } catch (
-            @Suppress("TooGenericExceptionCaught") unexpected: RuntimeException,
-        ) {
-            // Deliberately broad: this is the outermost boundary between "worth retrying" and "not"
-            // for the failures no port typed for us -- a repository write, a bug -- not a swallowed
-            // exception. Nothing that reaches here is retried, because nothing that reaches here is
-            // known to be transient.
-            record(
-                message = "Sync with Nextcloud failed.",
-                failure = unexpected,
-            )
-            SyncOutcome.Failure(unexpected.message ?: "unexpected error during sync")
-        }
+    private suspend inline fun guarded(block: () -> SyncOutcome): SyncOutcome = try {
+        block()
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (gpodder: GpodderException) {
+        record(message = gpodder.plainMessage(), failure = gpodder)
+        val why = gpodder.message ?: "GPodder request failed"
+        if (gpodder.failure.retryable) SyncOutcome.Retry(why) else SyncOutcome.Failure(why)
+    } catch (network: IOException) {
+        record(
+            message = "Sync with Nextcloud failed: the server could not be reached.",
+            failure = network,
+        )
+        SyncOutcome.Retry(network.message ?: "network error during sync")
+    } catch (
+        @Suppress("TooGenericExceptionCaught") unexpected: RuntimeException,
+    ) {
+        // Deliberately broad: this is the outermost boundary between "worth retrying" and "not"
+        // for the failures no port typed for us -- a repository write, a bug -- not a swallowed
+        // exception. Nothing that reaches here is retried, because nothing that reaches here is
+        // known to be transient.
+        record(
+            message = "Sync with Nextcloud failed.",
+            failure = unexpected,
+        )
+        SyncOutcome.Failure(unexpected.message ?: "unexpected error during sync")
+    }
 
     /**
      * Every failure ends up in the error log (S8) as well as in the returned [SyncOutcome], because
@@ -270,18 +261,15 @@ class SyncOrchestrator(
      * port carries a typed failure at all — it is the difference between S8's *Account* chip telling
      * the user to sign in again and a wall of indistinguishable sync errors.
      */
-    private suspend fun record(
-        message: String,
-        failure: Throwable,
-    ) {
+    private suspend fun record(message: String, failure: Throwable) {
         logRepository.record(
             NewLogEntry(
                 category =
-                    if ((failure as? GpodderException)?.failure == GpodderFailure.UNAUTHORIZED) {
-                        LogCategory.AUTH
-                    } else {
-                        LogCategory.SYNC
-                    },
+                if ((failure as? GpodderException)?.failure == GpodderFailure.UNAUTHORIZED) {
+                    LogCategory.AUTH
+                } else {
+                    LogCategory.SYNC
+                },
                 message = message,
                 detail = "${failure::class.simpleName}: ${failure.message}",
             ),
@@ -359,11 +347,11 @@ class SyncOrchestrator(
                 // a network blip.
                 record(
                     message =
-                        buildString {
-                            append("$remaining decision(s) could not be sent to Nextcloud")
-                            it.reasonOrNull()?.let { cause -> append(": ").append(cause) }
-                            append(". They are kept here and will be sent again.")
-                        },
+                    buildString {
+                        append("$remaining decision(s) could not be sent to Nextcloud")
+                        it.reasonOrNull()?.let { cause -> append(": ").append(cause) }
+                        append(". They are kept here and will be sent again.")
+                    },
                     failure = it,
                 )
                 val why = it.message ?: "failed to push episode actions"
@@ -443,19 +431,19 @@ class SyncOrchestrator(
                     category = LogCategory.SYNC,
                     feedUrl = feedUrl,
                     message =
-                        "Nextcloud accepted ${rows.size} decision(s) for this podcast but did not " +
-                            "keep them. They hold on this device; the episodes stay new in your " +
-                            "other clients.",
+                    "Nextcloud accepted ${rows.size} decision(s) for this podcast but did not " +
+                        "keep them. They hold on this device; the episodes stay new in your " +
+                        "other clients.",
                     // No URL, per `UI.adoc` section 11 -- and these are the feeds whose enclosure
                     // URLs carry a subscriber token, which is not a thing to write into a log.
                     detail =
-                        "Not returned by the pull that followed the push. The known cause is " +
-                            "nextcloud-gpodder discarding an episode action whose URLs exceed its " +
-                            "fixed-width columns while still answering 200 " +
-                            "(thrillfall/nextcloud-gpodder#81); longest enclosure URL here is " +
-                            "${rows.maxOf { it.enclosureUrl.length }} characters. Once the server " +
-                            "can store them, re-send with Settings > Send this device's state to " +
-                            "Nextcloud.",
+                    "Not returned by the pull that followed the push. The known cause is " +
+                        "nextcloud-gpodder discarding an episode action whose URLs exceed its " +
+                        "fixed-width columns while still answering 200 " +
+                        "(thrillfall/nextcloud-gpodder#81); longest enclosure URL here is " +
+                        "${rows.maxOf { it.enclosureUrl.length }} characters. Once the server " +
+                        "can store them, re-send with Settings > Send this device's state to " +
+                        "Nextcloud.",
                 ),
             )
         }

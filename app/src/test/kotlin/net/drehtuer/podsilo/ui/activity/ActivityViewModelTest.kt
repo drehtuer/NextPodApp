@@ -3,6 +3,9 @@
 package net.drehtuer.podsilo.ui.activity
 
 import app.cash.turbine.test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -49,9 +52,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 private const val FEED_URL = "https://example.org/feed.xml"
 
@@ -99,9 +99,9 @@ class ActivityViewModelTest {
                 feedRepository = feeds,
                 settingsRepository = settings,
                 connectivityMonitor =
-                    object : ConnectivityMonitor {
-                        override fun observe() = connectivity
-                    },
+                object : ConnectivityMonitor {
+                    override fun observe() = connectivity
+                },
                 folderStatus = { folder },
                 workMonitor = { work },
                 syncStatus = { MutableStateFlow(null) },
@@ -117,375 +117,352 @@ class ActivityViewModelTest {
         return vm
     }
 
-    private fun episode(key: String) =
-        Episode(
-            episodeKey = key,
-            feedUrl = FEED_URL,
-            guid = key,
-            enclosureUrl = "https://example.org/$key.mp3",
-            title = "Die Elbe von unten",
-            description = null,
-            pubDate = null,
-            durationMs = null,
-        )
-
-    private fun row(
-        key: String,
-        state: LedgerState,
-        writtenFileName: String? = null,
-        actionedAt: Long = 0,
-    ) = EpisodeLedgerRow(
+    private fun episode(key: String) = Episode(
         episodeKey = key,
         feedUrl = FEED_URL,
+        guid = key,
         enclosureUrl = "https://example.org/$key.mp3",
-        state = state,
-        actionedAt = actionedAt,
-        syncedToServer = false,
-        attempts = 0,
-        lastError = null,
-        writtenFileName = writtenFileName,
-        durationSeconds = null,
+        title = "Die Elbe von unten",
+        description = null,
+        pubDate = null,
+        durationMs = null,
     )
 
-    @Test
-    fun `the three groups come from the narrowed in-flight query`() =
-        runTest {
-            list.inFlight.value =
-                listOf(
-                    EpisodeListItem(episode("q"), row("q", LedgerState.QUEUED)),
-                    EpisodeListItem(episode("d"), row("d", LedgerState.DOWNLOADING)),
-                    EpisodeListItem(episode("f"), row("f", LedgerState.ERROR)),
-                )
-            work.value = DownloadWork(live = setOf("d"))
-            val vm = viewModel()
-            runCurrent()
+    private fun row(key: String, state: LedgerState, writtenFileName: String? = null, actionedAt: Long = 0) =
+        EpisodeLedgerRow(
+            episodeKey = key,
+            feedUrl = FEED_URL,
+            enclosureUrl = "https://example.org/$key.mp3",
+            state = state,
+            actionedAt = actionedAt,
+            syncedToServer = false,
+            attempts = 0,
+            lastError = null,
+            writtenFileName = writtenFileName,
+            durationSeconds = null,
+        )
 
-            val state = vm.state.value
-            assertEquals(listOf("q"), state.queued.map { it.episode.episodeKey })
-            assertEquals(listOf("d"), state.downloading.map { it.episodeKey })
-            assertEquals(listOf("f"), state.failed.map { it.episodeKey })
-        }
+    @Test
+    fun `the three groups come from the narrowed in-flight query`() = runTest {
+        list.inFlight.value =
+            listOf(
+                EpisodeListItem(episode("q"), row("q", LedgerState.QUEUED)),
+                EpisodeListItem(episode("d"), row("d", LedgerState.DOWNLOADING)),
+                EpisodeListItem(episode("f"), row("f", LedgerState.ERROR)),
+            )
+        work.value = DownloadWork(live = setOf("d"))
+        val vm = viewModel()
+        runCurrent()
+
+        val state = vm.state.value
+        assertEquals(listOf("q"), state.queued.map { it.episode.episodeKey })
+        assertEquals(listOf("d"), state.downloading.map { it.episodeKey })
+        assertEquals(listOf("f"), state.failed.map { it.episodeKey })
+    }
 
     /**
      * The headline symptom: a download appearing in S7 without a delay. A newly queued row reaches
      * the screen on the query's next emission, with no per-row episode lookup in between.
      */
     @Test
-    fun `a newly queued download appears without any further work`() =
-        runTest {
-            val vm = viewModel()
-            runCurrent()
-            assertTrue(
-                vm.state.value.queued
-                    .isEmpty(),
-            )
+    fun `a newly queued download appears without any further work`() = runTest {
+        val vm = viewModel()
+        runCurrent()
+        assertTrue(
+            vm.state.value.queued
+                .isEmpty(),
+        )
 
-            list.inFlight.value = listOf(EpisodeListItem(episode("q"), row("q", LedgerState.QUEUED)))
-            runCurrent()
+        list.inFlight.value = listOf(EpisodeListItem(episode("q"), row("q", LedgerState.QUEUED)))
+        runCurrent()
 
-            assertEquals(
-                listOf("q"),
-                vm.state.value.queued
-                    .map { it.episode.episodeKey },
-            )
-        }
+        assertEquals(
+            listOf("q"),
+            vm.state.value.queued
+                .map { it.episode.episodeKey },
+        )
+    }
 
     @Test
-    fun `live byte progress reaches the downloading row`() =
-        runTest {
-            list.inFlight.value = listOf(EpisodeListItem(episode("d"), row("d", LedgerState.DOWNLOADING)))
-            work.value =
-                DownloadWork(
-                    progress = mapOf("d" to DownloadProgress(bytesDownloaded = 24, totalBytes = 39)),
-                    live = setOf("d"),
-                )
-            val vm = viewModel()
-            runCurrent()
-
-            assertEquals(
-                61,
-                vm.state.value.downloading
-                    .single()
-                    .progress
-                    ?.percent,
+    fun `live byte progress reaches the downloading row`() = runTest {
+        list.inFlight.value = listOf(EpisodeListItem(episode("d"), row("d", LedgerState.DOWNLOADING)))
+        work.value =
+            DownloadWork(
+                progress = mapOf("d" to DownloadProgress(bytesDownloaded = 24, totalBytes = 39)),
+                live = setOf("d"),
             )
-        }
+        val vm = viewModel()
+        runCurrent()
+
+        assertEquals(
+            61,
+            vm.state.value.downloading
+                .single()
+                .progress
+                ?.percent,
+        )
+    }
 
     /** §7: after process death there is no live work, so the row must not draw a percentage. */
     @Test
-    fun `a downloading row with no live work shows no percentage`() =
-        runTest {
-            list.inFlight.value = listOf(EpisodeListItem(episode("d"), row("d", LedgerState.DOWNLOADING)))
-            val vm = viewModel()
-            runCurrent()
+    fun `a downloading row with no live work shows no percentage`() = runTest {
+        list.inFlight.value = listOf(EpisodeListItem(episode("d"), row("d", LedgerState.DOWNLOADING)))
+        val vm = viewModel()
+        runCurrent()
 
-            assertTrue(
-                vm.state.value.downloading
-                    .isEmpty(),
-            )
-            assertEquals(
-                listOf("d"),
-                vm.state.value.queued
-                    .map { it.episode.episodeKey },
-            )
-            assertNull(
-                vm.state.value.queued
-                    .single()
-                    .episode.progress,
-            )
-        }
+        assertTrue(
+            vm.state.value.downloading
+                .isEmpty(),
+        )
+        assertEquals(
+            listOf("d"),
+            vm.state.value.queued
+                .map { it.episode.episodeKey },
+        )
+        assertNull(
+            vm.state.value.queued
+                .single()
+                .episode.progress,
+        )
+    }
 
     @Test
-    fun `recently delivered and the outbox depth both come from their own queries`() =
-        runTest {
-            list.delivered.value = listOf(row("a", LedgerState.DOWNLOADED, writtenFileName = "a.mp3", actionedAt = 5))
-            list.unsyncedCount.value = 3
-            val vm = viewModel()
-            runCurrent()
+    fun `recently delivered and the outbox depth both come from their own queries`() = runTest {
+        list.delivered.value = listOf(row("a", LedgerState.DOWNLOADED, writtenFileName = "a.mp3", actionedAt = 5))
+        list.unsyncedCount.value = 3
+        val vm = viewModel()
+        runCurrent()
 
-            assertEquals(
-                listOf("a.mp3"),
-                vm.state.value.recent
-                    .map { it.fileName },
-            )
-            assertEquals(
-                "Der Podcast",
-                vm.state.value.recent
-                    .single()
-                    .folderLabel,
-            )
-            assertEquals(3, vm.state.value.sync.outboxDepth)
-        }
+        assertEquals(
+            listOf("a.mp3"),
+            vm.state.value.recent
+                .map { it.fileName },
+        )
+        assertEquals(
+            "Der Podcast",
+            vm.state.value.recent
+                .single()
+                .folderLabel,
+        )
+        assertEquals(3, vm.state.value.sync.outboxDepth)
+    }
 
     /**
      * Issue #90: the undo window closes after five seconds and the decision is then invisible, so a
      * mis-swipe cannot be found again. The group is the finding, and the button is the taking back.
      */
     @Test
-    fun `recent actions render newest first, in the user's words, and are bounded in SQL`() =
-        runTest {
-            episodes.seed(episode("played"))
-            episodes.seed(episode("downloaded"))
-            list.history.value =
-                listOf(
-                    EpisodeListItem(episode("played"), row("played", LedgerState.SKIPPED, actionedAt = 400)),
-                    EpisodeListItem(
-                        episode("downloaded"),
-                        row("downloaded", LedgerState.DOWNLOADED, writtenFileName = "d.mp3", actionedAt = 300),
-                    ),
-                )
-            val vm = viewModel()
-            runCurrent()
+    fun `recent actions render newest first, in the user's words, and are bounded in SQL`() = runTest {
+        episodes.seed(episode("played"))
+        episodes.seed(episode("downloaded"))
+        list.history.value =
+            listOf(
+                EpisodeListItem(episode("played"), row("played", LedgerState.SKIPPED, actionedAt = 400)),
+                EpisodeListItem(
+                    episode("downloaded"),
+                    row("downloaded", LedgerState.DOWNLOADED, writtenFileName = "d.mp3", actionedAt = 300),
+                ),
+            )
+        val vm = viewModel()
+        runCurrent()
 
-            val history = vm.state.value.history
-            assertEquals(listOf("played", "downloaded"), history.map { it.episodeKey })
-            assertEquals(listOf(LedgerState.SKIPPED, LedgerState.DOWNLOADED), history.map { it.state })
-            assertEquals("Der Podcast", history.first().feedTitle)
-            // The limit is the query's job, not a take() after the fact (issue #47's lesson).
-            assertEquals(50, list.historyLimit)
-        }
+        val history = vm.state.value.history
+        assertEquals(listOf("played", "downloaded"), history.map { it.episodeKey })
+        assertEquals(listOf(LedgerState.SKIPPED, LedgerState.DOWNLOADED), history.map { it.state })
+        assertEquals("Der Podcast", history.first().feedTitle)
+        // The limit is the query's job, not a take() after the fact (issue #47's lesson).
+        assertEquals(50, list.historyLimit)
+    }
 
     /** A decision already withdrawn offers no button — an affordance that does nothing is worse. */
     @Test
-    fun `an already unplayed row offers no mark-as-unplayed action`() =
-        runTest {
-            episodes.seed(episode("e1"))
-            list.history.value =
-                listOf(EpisodeListItem(episode("e1"), row("e1", LedgerState.UNPLAYED, actionedAt = 1)))
-            val vm = viewModel()
-            runCurrent()
+    fun `an already unplayed row offers no mark-as-unplayed action`() = runTest {
+        episodes.seed(episode("e1"))
+        list.history.value =
+            listOf(EpisodeListItem(episode("e1"), row("e1", LedgerState.UNPLAYED, actionedAt = 1)))
+        val vm = viewModel()
+        runCurrent()
 
-            assertFalse(
-                vm.state.value.history
-                    .single()
-                    .canMarkAsUnplayed,
-            )
-        }
+        assertFalse(
+            vm.state.value.history
+                .single()
+                .canMarkAsUnplayed,
+        )
+    }
 
     /**
      * The recovery itself. A new `UNPLAYED` row, never a deleted one (`decisions/0024`): the
      * ledger row is the dedup authority and has to outlive the decision it records.
      */
     @Test
-    fun `marking as unplayed from the history writes a new row and keeps the old one's file name`() =
-        runTest {
-            episodes.seed(episode("e1"))
-            triageLedger.upsert(row("e1", LedgerState.DOWNLOADED, writtenFileName = "e1.mp3", actionedAt = 1))
-            val vm = viewModel()
-            runCurrent()
+    fun `marking as unplayed from the history writes a new row and keeps the old one's file name`() = runTest {
+        episodes.seed(episode("e1"))
+        triageLedger.upsert(row("e1", LedgerState.DOWNLOADED, writtenFileName = "e1.mp3", actionedAt = 1))
+        val vm = viewModel()
+        runCurrent()
 
-            vm.onEvent(ActivityEvent.MarkAsUnplayedClicked("e1"))
-            runCurrent()
+        vm.onEvent(ActivityEvent.MarkAsUnplayedClicked("e1"))
+        runCurrent()
 
-            val written = triageLedger.get("e1")
-            assertEquals(LedgerState.UNPLAYED, written?.state)
-            assertNotNull("the row must survive the withdrawal", written)
-            // Kept, or a later re-download would write a second copy of a file already in the folder.
-            assertEquals("e1.mp3", written?.writtenFileName)
-            assertFalse("the withdrawal has to reach the server", written?.syncedToServer ?: true)
-        }
+        val written = triageLedger.get("e1")
+        assertEquals(LedgerState.UNPLAYED, written?.state)
+        assertNotNull("the row must survive the withdrawal", written)
+        // Kept, or a later re-download would write a second copy of a file already in the folder.
+        assertEquals("e1.mp3", written?.writtenFileName)
+        assertFalse("the withdrawal has to reach the server", written?.syncedToServer ?: true)
+    }
 
     /**
      * *Clear list* is a display cursor, not a deletion — those rows are what stop an episode being
      * downloaded twice (CLAUDE.md §11). Here that means it re-runs the query with a new `since`.
      */
     @Test
-    fun `clearing the delivered list moves the cursor and deletes nothing`() =
-        runTest {
-            list.delivered.value = listOf(row("a", LedgerState.DOWNLOADED, writtenFileName = "a.mp3"))
-            val vm = viewModel()
-            runCurrent()
+    fun `clearing the delivered list moves the cursor and deletes nothing`() = runTest {
+        list.delivered.value = listOf(row("a", LedgerState.DOWNLOADED, writtenFileName = "a.mp3"))
+        val vm = viewModel()
+        runCurrent()
 
-            vm.onEvent(ActivityEvent.ClearDeliveredClicked)
-            runCurrent()
+        vm.onEvent(ActivityEvent.ClearDeliveredClicked)
+        runCurrent()
 
-            assertEquals(clock.millis(), settings.deliveredClearedAt.value)
-            assertEquals(clock.millis(), list.deliveredSince)
-        }
+        assertEquals(clock.millis(), settings.deliveredClearedAt.value)
+        assertEquals(clock.millis(), list.deliveredSince)
+    }
 
     @Test
-    fun `Sync now asks for a pass when online and says so`() =
-        runTest {
-            val vm = viewModel()
-            runCurrent()
+    fun `Sync now asks for a pass when online and says so`() = runTest {
+        val vm = viewModel()
+        runCurrent()
 
-            vm.effect.test {
-                vm.onEvent(ActivityEvent.SyncNowClicked)
+        vm.effect.test {
+            vm.onEvent(ActivityEvent.SyncNowClicked)
 
-                assertEquals(ActivityEffect.ShowMessage("Syncing…"), awaitItem())
-            }
-            assertEquals(1, syncRequests)
+            assertEquals(ActivityEffect.ShowMessage("Syncing…"), awaitItem())
         }
+        assertEquals(1, syncRequests)
+    }
 
     /** UI.adoc §12.10: an offline tap says so instead of enqueueing a pass that waits for a network. */
     @Test
-    fun `Sync now offline says there is no network and asks for nothing`() =
-        runTest {
-            connectivity.value = Connectivity(online = false, metered = false)
-            val vm = viewModel()
-            runCurrent()
+    fun `Sync now offline says there is no network and asks for nothing`() = runTest {
+        connectivity.value = Connectivity(online = false, metered = false)
+        val vm = viewModel()
+        runCurrent()
 
-            vm.effect.test {
-                vm.onEvent(ActivityEvent.SyncNowClicked)
+        vm.effect.test {
+            vm.onEvent(ActivityEvent.SyncNowClicked)
 
-                assertEquals(ActivityEffect.ShowMessage("No network connection"), awaitItem())
-            }
-            assertEquals(0, syncRequests)
-            assertEquals(BlockedReason.OFFLINE, vm.state.value.sync.blockedReason)
-            assertFalse(vm.state.value.sync.canSyncNow)
+            assertEquals(ActivityEffect.ShowMessage("No network connection"), awaitItem())
         }
+        assertEquals(0, syncRequests)
+        assertEquals(BlockedReason.OFFLINE, vm.state.value.sync.blockedReason)
+        assertFalse(vm.state.value.sync.canSyncNow)
+    }
 
     @Test
-    fun `without an account the sync row is blocked as not configured, even online`() =
-        runTest {
-            settings.account.value = null
-            val vm = viewModel()
-            runCurrent()
+    fun `without an account the sync row is blocked as not configured, even online`() = runTest {
+        settings.account.value = null
+        val vm = viewModel()
+        runCurrent()
 
-            assertEquals(BlockedReason.NOT_CONFIGURED, vm.state.value.sync.blockedReason)
-            assertFalse(vm.state.value.sync.canSyncNow)
-        }
+        assertEquals(BlockedReason.NOT_CONFIGURED, vm.state.value.sync.blockedReason)
+        assertFalse(vm.state.value.sync.canSyncNow)
+    }
 
     @Test
-    fun `a queued row offline waits for a network, not for Wi-Fi`() =
-        runTest {
-            connectivity.value = Connectivity(online = false, metered = false)
-            list.inFlight.value = listOf(EpisodeListItem(episode("q"), row("q", LedgerState.QUEUED)))
-            val vm = viewModel()
-            runCurrent()
+    fun `a queued row offline waits for a network, not for Wi-Fi`() = runTest {
+        connectivity.value = Connectivity(online = false, metered = false)
+        list.inFlight.value = listOf(EpisodeListItem(episode("q"), row("q", LedgerState.QUEUED)))
+        val vm = viewModel()
+        runCurrent()
 
-            assertEquals(
-                WaitReason.NETWORK,
-                vm.state.value.queued
-                    .single()
-                    .reason,
-            )
-        }
+        assertEquals(
+            WaitReason.NETWORK,
+            vm.state.value.queued
+                .single()
+                .reason,
+        )
+    }
 
     /**
      * A retry is a re-decision (`decisions/0012` §3): a fresh `QUEUED` row with the attempt count
      * and error cleared, then the download is enqueued — not merely the work restarted.
      */
     @Test
-    fun `retry re-queues through the triage writer and then enqueues the download`() =
-        runTest {
-            episodes.seed(episode("f"))
-            triageLedger.upsert(row("f", LedgerState.ERROR).copy(attempts = 3, lastError = "connection reset"))
-            val vm = viewModel()
-            runCurrent()
+    fun `retry re-queues through the triage writer and then enqueues the download`() = runTest {
+        episodes.seed(episode("f"))
+        triageLedger.upsert(row("f", LedgerState.ERROR).copy(attempts = 3, lastError = "connection reset"))
+        val vm = viewModel()
+        runCurrent()
 
-            vm.onEvent(ActivityEvent.RetryClicked("f"))
-            runCurrent()
+        vm.onEvent(ActivityEvent.RetryClicked("f"))
+        runCurrent()
 
-            val written = triageLedger.get("f")
-            assertEquals(LedgerState.QUEUED, written?.state)
-            assertEquals(0, written?.attempts)
-            assertNull(written?.lastError)
-            assertEquals(listOf("f" to false), scheduler.enqueued)
-        }
+        val written = triageLedger.get("f")
+        assertEquals(LedgerState.QUEUED, written?.state)
+        assertEquals(0, written?.attempts)
+        assertNull(written?.lastError)
+        assertEquals(listOf("f" to false), scheduler.enqueued)
+    }
 
     @Test
-    fun `mark as played from a failed row writes SKIPPED and enqueues nothing`() =
-        runTest {
-            episodes.seed(episode("f"))
-            triageLedger.upsert(row("f", LedgerState.ERROR))
-            val vm = viewModel()
-            runCurrent()
+    fun `mark as played from a failed row writes SKIPPED and enqueues nothing`() = runTest {
+        episodes.seed(episode("f"))
+        triageLedger.upsert(row("f", LedgerState.ERROR))
+        val vm = viewModel()
+        runCurrent()
 
-            vm.onEvent(ActivityEvent.MarkAsPlayedClicked("f"))
-            runCurrent()
+        vm.onEvent(ActivityEvent.MarkAsPlayedClicked("f"))
+        runCurrent()
 
-            assertEquals(LedgerState.SKIPPED, triageLedger.get("f")?.state)
-            assertTrue(scheduler.enqueued.isEmpty())
-        }
+        assertEquals(LedgerState.SKIPPED, triageLedger.get("f")?.state)
+        assertTrue(scheduler.enqueued.isEmpty())
+    }
 
     /** An episode pruned from the cache since the row was drawn: nothing to write, nothing to crash. */
     @Test
-    fun `an action on an episode that no longer exists does nothing`() =
-        runTest {
-            val vm = viewModel()
-            runCurrent()
+    fun `an action on an episode that no longer exists does nothing`() = runTest {
+        val vm = viewModel()
+        runCurrent()
 
-            vm.onEvent(ActivityEvent.RetryClicked("gone"))
-            vm.onEvent(ActivityEvent.MarkAsPlayedClicked("gone"))
-            vm.onEvent(ActivityEvent.MarkAsUnplayedClicked("gone"))
-            runCurrent()
+        vm.onEvent(ActivityEvent.RetryClicked("gone"))
+        vm.onEvent(ActivityEvent.MarkAsPlayedClicked("gone"))
+        vm.onEvent(ActivityEvent.MarkAsUnplayedClicked("gone"))
+        runCurrent()
 
-            assertNull(triageLedger.get("gone"))
-            assertTrue(scheduler.enqueued.isEmpty())
-        }
-
-    @Test
-    fun `cancel goes to the scheduler and nowhere else`() =
-        runTest {
-            val vm = viewModel()
-            runCurrent()
-
-            vm.onEvent(ActivityEvent.CancelClicked("q"))
-
-            assertEquals(listOf("q"), scheduler.cancellations)
-        }
+        assertNull(triageLedger.get("gone"))
+        assertTrue(scheduler.enqueued.isEmpty())
+    }
 
     @Test
-    fun `navigation events become the matching effects`() =
-        runTest {
-            val vm = viewModel()
-            runCurrent()
+    fun `cancel goes to the scheduler and nowhere else`() = runTest {
+        val vm = viewModel()
+        runCurrent()
 
-            vm.effect.test {
-                vm.onEvent(ActivityEvent.RowClicked(FEED_URL, "e1"))
-                assertEquals(ActivityEffect.OpenEpisodeDetail("e1"), awaitItem())
+        vm.onEvent(ActivityEvent.CancelClicked("q"))
 
-                vm.onEvent(ActivityEvent.DetailsClicked("e1"))
-                assertEquals(ActivityEffect.OpenErrorLog, awaitItem())
+        assertEquals(listOf("q"), scheduler.cancellations)
+    }
 
-                vm.onEvent(ActivityEvent.ErrorLogClicked)
-                assertEquals(ActivityEffect.OpenErrorLog, awaitItem())
+    @Test
+    fun `navigation events become the matching effects`() = runTest {
+        val vm = viewModel()
+        runCurrent()
 
-                vm.onEvent(ActivityEvent.PausedBannerActionClicked)
-                assertEquals(ActivityEffect.ChooseFolder, awaitItem())
-            }
+        vm.effect.test {
+            vm.onEvent(ActivityEvent.RowClicked(FEED_URL, "e1"))
+            assertEquals(ActivityEffect.OpenEpisodeDetail("e1"), awaitItem())
+
+            vm.onEvent(ActivityEvent.DetailsClicked("e1"))
+            assertEquals(ActivityEffect.OpenErrorLog, awaitItem())
+
+            vm.onEvent(ActivityEvent.ErrorLogClicked)
+            assertEquals(ActivityEffect.OpenErrorLog, awaitItem())
+
+            vm.onEvent(ActivityEvent.PausedBannerActionClicked)
+            assertEquals(ActivityEffect.ChooseFolder, awaitItem())
         }
+    }
 }
 
 /** Records what the screen asked to be scheduled — never runs anything. */
@@ -495,10 +472,7 @@ private class RecordingActivityScheduler : EpisodeScheduler {
     /** Episode key and the `userRequested` flag, per enqueue. */
     val enqueued = mutableListOf<Pair<String, Boolean>>()
 
-    override fun enqueueDownload(
-        episodeKey: String,
-        userRequested: Boolean,
-    ) {
+    override fun enqueueDownload(episodeKey: String, userRequested: Boolean) {
         enqueued += episodeKey to userRequested
     }
 
@@ -540,10 +514,7 @@ private class FakeActivityListRepository : EpisodeListRepository {
         return history
     }
 
-    override fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerRow>> {
+    override fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerRow>> {
         deliveredSince = since
         return delivered.map { rows -> rows.filter { it.actionedAt > since }.take(limit) }
     }
@@ -565,10 +536,7 @@ private class FakeActivityEpisodeRepository : EpisodeRepository {
         episodes[episode.episodeKey] = episode
     }
 
-    override suspend fun replaceForFeed(
-        feedUrl: String,
-        episodes: List<Episode>,
-    ) = Unit
+    override suspend fun replaceForFeed(feedUrl: String, episodes: List<Episode>) = Unit
 
     override suspend fun get(episodeKey: String): Episode? = episodes[episodeKey]
 
@@ -594,10 +562,7 @@ private class FakeActivityFeedRepository : FeedRepository {
 
     override suspend fun replaceAll(feeds: List<Feed>) = Unit
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) = Unit
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) = Unit
 }
 
 /** Only the two settings S7 reads carry behaviour; the rest would fail loudly if it started using them. */

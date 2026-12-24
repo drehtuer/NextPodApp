@@ -29,9 +29,8 @@ private fun parseComponents(trimmed: String): List<Long>? {
     return if (numbers.contains(null)) null else numbers.filterNotNull()
 }
 
-private fun totalSeconds(numbers: List<Long>): Long =
-    when (numbers.size) {
-        1 -> numbers[0]
-        2 -> numbers[0] * SECONDS_PER_MINUTE + numbers[1]
-        else -> (numbers[0] * MINUTES_PER_HOUR + numbers[1]) * SECONDS_PER_MINUTE + numbers[2]
-    }
+private fun totalSeconds(numbers: List<Long>): Long = when (numbers.size) {
+    1 -> numbers[0]
+    2 -> numbers[0] * SECONDS_PER_MINUTE + numbers[1]
+    else -> (numbers[0] * MINUTES_PER_HOUR + numbers[1]) * SECONDS_PER_MINUTE + numbers[2]
+}

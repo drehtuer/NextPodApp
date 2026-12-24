@@ -48,11 +48,7 @@ interface LogDao {
         "UPDATE error_log SET occurrences = occurrences + 1, at = :at, detail = :detail " +
             "WHERE identity = :identity",
     )
-    suspend fun bumpExisting(
-        identity: String,
-        at: Long,
-        detail: String?,
-    ): Int
+    suspend fun bumpExisting(identity: String, at: Long, detail: String?): Int
 
     @Insert
     suspend fun insert(entry: LogEntryEntity)

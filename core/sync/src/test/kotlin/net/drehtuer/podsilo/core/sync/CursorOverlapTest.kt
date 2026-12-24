@@ -2,6 +2,9 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.SyncState
@@ -10,9 +13,6 @@ import net.drehtuer.podsilo.core.model.port.EpisodeActionPage
 import net.drehtuer.podsilo.core.model.port.EpisodeActionType
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Issue #60, step 4: **the `since` cursor compares two different clocks.**
@@ -30,35 +30,33 @@ class CursorOverlapTest {
     private val fixedClock: Clock = Clock.fixed(Instant.parse("2026-08-14T12:00:00Z"), ZoneOffset.UTC)
     private val oneDay = 24L * 60 * 60
 
-    private fun playedAt(timestamp: String) =
-        EpisodeAction(
-            podcast = "https://example.com/feed.xml",
-            episode = "https://example.com/ep.mp3",
-            guid = "guid-1",
-            action = EpisodeActionType.PLAY,
-            timestamp = timestamp,
-            started = 0,
-            position = 1_800,
-            total = 1_800,
-        )
+    private fun playedAt(timestamp: String) = EpisodeAction(
+        podcast = "https://example.com/feed.xml",
+        episode = "https://example.com/ep.mp3",
+        guid = "guid-1",
+        action = EpisodeActionType.PLAY,
+        timestamp = timestamp,
+        started = 0,
+        position = 1_800,
+        total = 1_800,
+    )
 
     @Test
-    fun `the cursor sent to the server is rewound by a day`() =
-        runBlocking {
-            val storedCursor = Instant.parse("2026-08-14T12:00:00Z").epochSecond
-            val client = FakeGpodderClient(episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = 0L))
+    fun `the cursor sent to the server is rewound by a day`() = runBlocking {
+        val storedCursor = Instant.parse("2026-08-14T12:00:00Z").epochSecond
+        val client = FakeGpodderClient(episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = 0L))
 
-            SyncOrchestrator(
-                FakeFeedRepository(),
-                FakeEpisodeLedgerRepository(),
-                FakeSyncStateRepository(SyncState(storedCursor, "device-a")),
-                client,
-                RecordingLogRepository(),
-                fixedClock,
-            ).sync()
+        SyncOrchestrator(
+            FakeFeedRepository(),
+            FakeEpisodeLedgerRepository(),
+            FakeSyncStateRepository(SyncState(storedCursor, "device-a")),
+            client,
+            RecordingLogRepository(),
+            fixedClock,
+        ).sync()
 
-            assertEquals(listOf(storedCursor - oneDay), client.fetchEpisodeActionsSinceValues)
-        }
+        assertEquals(listOf(storedCursor - oneDay), client.fetchEpisodeActionsSinceValues)
+    }
 
     /**
      * The case the whole step exists for: an action authored *before* the stored cursor. Without the
@@ -67,42 +65,40 @@ class CursorOverlapTest {
      * action is reconciled rather than dropped.
      */
     @Test
-    fun `an action authored before the stored cursor is still reconciled`() =
-        runBlocking {
-            val storedCursor = Instant.parse("2026-08-14T12:00:00Z").epochSecond
-            val ledger = FakeEpisodeLedgerRepository()
-            // Two hours older than the cursor — the shape a client with a lagging clock produces.
-            val late = playedAt("2026-08-14T10:00:00+00:00")
+    fun `an action authored before the stored cursor is still reconciled`() = runBlocking {
+        val storedCursor = Instant.parse("2026-08-14T12:00:00Z").epochSecond
+        val ledger = FakeEpisodeLedgerRepository()
+        // Two hours older than the cursor — the shape a client with a lagging clock produces.
+        val late = playedAt("2026-08-14T10:00:00+00:00")
 
-            SyncOrchestrator(
-                FakeFeedRepository(),
-                ledger,
-                FakeSyncStateRepository(SyncState(storedCursor, "device-a")),
-                FakeGpodderClient(episodeActionsPage = EpisodeActionPage(listOf(late), timestamp = storedCursor)),
-                RecordingLogRepository(),
-                fixedClock,
-            ).sync()
+        SyncOrchestrator(
+            FakeFeedRepository(),
+            ledger,
+            FakeSyncStateRepository(SyncState(storedCursor, "device-a")),
+            FakeGpodderClient(episodeActionsPage = EpisodeActionPage(listOf(late), timestamp = storedCursor)),
+            RecordingLogRepository(),
+            fixedClock,
+        ).sync()
 
-            assertEquals(LedgerState.HANDLED_REMOTELY, ledger.allRows.single().state)
-        }
+        assertEquals(LedgerState.HANDLED_REMOTELY, ledger.allRows.single().state)
+    }
 
     /** A fresh install asks for everything; rewinding must not produce a negative `since`. */
     @Test
-    fun `a zero cursor stays zero rather than going negative`() =
-        runBlocking {
-            val client = FakeGpodderClient(episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = 0L))
+    fun `a zero cursor stays zero rather than going negative`() = runBlocking {
+        val client = FakeGpodderClient(episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = 0L))
 
-            SyncOrchestrator(
-                FakeFeedRepository(),
-                FakeEpisodeLedgerRepository(),
-                FakeSyncStateRepository(SyncState(0L, "device-a")),
-                client,
-                RecordingLogRepository(),
-                fixedClock,
-            ).sync()
+        SyncOrchestrator(
+            FakeFeedRepository(),
+            FakeEpisodeLedgerRepository(),
+            FakeSyncStateRepository(SyncState(0L, "device-a")),
+            client,
+            RecordingLogRepository(),
+            fixedClock,
+        ).sync()
 
-            assertEquals(listOf(0L), client.fetchEpisodeActionsSinceValues)
-        }
+        assertEquals(listOf(0L), client.fetchEpisodeActionsSinceValues)
+    }
 
     /**
      * The overlap is only ever applied to what we *send*. What we persist stays the server's own
@@ -110,20 +106,19 @@ class CursorOverlapTest {
      * locally, and rewinding the stored cursor would compound a day per pass.
      */
     @Test
-    fun `the stored cursor is the server's value, not the rewound one`() =
-        runBlocking {
-            val syncState = FakeSyncStateRepository(SyncState(1_000_000L, "device-a"))
-            val serverTimestamp = 2_000_000L
+    fun `the stored cursor is the server's value, not the rewound one`() = runBlocking {
+        val syncState = FakeSyncStateRepository(SyncState(1_000_000L, "device-a"))
+        val serverTimestamp = 2_000_000L
 
-            SyncOrchestrator(
-                FakeFeedRepository(),
-                FakeEpisodeLedgerRepository(),
-                syncState,
-                FakeGpodderClient(episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = serverTimestamp)),
-                RecordingLogRepository(),
-                fixedClock,
-            ).sync()
+        SyncOrchestrator(
+            FakeFeedRepository(),
+            FakeEpisodeLedgerRepository(),
+            syncState,
+            FakeGpodderClient(episodeActionsPage = EpisodeActionPage(emptyList(), timestamp = serverTimestamp)),
+            RecordingLogRepository(),
+            fixedClock,
+        ).sync()
 
-            assertEquals(serverTimestamp, syncState.current.lastEpisodeActionSyncTs)
-        }
+        assertEquals(serverTimestamp, syncState.current.lastEpisodeActionSyncTs)
+    }
 }

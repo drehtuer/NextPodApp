@@ -2,12 +2,12 @@
 
 package net.drehtuer.podsilo.feature.episodes
 
+import java.time.Clock
 import net.drehtuer.podsilo.core.model.Episode
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.port.EpisodeLedgerRepository
 import net.drehtuer.podsilo.core.model.port.SyncTrigger
-import java.time.Clock
 
 private const val MILLIS_PER_SECOND = 1_000
 
@@ -113,11 +113,7 @@ class TriageWriter(
         )
     }
 
-    private fun Episode.toRow(
-        state: LedgerState,
-        now: Long,
-        writtenFileName: String?,
-    ): EpisodeLedgerRow =
+    private fun Episode.toRow(state: LedgerState, now: Long, writtenFileName: String?): EpisodeLedgerRow =
         EpisodeLedgerRow(
             episodeKey = episodeKey,
             feedUrl = feedUrl,

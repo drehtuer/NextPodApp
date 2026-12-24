@@ -22,10 +22,7 @@ import net.drehtuer.podsilo.feature.settings.SettingsViewModel
  * routes rather than the sum of every screen's wiring.
  */
 @Composable
-internal fun SettingsDestination(
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+internal fun SettingsDestination(factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<SettingsViewModel>(factory = factory.settings())
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -56,10 +53,7 @@ internal fun SettingsDestination(
 }
 
 @Composable
-internal fun ConnectDestination(
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+internal fun ConnectDestination(factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<ConnectViewModel>(factory = factory.connect())
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -82,10 +76,7 @@ internal fun ConnectDestination(
 }
 
 @Composable
-internal fun NamingDestination(
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+internal fun NamingDestination(factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<NamingViewModel>(factory = factory.naming())
     val state by viewModel.state.collectAsStateWithLifecycle()
 

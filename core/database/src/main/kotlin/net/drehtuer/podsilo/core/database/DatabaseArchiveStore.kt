@@ -6,6 +6,12 @@ import android.content.Context
 import android.net.Uri
 import androidx.room.Room
 import androidx.room.withTransaction
+import java.io.File
+import java.io.IOException
+import java.util.Properties
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -13,12 +19,6 @@ import net.drehtuer.podsilo.core.model.port.ArchiveContents
 import net.drehtuer.podsilo.core.model.port.ArchiveFailure
 import net.drehtuer.podsilo.core.model.port.ArchiveOutcome
 import net.drehtuer.podsilo.core.model.port.DatabaseArchive
-import java.io.File
-import java.io.IOException
-import java.util.Properties
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
-import java.util.zip.ZipOutputStream
 
 /** Bumped only if the *layout of the zip* changes — not when the database schema does. */
 private const val ARCHIVE_FORMAT_VERSION = 1
@@ -68,49 +68,46 @@ class DatabaseArchiveStore(
     // for one call site (CLAUDE.md §8 asks for injectable dispatchers, not a dispatcher module).
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : DatabaseArchive {
-    override suspend fun exportTo(destinationUri: String): ArchiveOutcome =
-        withContext(ioDispatcher) {
-            try {
-                val contents = currentContents()
-                checkpointWal()
-                writeArchive(Uri.parse(destinationUri), contents)
-                ArchiveOutcome.Exported(contents)
-            } catch (e: IOException) {
-                ArchiveOutcome.Failed(ArchiveFailure.WRITE_FAILED, e.message)
-            } catch (
-                @Suppress("TooGenericExceptionCaught") e: Exception,
-            ) {
-                // SAF throws SecurityException for a revoked grant and IllegalArgumentException for
-                // a malformed URI, neither of which is an IOException. A backup that cannot be
-                // written must report that, not crash the settings screen.
-                ArchiveOutcome.Failed(ArchiveFailure.WRITE_FAILED, e.message)
-            }
+    override suspend fun exportTo(destinationUri: String): ArchiveOutcome = withContext(ioDispatcher) {
+        try {
+            val contents = currentContents()
+            checkpointWal()
+            writeArchive(Uri.parse(destinationUri), contents)
+            ArchiveOutcome.Exported(contents)
+        } catch (e: IOException) {
+            ArchiveOutcome.Failed(ArchiveFailure.WRITE_FAILED, e.message)
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            // SAF throws SecurityException for a revoked grant and IllegalArgumentException for
+            // a malformed URI, neither of which is an IOException. A backup that cannot be
+            // written must report that, not crash the settings screen.
+            ArchiveOutcome.Failed(ArchiveFailure.WRITE_FAILED, e.message)
         }
+    }
 
-    override suspend fun importFrom(sourceUri: String): ArchiveOutcome =
-        withContext(ioDispatcher) {
-            val staged = File.createTempFile("podsilo-restore", ".db", context.cacheDir)
-            try {
-                when (val extracted = extract(Uri.parse(sourceUri), staged)) {
-                    is Extracted.Failure -> ArchiveOutcome.Failed(extracted.reason, extracted.detail)
-                    is Extracted.Manifest -> restore(staged, extracted)
-                }
-            } catch (
-                @Suppress("TooGenericExceptionCaught") e: Exception,
-            ) {
-                ArchiveOutcome.Failed(ArchiveFailure.UNREADABLE, e.message)
-            } finally {
-                // Room leaves -wal/-shm beside the staged file; all three are ours to remove.
-                staged.parentFile?.listFiles { f -> f.name.startsWith(staged.name) }?.forEach { it.delete() }
+    override suspend fun importFrom(sourceUri: String): ArchiveOutcome = withContext(ioDispatcher) {
+        val staged = File.createTempFile("podsilo-restore", ".db", context.cacheDir)
+        try {
+            when (val extracted = extract(Uri.parse(sourceUri), staged)) {
+                is Extracted.Failure -> ArchiveOutcome.Failed(extracted.reason, extracted.detail)
+                is Extracted.Manifest -> restore(staged, extracted)
             }
+        } catch (
+            @Suppress("TooGenericExceptionCaught") e: Exception,
+        ) {
+            ArchiveOutcome.Failed(ArchiveFailure.UNREADABLE, e.message)
+        } finally {
+            // Room leaves -wal/-shm beside the staged file; all three are ours to remove.
+            staged.parentFile?.listFiles { f -> f.name.startsWith(staged.name) }?.forEach { it.delete() }
         }
+    }
 
-    private suspend fun currentContents(): ArchiveContents =
-        ArchiveContents(
-            feeds = database.feedDao().count(),
-            episodes = database.episodeDao().count(),
-            ledgerRows = database.episodeLedgerDao().count(),
-        )
+    private suspend fun currentContents(): ArchiveContents = ArchiveContents(
+        feeds = database.feedDao().count(),
+        episodes = database.episodeDao().count(),
+        ledgerRows = database.episodeLedgerDao().count(),
+    )
 
     /**
      * Folds the write-ahead log back into the main file before it is copied.
@@ -126,10 +123,7 @@ class DatabaseArchiveStore(
             .use { it.moveToFirst() }
     }
 
-    private fun writeArchive(
-        destination: Uri,
-        contents: ArchiveContents,
-    ) {
+    private fun writeArchive(destination: Uri, contents: ArchiveContents) {
         val dbFile = context.getDatabasePath(PodsiloDatabase.DATABASE_NAME)
         val output =
             context.contentResolver.openOutputStream(destination)
@@ -173,10 +167,7 @@ class DatabaseArchiveStore(
      * what makes this safe against a zip-slip: no entry name ever reaches the filesystem, so a
      * crafted `../../` path has nothing to act on.
      */
-    private fun extract(
-        source: Uri,
-        staged: File,
-    ): Extracted {
+    private fun extract(source: Uri, staged: File): Extracted {
         val input =
             context.contentResolver.openInputStream(source)
                 ?: return Extracted.Failure(ArchiveFailure.UNREADABLE, "the picked file could not be opened")
@@ -206,10 +197,7 @@ class DatabaseArchiveStore(
      * Opens [staged] as a second Room database — which is what runs any missing migrations on an
      * older archive — and copies every table into the live one inside a single transaction.
      */
-    private suspend fun restore(
-        staged: File,
-        manifest: Extracted.Manifest,
-    ): ArchiveOutcome {
+    private suspend fun restore(staged: File, manifest: Extracted.Manifest): ArchiveOutcome {
         val archived =
             Room
                 .databaseBuilder(context, PodsiloDatabase::class.java, staged.absolutePath)
@@ -254,9 +242,7 @@ class DatabaseArchiveStore(
     }
 
     private sealed interface Extracted {
-        data class Manifest(
-            val properties: Properties,
-        ) : Extracted {
+        data class Manifest(val properties: Properties) : Extracted {
             fun describe(): String = "archive format ${properties.getProperty(KEY_FORMAT)}"
 
             /**
@@ -287,10 +273,7 @@ class DatabaseArchiveStore(
             private fun count(key: String): Int = properties.getProperty(key)?.toIntOrNull() ?: -1
         }
 
-        data class Failure(
-            val reason: ArchiveFailure,
-            val detail: String?,
-        ) : Extracted
+        data class Failure(val reason: ArchiveFailure, val detail: String?) : Extracted
     }
 }
 
@@ -302,10 +285,7 @@ class DatabaseArchiveStore(
  * entry names are matched **exactly**: no entry name from the archive ever reaches the filesystem,
  * so a crafted `../../` path has nothing to act on.
  */
-private fun unzipInto(
-    input: java.io.InputStream,
-    staged: File,
-): Properties? {
+private fun unzipInto(input: java.io.InputStream, staged: File): Properties? {
     ZipInputStream(input.buffered()).use { zip -> return zip.readKnownEntries(staged) }
 }
 

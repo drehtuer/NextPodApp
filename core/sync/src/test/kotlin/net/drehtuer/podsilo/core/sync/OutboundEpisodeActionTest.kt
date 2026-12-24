@@ -2,6 +2,7 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.time.Instant
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.port.EpisodeActionType
@@ -9,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Instant
 
 class OutboundEpisodeActionTest {
     private fun row(

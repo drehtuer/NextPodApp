@@ -2,6 +2,9 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.port.EpisodeAction
@@ -9,9 +12,6 @@ import net.drehtuer.podsilo.core.model.port.EpisodeActionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * Issue #60, step 3b: **a remote *mark as unread* must not be read as "handled elsewhere".**
@@ -27,11 +27,7 @@ import java.time.ZoneOffset
 class UnreadReadingTest {
     private val fixedClock: Clock = Clock.fixed(Instant.parse("2026-08-14T00:00:00Z"), ZoneOffset.UTC)
 
-    private fun play(
-        guid: String,
-        position: Int?,
-        total: Int?,
-    ) = EpisodeAction(
+    private fun play(guid: String, position: Int?, total: Int?) = EpisodeAction(
         podcast = "https://feeds.acast.com/public/shows/6654ee607d5431001308bb90",
         episode = "https://sphinx.acast.com/p/open/s/$guid/media.mp3",
         guid = guid,
@@ -42,10 +38,7 @@ class UnreadReadingTest {
         total = total,
     )
 
-    private fun localRow(
-        episodeKey: String,
-        state: LedgerState,
-    ) = EpisodeLedgerRow(
+    private fun localRow(episodeKey: String, state: LedgerState) = EpisodeLedgerRow(
         episodeKey = episodeKey,
         feedUrl = "https://feeds.acast.com/public/shows/6654ee607d5431001308bb90",
         enclosureUrl = "https://sphinx.acast.com/p/open/s/$episodeKey/media.mp3",

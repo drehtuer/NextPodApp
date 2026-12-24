@@ -39,16 +39,14 @@ class SafDownloadTargetTest {
     }
 
     @Test
-    fun `with no folder chosen every operation fails as a value`() =
-        runBlocking {
-            assertUnusable(target(folderUri = null))
-        }
+    fun `with no folder chosen every operation fails as a value`() = runBlocking {
+        assertUnusable(target(folderUri = null))
+    }
 
     @Test
-    fun `a stored folder whose provider no longer answers is unavailable, not a crash`() =
-        runBlocking {
-            // What a pulled SD card or a revoked grant looks like from here: the URI survives in
-            // settings, but nothing behind it says it is a writable directory.
-            assertUnusable(target("content://com.android.externalstorage.documents/tree/primary%3APodcasts"))
-        }
+    fun `a stored folder whose provider no longer answers is unavailable, not a crash`() = runBlocking {
+        // What a pulled SD card or a revoked grant looks like from here: the URI survives in
+        // settings, but nothing behind it says it is a writable directory.
+        assertUnusable(target("content://com.android.externalstorage.documents/tree/primary%3APodcasts"))
+    }
 }

@@ -19,9 +19,8 @@ import net.drehtuer.podsilo.core.model.port.LedgerFilter
  * Ignores [LedgerFilter] entirely -- resolving the UI-facing NEW/backlog join is Room's job
  * (`:core:database`, Tier 4), and `SyncOrchestrator` only ever reads the full ledger via `ALL`.
  */
-class FakeEpisodeLedgerRepository(
-    initial: List<EpisodeLedgerRow> = emptyList(),
-) : EpisodeLedgerRepository,
+class FakeEpisodeLedgerRepository(initial: List<EpisodeLedgerRow> = emptyList()) :
+    EpisodeLedgerRepository,
     EpisodeListRepository {
     private val state = MutableStateFlow(initial.associateBy { it.episodeKey })
 
@@ -42,10 +41,8 @@ class FakeEpisodeLedgerRepository(
     /** S7's *recent actions* group (issue #90) is an `:app` screen; reconciliation never reads it. */
     override fun observeRecentActions(limit: Int): Flow<List<EpisodeListItem>> = flowOf(emptyList())
 
-    override fun observeRecentlyDelivered(
-        since: Long,
-        limit: Int,
-    ): Flow<List<EpisodeLedgerRow>> = MutableStateFlow(emptyList())
+    override fun observeRecentlyDelivered(since: Long, limit: Int): Flow<List<EpisodeLedgerRow>> =
+        MutableStateFlow(emptyList())
 
     override fun observeUnsyncedCount(): Flow<Int> = MutableStateFlow(0)
 

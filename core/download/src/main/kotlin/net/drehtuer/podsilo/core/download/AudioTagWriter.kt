@@ -2,11 +2,11 @@
 
 package net.drehtuer.podsilo.core.download
 
+import java.io.File
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import org.jaudiotagger.tag.Tag
 import org.jaudiotagger.tag.images.AndroidArtwork
-import java.io.File
 
 /**
  * The tag values CLAUDE.md section 6 specifies: title (cleaned episode title), artist/album (podcast
@@ -39,15 +39,10 @@ sealed interface TagWriteOutcome {
      *   artwork, or it already had its own. Reported rather than silent so "why has this episode no
      *   cover" is answerable — every other field's failure is visible here, and artwork's was not.
      */
-    data class PartialSuccess(
-        val skippedFields: List<FieldKey>,
-        val artworkSkipped: Boolean = false,
-    ) : TagWriteOutcome
+    data class PartialSuccess(val skippedFields: List<FieldKey>, val artworkSkipped: Boolean = false) : TagWriteOutcome
 
     /** The file couldn't be read as a supported audio container, or the tag write itself failed. */
-    data class Failure(
-        val reason: String,
-    ) : TagWriteOutcome
+    data class Failure(val reason: String) : TagWriteOutcome
 }
 
 /**
@@ -60,10 +55,7 @@ sealed interface TagWriteOutcome {
  * (`architecture.adoc` section 11).
  */
 class AudioTagWriter {
-    fun writeTags(
-        file: File,
-        data: AudioTagData,
-    ): TagWriteOutcome {
+    fun writeTags(file: File, data: AudioTagData): TagWriteOutcome {
         val audioFile =
             try {
                 AudioFileIO.read(file)
@@ -94,41 +86,33 @@ class AudioTagWriter {
 }
 
 /** Returns the [FieldKey]s that this file's tag format wouldn't accept, best-effort per field. */
-private fun writeFields(
-    tag: Tag,
-    data: AudioTagData,
-): List<FieldKey> =
-    buildList {
-        val fields =
-            listOf(
-                FieldKey.TITLE to data.title,
-                FieldKey.ARTIST to data.artist,
-                FieldKey.ALBUM to data.album,
-                FieldKey.GENRE to data.genre,
-                FieldKey.YEAR to data.year,
-                FieldKey.TRACK to data.trackNumber,
-                FieldKey.COMMENT to data.comment,
-            )
-        fields.forEach { (key, value) ->
-            if (value != null && !tag.trySetField(key, value)) add(key)
-        }
+private fun writeFields(tag: Tag, data: AudioTagData): List<FieldKey> = buildList {
+    val fields =
+        listOf(
+            FieldKey.TITLE to data.title,
+            FieldKey.ARTIST to data.artist,
+            FieldKey.ALBUM to data.album,
+            FieldKey.GENRE to data.genre,
+            FieldKey.YEAR to data.year,
+            FieldKey.TRACK to data.trackNumber,
+            FieldKey.COMMENT to data.comment,
+        )
+    fields.forEach { (key, value) ->
+        if (value != null && !tag.trySetField(key, value)) add(key)
     }
+}
 
-private fun Tag.trySetField(
-    key: FieldKey,
-    value: String,
-): Boolean =
-    try {
-        setField(key, value)
-        true
-    } catch (
-        @Suppress("TooGenericExceptionCaught", "SwallowedException") unsupportedField: Exception,
-    ) {
-        // Best-effort per field, by design (CLAUDE.md section 6): some tag formats don't support
-        // every field. The caller surfaces the skipped keys via PartialSuccess rather than losing
-        // the whole write over one field this container can't hold.
-        false
-    }
+private fun Tag.trySetField(key: FieldKey, value: String): Boolean = try {
+    setField(key, value)
+    true
+} catch (
+    @Suppress("TooGenericExceptionCaught", "SwallowedException") unsupportedField: Exception,
+) {
+    // Best-effort per field, by design (CLAUDE.md section 6): some tag formats don't support
+    // every field. The caller surfaces the skipped keys via PartialSuccess rather than losing
+    // the whole write over one field this container can't hold.
+    false
+}
 
 /**
  * Adds [artwork] only when the tag has none. Returns whether the cover ended up on the file.
@@ -142,10 +126,7 @@ private fun Tag.trySetField(
  * [TagWriteOutcome.PartialSuccess]. It never fails the write — the audio is already correct, and
  * CLAUDE.md §6 is explicit that tagging must not cost a delivery.
  */
-private fun embedArtworkIfAbsent(
-    tag: Tag,
-    artwork: EpisodeArtwork,
-): Boolean {
+private fun embedArtworkIfAbsent(tag: Tag, artwork: EpisodeArtwork): Boolean {
     if (alreadyHasArtwork(tag)) return true
 
     return try {
@@ -172,11 +153,10 @@ private fun embedArtworkIfAbsent(
  * has to behave like "it has one": writing over a publisher's cover because we failed to read the
  * tag is the worse of the two mistakes.
  */
-private fun alreadyHasArtwork(tag: Tag): Boolean =
-    try {
-        tag.firstArtwork != null
-    } catch (
-        @Suppress("TooGenericExceptionCaught", "SwallowedException") unreadable: Exception,
-    ) {
-        true
-    }
+private fun alreadyHasArtwork(tag: Tag): Boolean = try {
+    tag.firstArtwork != null
+} catch (
+    @Suppress("TooGenericExceptionCaught", "SwallowedException") unreadable: Exception,
+) {
+    true
+}

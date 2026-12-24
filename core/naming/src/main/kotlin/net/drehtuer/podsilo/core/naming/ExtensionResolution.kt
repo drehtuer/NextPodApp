@@ -42,10 +42,7 @@ private val CONTENT_TYPE_EXTENSIONS =
  * type falls through to [resolveExtensionFromUrl] -- **never** trust the URL's extension when a
  * usable `Content-Type` is present, which is the whole point of the ordering.
  */
-fun resolveExtension(
-    contentType: String?,
-    enclosureUrl: String,
-): String {
+fun resolveExtension(contentType: String?, enclosureUrl: String): String {
     val normalised =
         contentType
             ?.substringBefore(';')

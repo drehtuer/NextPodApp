@@ -41,17 +41,11 @@ interface EpisodeDao {
 
     /** Wipe-and-rebuild the parsed cache for one feed (episodes are disposable — CLAUDE.md §5). */
     @Transaction
-    suspend fun replaceForFeed(
-        feedUrl: String,
-        episodes: List<EpisodeEntity>,
-    ) {
+    suspend fun replaceForFeed(feedUrl: String, episodes: List<EpisodeEntity>) {
         deleteForFeed(feedUrl)
         insertAll(episodes)
     }
 }
 
 /** Projection for [EpisodeDao.latestPublicationByFeed]; `latest` is null when the feed has no dated episode. */
-data class FeedLatestRow(
-    val feedUrl: String,
-    val latest: Long?,
-)
+data class FeedLatestRow(val feedUrl: String, val latest: Long?)

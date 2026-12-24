@@ -11,10 +11,7 @@ import net.drehtuer.podsilo.core.model.port.TitleCleanupRuleSetting
  * the `@Serializable` annotation and the JSON round-trip happens entirely inside this module.
  */
 @Serializable
-internal data class SerializableTitleCleanupRule(
-    val pattern: String,
-    val replacement: String,
-)
+internal data class SerializableTitleCleanupRule(val pattern: String, val replacement: String)
 
 internal fun List<TitleCleanupRuleSetting>.toDto(): List<SerializableTitleCleanupRule> =
     map { SerializableTitleCleanupRule(it.pattern, it.replacement) }

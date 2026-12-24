@@ -7,10 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class EpisodeLedgerRowTest {
-    private fun row(
-        episodeKey: String,
-        enclosureUrl: String,
-    ) = EpisodeLedgerRow(
+    private fun row(episodeKey: String, enclosureUrl: String) = EpisodeLedgerRow(
         episodeKey = episodeKey,
         feedUrl = "https://example.com/feed.xml",
         enclosureUrl = enclosureUrl,

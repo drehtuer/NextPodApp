@@ -2,10 +2,10 @@
 
 package net.drehtuer.podsilo.core.download
 
-import okhttp3.Dns
-import okhttp3.OkHttpClient
 import java.net.InetAddress
 import java.net.UnknownHostException
+import okhttp3.Dns
+import okhttp3.OkHttpClient
 
 /**
  * An [OkHttpClient] on which no host name resolves — a dead or mistyped host, without a DNS query.
@@ -14,12 +14,11 @@ import java.net.UnknownHostException
  * offline nor deterministic (CLAUDE.md §7): a slow resolver makes the test slow, a hijacking one
  * makes it pass for the wrong reason.
  */
-internal fun unresolvableHttpClient(): OkHttpClient =
-    OkHttpClient
-        .Builder()
-        .dns(
-            object : Dns {
-                override fun lookup(hostname: String): List<InetAddress> =
-                    throw UnknownHostException("$hostname: no such host (test DNS)")
-            },
-        ).build()
+internal fun unresolvableHttpClient(): OkHttpClient = OkHttpClient
+    .Builder()
+    .dns(
+        object : Dns {
+            override fun lookup(hostname: String): List<InetAddress> =
+                throw UnknownHostException("$hostname: no such host (test DNS)")
+        },
+    ).build()

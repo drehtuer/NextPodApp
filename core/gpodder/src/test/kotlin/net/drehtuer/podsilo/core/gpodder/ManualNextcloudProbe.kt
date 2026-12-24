@@ -2,6 +2,9 @@
 
 package net.drehtuer.podsilo.core.gpodder
 
+import java.io.File
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.podsilo.core.model.port.EpisodeAction
 import net.drehtuer.podsilo.core.model.port.EpisodeActionPage
@@ -11,9 +14,6 @@ import net.drehtuer.podsilo.core.sync.meansHandledElsewhere
 import net.drehtuer.podsilo.core.sync.parseGpodderTimestamp
 import net.drehtuer.podsilo.core.sync.toGpodderTimestamp
 import okhttp3.OkHttpClient
-import java.io.File
-import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * A **manual** probe against a real Nextcloud. Not a test — it has no `@Test`, JUnit never picks it
@@ -128,10 +128,7 @@ fun main(args: Array<String>) {
  * also exactly what the app does when the user declines an account (`UI.adoc` §8) — the same
  * method, on the same credentials, at the same point in the flow.
  */
-private suspend fun revokeAndProveItIsDead(
-    loginFlow: RetrofitNextcloudLoginFlowClient,
-    result: LoginResult,
-) {
+private suspend fun revokeAndProveItIsDead(loginFlow: RetrofitNextcloudLoginFlowClient, result: LoginResult) {
     println()
     println("→ DELETE /ocs/v2.php/core/apppassword (revoking THIS run's password)")
     loginFlow.revokeAppPassword(result.credentials).fold(
@@ -155,11 +152,7 @@ private suspend fun revokeAndProveItIsDead(
  * Uses `since = 0` deliberately — CLAUDE.md §5 warns that is unbounded and not something to do on
  * every launch, which is exactly why it is fine *once*, by hand, to see what is actually there.
  */
-private suspend fun listSubscriptions(
-    http: OkHttpClient,
-    result: LoginResult,
-    recent: Int,
-) {
+private suspend fun listSubscriptions(http: OkHttpClient, result: LoginResult, recent: Int) {
     val client = RetrofitGpodderClientFactory(http).create(result.credentials)
 
     // add - remove, exactly as the sync pass computes it: a follower needs what currently is,
@@ -198,10 +191,7 @@ private suspend fun listSubscriptions(
  * `since` — is the server's own clock. An action whose authored time is older than the cursor is
  * invisible for ever, so printing both is what turns that from an argument into a fact.
  */
-private fun reportRecent(
-    page: EpisodeActionPage,
-    count: Int,
-) {
+private fun reportRecent(page: EpisodeActionPage, count: Int) {
     val serverNowMillis = page.timestamp * MILLIS_PER_SECOND
     val newest =
         page.actions
@@ -265,12 +255,11 @@ private fun reportTimestamps(stamps: List<String>) {
 }
 
 /** Shape, not value — enough to tell the three ADR 0009 forms apart without printing 3,000 lines. */
-private fun String.describeShape(): String =
-    when {
-        endsWith("Z") -> "…Z"
-        Regex("[+-]\\d{2}:\\d{2}$").containsMatchIn(this) -> "…±hh:mm"
-        else -> "bare (no offset)"
-    }
+private fun String.describeShape(): String = when {
+    endsWith("Z") -> "…Z"
+    Regex("[+-]\\d{2}:\\d{2}$").containsMatchIn(this) -> "…±hh:mm"
+    else -> "bare (no offset)"
+}
 
 /**
  * The write half — **only** reached with an explicit `-Pwrite=<loginName>`, and only after the
@@ -288,10 +277,7 @@ private fun String.describeShape(): String =
  * Both actions name a **synthetic feed and episode** that no real subscription uses, so nothing the
  * user actually listens to is touched.
  */
-private suspend fun verifyActionWrites(
-    http: OkHttpClient,
-    result: LoginResult,
-) {
+private suspend fun verifyActionWrites(http: OkHttpClient, result: LoginResult) {
     val client = RetrofitGpodderClientFactory(http).create(result.credentials)
     val marker = System.currentTimeMillis()
     val feed = "https://podsilo.invalid/probe-$marker.xml"

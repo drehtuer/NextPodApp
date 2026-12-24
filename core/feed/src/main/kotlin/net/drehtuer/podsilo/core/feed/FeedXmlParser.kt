@@ -14,13 +14,8 @@ import com.prof18.rssparser.RssParser
  * creates an `OkHttpClient` internally (for its own `getRssChannel(url)` entry point) but that
  * client is never touched by [parse], which only calls the byte-string [RssParser.parse] overload.
  */
-class FeedXmlParser(
-    private val rssParser: RssParser = RssParser(),
-) {
-    suspend fun parse(
-        feedUrl: String,
-        xmlBytes: ByteArray,
-    ): ParsedFeed {
+class FeedXmlParser(private val rssParser: RssParser = RssParser()) {
+    suspend fun parse(feedUrl: String, xmlBytes: ByteArray): ParsedFeed {
         val xmlString = decodeFeedXml(xmlBytes)
         val channel = rssParser.parse(xmlString)
         return channel.toParsedFeed(feedUrl)

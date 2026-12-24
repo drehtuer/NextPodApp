@@ -12,12 +12,8 @@ sealed interface SyncOutcome {
     data object Success : SyncOutcome
 
     /** Transient failure (network, timeout, 5xx) — worth `WorkManager` retrying with backoff. */
-    data class Retry(
-        val reason: String,
-    ) : SyncOutcome
+    data class Retry(val reason: String) : SyncOutcome
 
     /** Non-transient failure (auth, malformed response) — retrying without intervention won't help. */
-    data class Failure(
-        val reason: String,
-    ) : SyncOutcome
+    data class Failure(val reason: String) : SyncOutcome
 }

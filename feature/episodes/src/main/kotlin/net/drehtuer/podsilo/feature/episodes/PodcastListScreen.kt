@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.time.Duration
+import java.time.Instant
 import net.drehtuer.podsilo.core.ui.ArtworkSize
 import net.drehtuer.podsilo.core.ui.ChipRowPadding
 import net.drehtuer.podsilo.core.ui.LogoGap
@@ -44,8 +46,6 @@ import net.drehtuer.podsilo.core.ui.PodsiloMark
 import net.drehtuer.podsilo.core.ui.RowPadding
 import net.drehtuer.podsilo.core.ui.chromeGutterPadding
 import net.drehtuer.podsilo.core.ui.listGutterPadding
-import java.time.Duration
-import java.time.Instant
 
 /**
  * S1 — the podcast list, and the app's home (`UI.adoc` §4).
@@ -151,10 +151,7 @@ private fun PodcastListTitle() {
  * the same padding would apply the gutter twice.
  */
 @Composable
-private fun PodcastChrome(
-    state: PodcastListUiState,
-    onEvent: (PodcastListEvent) -> Unit,
-) {
+private fun PodcastChrome(state: PodcastListUiState, onEvent: (PodcastListEvent) -> Unit) {
     Column(modifier = Modifier.padding(chromeGutterPadding())) {
         // Not while the checklist is up: on first run both would say "choose a folder", and the
         // checklist says it better — with the step it belongs to. Seen on the first device run,
@@ -177,16 +174,13 @@ private fun PodcastChrome(
  * stops `sizeIn(minHeight = MinTouchTarget)` handing the grown chip height to the row beneath.
  */
 @Composable
-private fun PodcastFilterChips(
-    selected: PodcastFilter,
-    onEvent: (PodcastListEvent) -> Unit,
-) {
+private fun PodcastFilterChips(selected: PodcastFilter, onEvent: (PodcastListEvent) -> Unit) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = RowPadding, vertical = ChipRowPadding),
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = RowPadding, vertical = ChipRowPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PodcastFilter.entries.forEach { filter ->
@@ -244,28 +238,20 @@ private fun FeedRows(
     }
 }
 
-internal fun summaryLine(
-    totalUndecided: Int,
-    feedCount: Int,
-    filter: PodcastFilter,
-): String {
+internal fun summaryLine(totalUndecided: Int, feedCount: Int, filter: PodcastFilter): String {
     val scope = if (filter == PodcastFilter.ALL) "podcasts" else "podcasts with new episodes"
     return "$totalUndecided episodes to decide across $feedCount $scope"
 }
 
 @Composable
-private fun PodcastRow(
-    feed: FeedUi,
-    now: Instant,
-    onEvent: (PodcastListEvent) -> Unit,
-) {
+private fun PodcastRow(feed: FeedUi, now: Instant, onEvent: (PodcastListEvent) -> Unit) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = ArtworkSize + RowPadding)
-                .clickable { onEvent(PodcastListEvent.FeedClicked(feed.url)) }
-                .padding(vertical = RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = ArtworkSize + RowPadding)
+            .clickable { onEvent(PodcastListEvent.FeedClicked(feed.url)) }
+            .padding(vertical = RowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RowPadding),
     ) {
@@ -291,10 +277,10 @@ private fun PodcastRow(
             text = feed.undecidedCount?.toString() ?: "–",
             style = MaterialTheme.typography.labelLarge,
             modifier =
-                Modifier.semantics {
-                    contentDescription =
-                        feed.undecidedCount?.let { "$it episodes to decide" } ?: "never refreshed"
-                },
+            Modifier.semantics {
+                contentDescription =
+                    feed.undecidedCount?.let { "$it episodes to decide" } ?: "never refreshed"
+            },
         )
         // The whole row is the tap target; this is the affordance, not a control (§18).
         PodsiloIcon(PodsiloIcons.ChevronRight, contentDescription = null)
@@ -305,18 +291,14 @@ private fun PodcastRow(
  * `"never refreshed"` is a fact worth stating (it explains a `–` badge); a relative time is easier
  * to read at a glance than a timestamp, and needs no locale-specific date format.
  */
-internal fun FeedUi.secondaryLine(now: Instant): String =
-    when {
-        activeDownloads > 0 -> "$activeDownloads downloading"
-        lastRefreshedAt == null -> "never refreshed"
-        else -> "last refreshed ${relativeTime(lastRefreshedAt, now)}"
-    }
+internal fun FeedUi.secondaryLine(now: Instant): String = when {
+    activeDownloads > 0 -> "$activeDownloads downloading"
+    lastRefreshedAt == null -> "never refreshed"
+    else -> "last refreshed ${relativeTime(lastRefreshedAt, now)}"
+}
 
 /** Coarse on purpose: nobody needs to know a feed was refreshed 7 minutes and 12 seconds ago. */
-internal fun relativeTime(
-    then: Instant,
-    now: Instant,
-): String {
+internal fun relativeTime(then: Instant, now: Instant): String {
     val minutes = Duration.between(then, now).toMinutes()
     return when {
         minutes < 1 -> "just now"

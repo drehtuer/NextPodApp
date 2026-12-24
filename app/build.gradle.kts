@@ -23,26 +23,24 @@ plugins {
  * clone or a tarball has no history, hence the fallback; CI checks out with `fetch-depth: 0` so the
  * real number is used there.
  */
-fun gitCommitCount(): Int =
-    runCatching {
-        providers
-            .exec {
-                commandLine("git", "rev-list", "--count", "HEAD")
-            }.standardOutput.asText
-            .get()
-            .trim()
-            .toInt()
-    }.getOrDefault(1)
+fun gitCommitCount(): Int = runCatching {
+    providers
+        .exec {
+            commandLine("git", "rev-list", "--count", "HEAD")
+        }.standardOutput.asText
+        .get()
+        .trim()
+        .toInt()
+}.getOrDefault(1)
 
-fun gitShortSha(): String =
-    runCatching {
-        providers
-            .exec {
-                commandLine("git", "rev-parse", "--short", "HEAD")
-            }.standardOutput.asText
-            .get()
-            .trim()
-    }.getOrDefault("unknown")
+fun gitShortSha(): String = runCatching {
+    providers
+        .exec {
+            commandLine("git", "rev-parse", "--short", "HEAD")
+        }.standardOutput.asText
+        .get()
+        .trim()
+}.getOrDefault("unknown")
 
 /**
  * The build's own timestamp, so *"is this the build I just made?"* is answerable from the About
@@ -100,10 +98,8 @@ android {
         // `isNotBlank`, not `!= null`: an unset GitHub secret arrives as an empty string rather than
         // an absent variable, so `System.getenv` returns "" and `file("")` fails the whole build with
         // "Cannot convert '' to File". Every unsigned CI run would break instead of building unsigned.
-        fun setting(
-            key: String,
-            env: String,
-        ): String? = (keystoreProperties?.getProperty(key) ?: System.getenv(env))?.takeIf { it.isNotBlank() }
+        fun setting(key: String, env: String): String? =
+            (keystoreProperties?.getProperty(key) ?: System.getenv(env))?.takeIf { it.isNotBlank() }
 
         // Relative paths resolve against the repository root, so one `keystore.properties` works from
         // the dev container and the host alike — they do not agree on absolute paths.

@@ -4,6 +4,7 @@ package net.drehtuer.podsilo.ui.activity
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +38,6 @@ import net.drehtuer.podsilo.feature.episodes.TriageWriter
 import net.drehtuer.podsilo.feature.episodes.queueStatusFor
 import net.drehtuer.podsilo.feature.episodes.toUi
 import net.drehtuer.podsilo.feature.settings.SyncStatus
-import kotlin.coroutines.CoroutineContext
 
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
 
@@ -142,49 +142,49 @@ class ActivityViewModel(
         return ActivityUiState(
             queueStatus = queueStatusFor(folder, rows),
             sync =
-                SyncUi(
-                    lastSyncAt = lastSyncAt,
-                    outboxDepth = outboxDepth,
-                    canSyncNow = online && configured,
-                    blockedReason =
-                        when {
-                            !configured -> BlockedReason.NOT_CONFIGURED
-                            !online -> BlockedReason.OFFLINE
-                            else -> null
-                        },
-                ),
+            SyncUi(
+                lastSyncAt = lastSyncAt,
+                outboxDepth = outboxDepth,
+                canSyncNow = online && configured,
+                blockedReason =
+                when {
+                    !configured -> BlockedReason.NOT_CONFIGURED
+                    !online -> BlockedReason.OFFLINE
+                    else -> null
+                },
+            ),
             downloading = rows.filter { it.ledgerState == LedgerState.DOWNLOADING },
             queued =
-                rows
-                    .filter { it.ledgerState == LedgerState.QUEUED }
-                    .map { QueuedUi(it, waitReason(folder, online)) },
+            rows
+                .filter { it.ledgerState == LedgerState.QUEUED }
+                .map { QueuedUi(it, waitReason(folder, online)) },
             failed = rows.filter { it.ledgerState == LedgerState.ERROR },
             // Already limited, ordered and cursor-filtered by SQL. The cursor hides rows and deletes
             // nothing: those rows are what stop an episode being downloaded twice (CLAUDE.md §11).
             recent =
-                delivered.map {
-                    DeliveredUi(
-                        fileName = it.writtenFileName.orEmpty(),
-                        folderLabel = feeds[it.feedUrl]?.title,
-                        episodeKey = it.episodeKey,
-                        feedUrl = it.feedUrl,
-                    )
-                },
+            delivered.map {
+                DeliveredUi(
+                    fileName = it.writtenFileName.orEmpty(),
+                    folderLabel = feeds[it.feedUrl]?.title,
+                    episodeKey = it.episodeKey,
+                    feedUrl = it.feedUrl,
+                )
+            },
             history =
-                history.mapNotNull { item ->
-                    val ledger = item.ledger ?: return@mapNotNull null
-                    ActionUi(
-                        episodeKey = item.episode.episodeKey,
-                        feedUrl = item.episode.feedUrl,
-                        episodeTitle = item.episode.title,
-                        feedTitle = feeds[item.episode.feedUrl]?.title ?: item.episode.feedUrl,
-                        state = ledger.state,
-                        actionedAt = EpochTime.ofMillis(ledger.actionedAt),
-                        // `UNPLAYED` is a decision already withdrawn; offering the same button again
-                        // would be a no-op dressed as an affordance.
-                        canMarkAsUnplayed = ledger.state != LedgerState.UNPLAYED,
-                    )
-                },
+            history.mapNotNull { item ->
+                val ledger = item.ledger ?: return@mapNotNull null
+                ActionUi(
+                    episodeKey = item.episode.episodeKey,
+                    feedUrl = item.episode.feedUrl,
+                    episodeTitle = item.episode.title,
+                    feedTitle = feeds[item.episode.feedUrl]?.title ?: item.episode.feedUrl,
+                    state = ledger.state,
+                    actionedAt = EpochTime.ofMillis(ledger.actionedAt),
+                    // `UNPLAYED` is a decision already withdrawn; offering the same button again
+                    // would be a no-op dressed as an affordance.
+                    canMarkAsUnplayed = ledger.state != LedgerState.UNPLAYED,
+                )
+            },
         )
     }
 
@@ -264,12 +264,8 @@ class ActivityViewModel(
  * Folder first: it is the only one the user can act on from here, and reporting "waiting for Wi-Fi"
  * while the real blocker is a missing folder sends them to the wrong place.
  */
-internal fun waitReason(
-    folder: FolderState,
-    online: Boolean,
-): WaitReason =
-    when {
-        folder != FolderState.GRANTED -> WaitReason.FOLDER
-        !online -> WaitReason.NETWORK
-        else -> WaitReason.WIFI
-    }
+internal fun waitReason(folder: FolderState, online: Boolean): WaitReason = when {
+    folder != FolderState.GRANTED -> WaitReason.FOLDER
+    !online -> WaitReason.NETWORK
+    else -> WaitReason.WIFI
+}

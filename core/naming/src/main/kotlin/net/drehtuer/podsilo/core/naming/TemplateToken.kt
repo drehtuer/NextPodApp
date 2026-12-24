@@ -4,14 +4,9 @@ package net.drehtuer.podsilo.core.naming
 
 /** One piece of a tokenized folder/file template. */
 sealed interface TemplateToken {
-    data class Literal(
-        val text: String,
-    ) : TemplateToken
+    data class Literal(val text: String) : TemplateToken
 
-    data class Variable(
-        val name: String,
-        val pattern: String?,
-    ) : TemplateToken
+    data class Variable(val name: String, val pattern: String?) : TemplateToken
 }
 
 /**

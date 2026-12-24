@@ -27,12 +27,12 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.time.ZoneId
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.ui.MinTouchTarget
 import net.drehtuer.podsilo.core.ui.PodsiloIcon
 import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.RowPadding
-import java.time.ZoneId
 
 /**
  * S3 — the episode detail sheet (`UI.adoc` §6).
@@ -82,10 +82,10 @@ fun EpisodeDetailSheet(
     ) { padding ->
         Column(
             modifier =
-                Modifier
-                    .padding(padding)
-                    .padding(horizontal = RowPadding)
-                    .verticalScroll(rememberScrollState()),
+            Modifier
+                .padding(padding)
+                .padding(horizontal = RowPadding)
+                .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(SheetSpacing),
         ) {
             SheetHeader(state.episode, zone)
@@ -100,18 +100,15 @@ fun EpisodeDetailSheet(
 private val SheetSpacing = 12.dp
 
 @Composable
-private fun SheetHeader(
-    episode: EpisodeUi,
-    zone: ZoneId,
-) {
+private fun SheetHeader(episode: EpisodeUi, zone: ZoneId) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(episode.title, style = MaterialTheme.typography.titleMedium)
         Text(
             // The feed's own title, then date and duration — each part omitted when absent rather
             // than filled in with a placeholder (UI.adoc §5).
             text =
-                listOfNotNull(episode.feedTitle, episode.metaLine(zone).takeIf { it.isNotEmpty() })
-                    .joinToString(" · "),
+            listOfNotNull(episode.feedTitle, episode.metaLine(zone).takeIf { it.isNotEmpty() })
+                .joinToString(" · "),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -119,10 +116,7 @@ private fun SheetHeader(
 }
 
 @Composable
-private fun StatusSection(
-    state: EpisodeDetailUiState,
-    onEvent: (EpisodeDetailEvent) -> Unit,
-) {
+private fun StatusSection(state: EpisodeDetailUiState, onEvent: (EpisodeDetailEvent) -> Unit) {
     val episode = state.episode
     if (episode.ledgerState == LedgerState.DOWNLOADING) DownloadProgressBar(episode.progress)
 
@@ -143,10 +137,7 @@ private fun StatusSection(
 }
 
 @Composable
-private fun Description(
-    raw: String,
-    onEvent: (EpisodeDetailEvent) -> Unit,
-) {
+private fun Description(raw: String, onEvent: (EpisodeDetailEvent) -> Unit) {
     // Sanitised at render, never at write (architecture §4). `remember` because parsing hostile
     // feed HTML on every recomposition of a scrolling sheet is the wasteful version of correct.
     val text = remember(raw) { sanitizeEpisodeHtml(raw) }
@@ -187,10 +178,7 @@ private fun EpisodePageRow(onEvent: (EpisodeDetailEvent) -> Unit) {
 }
 
 @Composable
-private fun DetailActions(
-    episode: EpisodeUi,
-    onEvent: (EpisodeDetailEvent) -> Unit,
-) {
+private fun DetailActions(episode: EpisodeUi, onEvent: (EpisodeDetailEvent) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = RowPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

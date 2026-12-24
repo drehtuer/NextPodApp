@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.time.ZoneId
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.ui.MinRowHeight
 import net.drehtuer.podsilo.core.ui.MinTouchTarget
@@ -39,7 +40,6 @@ import net.drehtuer.podsilo.core.ui.PodsiloArtwork
 import net.drehtuer.podsilo.core.ui.PodsiloIcon
 import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.RowPadding
-import java.time.ZoneId
 
 /**
  * One episode row and everything it renders — split from the screen because a Compose file is a
@@ -57,45 +57,45 @@ internal fun EpisodeRow(
 ) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = MinRowHeight)
-                // Tapping the body opens detail and never triages — a mis-tap must not queue a
-                // download (UI.adoc §5). Long-press enters selection mode, which is the entry
-                // point issue #46 was missing: the whole selection model existed and was tested,
-                // and `clickable` gave it no way in.
-                .combinedClickable(
-                    onLongClick = { onEvent(EpisodeListEvent.SelectionStarted(episode.episodeKey)) },
-                    onClick = {
-                        if (inSelectionMode) {
-                            onEvent(EpisodeListEvent.SelectionToggled(episode.episodeKey))
-                        } else {
-                            onEvent(EpisodeListEvent.RowClicked(episode.episodeKey))
-                        }
-                    },
-                ).semantics {
-                    // §12.12: selection must be reachable **without** a long-press. A custom action
-                    // is how a TalkBack user reaches it — a gesture-only affordance is unreachable
-                    // for them, and this is the same event the long-press emits, not a parallel path.
-                    customActions =
-                        listOf(
-                            CustomAccessibilityAction(if (inSelectionMode) "Toggle selection" else "Select") {
-                                onEvent(
-                                    if (inSelectionMode) {
-                                        EpisodeListEvent.SelectionToggled(episode.episodeKey)
-                                    } else {
-                                        EpisodeListEvent.SelectionStarted(episode.episodeKey)
-                                    },
-                                )
-                                true
-                            },
-                        )
-                    if (inSelectionMode) this.selected = selected
-                }.background(
-                    if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-                    // Vertical only: the horizontal inset is the list's gutter now, so the swipe
-                    // surface stops short of the screen edge instead of reaching it (issue #92).
-                ).padding(vertical = RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = MinRowHeight)
+            // Tapping the body opens detail and never triages — a mis-tap must not queue a
+            // download (UI.adoc §5). Long-press enters selection mode, which is the entry
+            // point issue #46 was missing: the whole selection model existed and was tested,
+            // and `clickable` gave it no way in.
+            .combinedClickable(
+                onLongClick = { onEvent(EpisodeListEvent.SelectionStarted(episode.episodeKey)) },
+                onClick = {
+                    if (inSelectionMode) {
+                        onEvent(EpisodeListEvent.SelectionToggled(episode.episodeKey))
+                    } else {
+                        onEvent(EpisodeListEvent.RowClicked(episode.episodeKey))
+                    }
+                },
+            ).semantics {
+                // §12.12: selection must be reachable **without** a long-press. A custom action
+                // is how a TalkBack user reaches it — a gesture-only affordance is unreachable
+                // for them, and this is the same event the long-press emits, not a parallel path.
+                customActions =
+                    listOf(
+                        CustomAccessibilityAction(if (inSelectionMode) "Toggle selection" else "Select") {
+                            onEvent(
+                                if (inSelectionMode) {
+                                    EpisodeListEvent.SelectionToggled(episode.episodeKey)
+                                } else {
+                                    EpisodeListEvent.SelectionStarted(episode.episodeKey)
+                                },
+                            )
+                            true
+                        },
+                    )
+                if (inSelectionMode) this.selected = selected
+            }.background(
+                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                // Vertical only: the horizontal inset is the list's gutter now, so the swipe
+                // surface stops short of the screen edge instead of reaching it (issue #92).
+            ).padding(vertical = RowPadding),
         horizontalArrangement = Arrangement.spacedBy(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -133,10 +133,7 @@ internal fun EpisodeRow(
  * description snippet at large font scales, which §12.12 asks to keep readable.
  */
 @Composable
-private fun EpisodeOverflow(
-    episode: EpisodeUi,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun EpisodeOverflow(episode: EpisodeUi, onEvent: (EpisodeListEvent) -> Unit) {
     if (episode.actions.isEmpty()) return
     var expanded by remember { mutableStateOf(false) }
 
@@ -164,20 +161,15 @@ private fun EpisodeOverflow(
  * a menu that silently drops an item the view model offered is how *Copy episode link* stayed
  * unreachable from the list.
  */
-internal fun EpisodeUiAction.menuLabelFor(episode: EpisodeUi): String =
-    when (this) {
-        EpisodeUiAction.OPEN_IN_BROWSER -> "Open in browser"
-        EpisodeUiAction.COPY_LINK -> "Copy episode link"
-        else -> labelFor(episode) ?: name
-    }
+internal fun EpisodeUiAction.menuLabelFor(episode: EpisodeUi): String = when (this) {
+    EpisodeUiAction.OPEN_IN_BROWSER -> "Open in browser"
+    EpisodeUiAction.COPY_LINK -> "Copy episode link"
+    else -> labelFor(episode) ?: name
+}
 
 /** The text column beside the artwork — split out only so [EpisodeRow] stays readable. */
 @Composable
-private fun EpisodeRowBody(
-    episode: EpisodeUi,
-    zone: ZoneId,
-    modifier: Modifier = Modifier,
-) {
+private fun EpisodeRowBody(episode: EpisodeUi, zone: ZoneId, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         Text(
             text = episode.title,
@@ -188,11 +180,11 @@ private fun EpisodeRowBody(
             // De-emphasised, not unreadable: onSurfaceVariant rather than an opacity that would drop
             // the title below 4.5:1 (§12.7).
             color =
-                if (episode.isDeEmphasised) {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+            if (episode.isDeEmphasised) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            },
         )
 
         val meta = episode.metaLine(zone)
@@ -240,9 +232,9 @@ internal fun DownloadProgressBar(progress: DownloadProgress?) {
         LinearProgressIndicator(
             progress = { percent / PERCENT_SCALE },
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = "downloading, $percent percent" },
+            Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "downloading, $percent percent" },
         )
     } else {
         LinearProgressIndicator(

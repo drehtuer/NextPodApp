@@ -7,12 +7,7 @@ package net.drehtuer.podsilo.core.naming
  * prefix or a repeated show-name prefix. A plain ordered list, applied before sanitising -- no rule
  * engine, no built-in heuristics that would surprise the author by rewriting titles unasked.
  */
-data class TitleCleanupRule(
-    val pattern: Regex,
-    val replacement: String,
-)
+data class TitleCleanupRule(val pattern: Regex, val replacement: String)
 
-fun applyCleanupRules(
-    title: String,
-    rules: List<TitleCleanupRule>,
-): String = rules.fold(title) { current, rule -> rule.pattern.replace(current, rule.replacement) }
+fun applyCleanupRules(title: String, rules: List<TitleCleanupRule>): String =
+    rules.fold(title) { current, rule -> rule.pattern.replace(current, rule.replacement) }

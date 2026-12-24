@@ -66,21 +66,13 @@ interface NextcloudLoginFlowClient {
  * locally — a Nextcloud behind a reverse proxy can legitimately return a different host than the
  * one the user typed.
  */
-data class LoginFlow(
-    val loginUrl: String,
-    val pollEndpoint: String,
-    val token: String,
-)
+data class LoginFlow(val loginUrl: String, val pollEndpoint: String, val token: String)
 
 /**
  * What the flow hands back once the user grants access. [serverUrl] is the server's own canonical
  * URL — persist that, not the typed one.
  */
-data class LoginResult(
-    val serverUrl: String,
-    val loginName: String,
-    val appPassword: String,
-) {
+data class LoginResult(val serverUrl: String, val loginName: String, val appPassword: String) {
     val credentials: NextcloudCredentials
         get() = NextcloudCredentials(serverUrl = serverUrl, username = loginName, appPassword = appPassword)
 }
@@ -125,7 +117,4 @@ enum class LoginFlowFailure {
 }
 
 /** Carries a [LoginFlowFailure] out through `Result.failure`. **Never contains a credential.** */
-class LoginFlowException(
-    val failure: LoginFlowFailure,
-    message: String,
-) : Exception(message)
+class LoginFlowException(val failure: LoginFlowFailure, message: String) : Exception(message)

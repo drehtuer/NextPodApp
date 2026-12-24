@@ -2,10 +2,10 @@
 
 package net.drehtuer.podsilo.core.model.port
 
-import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 import java.time.Period
 import java.time.ZoneId
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Port for user-configurable settings, implemented in `:core:datastore` (Jetpack DataStore, with
@@ -123,27 +123,17 @@ data class NamingSettings(
 }
 
 /** One persisted title-cleanup rule — a raw regex [pattern] and its [replacement]. See [NamingSettings]. */
-data class TitleCleanupRuleSetting(
-    val pattern: String,
-    val replacement: String,
-)
+data class TitleCleanupRuleSetting(val pattern: String, val replacement: String)
 
 /** Non-secret Nextcloud connection fields, safe to expose to the UI. */
-data class NextcloudAccount(
-    val serverUrl: String,
-    val username: String,
-)
+data class NextcloudAccount(val serverUrl: String, val username: String)
 
 /**
  * Full Nextcloud credentials including the app password (CLAUDE.md §5: a Nextcloud **app
  * password**, HTTP Basic, not the account password). Only constructed transiently around a sync
  * pass; the password never lives in a persisted domain object beyond this.
  */
-data class NextcloudCredentials(
-    val serverUrl: String,
-    val username: String,
-    val appPassword: String,
-) {
+data class NextcloudCredentials(val serverUrl: String, val username: String, val appPassword: String) {
     val account: NextcloudAccount get() = NextcloudAccount(serverUrl, username)
 }
 
@@ -171,11 +161,10 @@ data class SwipeMapping(
     val right: SwipeAction = SwipeAction.DOWNLOAD,
     val left: SwipeAction = SwipeAction.MARK_AS_PLAYED,
 ) {
-    fun actionFor(direction: SwipeDirection): SwipeAction =
-        when (direction) {
-            SwipeDirection.RIGHT -> right
-            SwipeDirection.LEFT -> left
-        }
+    fun actionFor(direction: SwipeDirection): SwipeAction = when (direction) {
+        SwipeDirection.RIGHT -> right
+        SwipeDirection.LEFT -> left
+    }
 
     /**
      * Assigns [action] to [direction], **swapping** rather than rejecting when the other direction
@@ -183,10 +172,7 @@ data class SwipeMapping(
      * the pair stays valid, so the swipe background can be rendered from state with no defensive
      * branch. [SwipeAction.NONE] is exempt: both directions may be disabled at once.
      */
-    fun with(
-        direction: SwipeDirection,
-        action: SwipeAction,
-    ): SwipeMapping {
+    fun with(direction: SwipeDirection, action: SwipeAction): SwipeMapping {
         val other = actionFor(if (direction == SwipeDirection.RIGHT) SwipeDirection.LEFT else SwipeDirection.RIGHT)
         val displaced = if (action != SwipeAction.NONE && other == action) actionFor(direction) else other
         return when (direction) {
@@ -204,9 +190,7 @@ data class SwipeMapping(
  * `MONTHS_3 = 3` beside `MONTH_3` would be strictly less readable, not more.
  */
 @Suppress("MagicNumber")
-enum class OlderThan(
-    private val period: Period?,
-) {
+enum class OlderThan(private val period: Period?) {
     OFF(null),
     MONTH_1(Period.ofMonths(1)),
     MONTH_3(Period.ofMonths(3)),
@@ -221,15 +205,11 @@ enum class OlderThan(
      * cutoff drifts against what the label says. [zone] is passed in rather than read from the
      * device mid-calculation, for the same reason `:core:naming` takes one (`architecture.adoc` §11).
      */
-    fun cutoffMillis(
-        now: Instant,
-        zone: ZoneId,
-    ): Long? =
-        period?.let {
-            now
-                .atZone(zone)
-                .minus(it)
-                .toInstant()
-                .toEpochMilli()
-        }
+    fun cutoffMillis(now: Instant, zone: ZoneId): Long? = period?.let {
+        now
+            .atZone(zone)
+            .minus(it)
+            .toInstant()
+            .toEpochMilli()
+    }
 }

@@ -2,6 +2,9 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.port.EpisodeAction
@@ -9,9 +12,6 @@ import net.drehtuer.podsilo.core.model.port.EpisodeActionType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 class ReconciliationTest {
     private val fixedClock: Clock = Clock.fixed(Instant.parse("2026-07-20T00:00:00Z"), ZoneOffset.UTC)
@@ -38,11 +38,7 @@ class ReconciliationTest {
         total = total,
     )
 
-    private fun localRow(
-        episodeKey: String,
-        state: LedgerState,
-        writtenFileName: String? = null,
-    ) = EpisodeLedgerRow(
+    private fun localRow(episodeKey: String, state: LedgerState, writtenFileName: String? = null) = EpisodeLedgerRow(
         episodeKey = episodeKey,
         feedUrl = "https://example.com/feed.xml",
         enclosureUrl = "https://example.com/ep.mp3",

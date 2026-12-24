@@ -72,10 +72,10 @@ fun NamingScreen(
         ) {
             Column(
                 modifier =
-                    Modifier
-                        .widthIn(max = 600.dp)
-                        .verticalScroll(rememberScrollState())
-                        .padding(RowPadding),
+                Modifier
+                    .widthIn(max = 600.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(RowPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 TemplateFields(state, onEvent)
@@ -117,10 +117,7 @@ internal val PreviewCase.label: String
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TemplateFields(
-    state: NamingUiState,
-    onEvent: (NamingEvent) -> Unit,
-) {
+private fun TemplateFields(state: NamingUiState, onEvent: (NamingEvent) -> Unit) {
     var folder by remember { mutableStateOf(TextFieldValue(state.folderTemplate)) }
     var file by remember { mutableStateOf(TextFieldValue(state.fileTemplate)) }
     // Which field a chip lands in. Defaults to the file template, which is the one people edit.
@@ -140,9 +137,9 @@ private fun TemplateFields(
         isError = state.errorFor(NamingField.FOLDER) != null,
         supportingText = state.errorFor(NamingField.FOLDER)?.let { { Text(it) } },
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .onFocusChanged { if (it.isFocused) focused = NamingField.FOLDER },
+        Modifier
+            .fillMaxWidth()
+            .onFocusChanged { if (it.isFocused) focused = NamingField.FOLDER },
     )
     OutlinedTextField(
         value = file,
@@ -155,9 +152,9 @@ private fun TemplateFields(
         isError = state.errorFor(NamingField.FILE) != null,
         supportingText = state.errorFor(NamingField.FILE)?.let { { Text(it) } },
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .onFocusChanged { if (it.isFocused) focused = NamingField.FILE },
+        Modifier
+            .fillMaxWidth()
+            .onFocusChanged { if (it.isFocused) focused = NamingField.FILE },
     )
 
     PlaceholderChips(state.placeholders) { placeholder ->
@@ -178,10 +175,7 @@ private fun TemplateFields(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PlaceholderChips(
-    placeholders: List<String>,
-    onInsert: (String) -> Unit,
-) {
+private fun PlaceholderChips(placeholders: List<String>, onInsert: (String) -> Unit) {
     Text("Available placeholders", style = MaterialTheme.typography.labelMedium)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         placeholders.forEach { placeholder ->

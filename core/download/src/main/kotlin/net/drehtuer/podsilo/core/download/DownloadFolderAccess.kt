@@ -15,18 +15,14 @@ sealed interface DownloadFolderState {
     /** No folder picked yet — the settings screen should offer the picker, downloads can't run. */
     data object NotChosen : DownloadFolderState
 
-    data class Granted(
-        val treeUri: String,
-    ) : DownloadFolderState
+    data class Granted(val treeUri: String) : DownloadFolderState
 
     /**
      * A folder was chosen once, but the persisted permission is gone: app data cleared, SD card
      * removed, or the user revoked it. The UI must prompt for a re-grant rather than letting
      * downloads fail mysteriously (CLAUDE.md §11).
      */
-    data class Revoked(
-        val treeUri: String,
-    ) : DownloadFolderState
+    data class Revoked(val treeUri: String) : DownloadFolderState
 }
 
 /**
@@ -37,10 +33,7 @@ sealed interface DownloadFolderState {
  * The picker itself is launched by `:feature:settings` (an `ActivityResultContract` is a UI
  * concern); this class handles everything that happens with the returned URI.
  */
-class DownloadFolderAccess(
-    private val context: Context,
-    private val settingsRepository: SettingsRepository,
-) {
+class DownloadFolderAccess(private val context: Context, private val settingsRepository: SettingsRepository) {
     /** Flags to request and to persist: SAF grants are per-flag, and a read-only grant can't deliver files. */
     private val persistableFlags: Int =
         Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION

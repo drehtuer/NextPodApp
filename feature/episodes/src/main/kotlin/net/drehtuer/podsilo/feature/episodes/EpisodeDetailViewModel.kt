@@ -159,11 +159,7 @@ class EpisodeDetailViewModel(
  * `null` [folder] (no folder chosen, or the provider cannot name it) degrades to just the file name:
  * "somewhere" is not worth a line, but the name the user will look for in their player is.
  */
-internal fun deliveredTo(
-    state: LedgerState?,
-    writtenFileName: String?,
-    folder: String?,
-): String? {
+internal fun deliveredTo(state: LedgerState?, writtenFileName: String?, folder: String?): String? {
     if (state != LedgerState.DOWNLOADED || writtenFileName == null) return null
     return if (folder == null) writtenFileName else "$folder/$writtenFileName"
 }

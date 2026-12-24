@@ -118,10 +118,7 @@ data class HostActions(
 )
 
 @Composable
-private fun PodcastsDestination(
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+private fun PodcastsDestination(factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<PodcastListViewModel>(factory = factory.podcastList())
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -140,11 +137,7 @@ private fun PodcastsDestination(
 }
 
 @Composable
-private fun EpisodesDestination(
-    feedUrl: String,
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+private fun EpisodesDestination(feedUrl: String, factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<EpisodeListViewModel>(factory = factory.episodeList(feedUrl))
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -174,11 +167,7 @@ private fun EpisodesDestination(
 }
 
 @Composable
-private fun DetailDestination(
-    episodeKey: String,
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+private fun DetailDestination(episodeKey: String, factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<EpisodeDetailViewModel>(factory = factory.episodeDetail(episodeKey))
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -204,10 +193,7 @@ private fun DetailDestination(
  * view model, and re-collecting the old one's channel would deliver its effects to the new screen.
  */
 @Composable
-internal fun <T> OnEffect(
-    effects: Flow<T>,
-    handle: suspend (T) -> Unit,
-) {
+internal fun <T> OnEffect(effects: Flow<T>, handle: suspend (T) -> Unit) {
     LaunchedEffect(effects) { effects.collect { handle(it) } }
 }
 
@@ -221,25 +207,23 @@ private suspend fun SnackbarHostState.showMessage(text: SnackbarText) {
  * Past tense, because as far as the user is concerned it *has* happened — the row already shows it.
  * That the write is still five seconds away is the app's business, not theirs (UI.adoc §12.3).
  */
-private fun EpisodeUiAction.undoMessage(): String =
-    when (this) {
-        EpisodeUiAction.MARK_AS_PLAYED -> "Marked as played"
-        else -> "Queued for download"
-    }
+private fun EpisodeUiAction.undoMessage(): String = when (this) {
+    EpisodeUiAction.MARK_AS_PLAYED -> "Marked as played"
+    else -> "Queued for download"
+}
 
 /**
  * The one place a [SnackbarText] becomes words. Kept out of `:feature:episodes` because the module
  * has no resources of its own; when strings move to `strings.xml`, this is the function that changes.
  */
-private fun SnackbarText.render(): String =
-    when (this) {
-        is SnackbarText.Queued -> if (count == 1) "Queued 1 episode" else "Queued $count episodes"
-        is SnackbarText.BulkApplied -> if (count == 1) "Marked 1 episode as played" else "Marked $count as played"
-        is SnackbarText.MarkedUnplayed ->
-            if (count == 1) "Marked 1 episode as unplayed" else "Marked $count as unplayed"
-        is SnackbarText.AlreadyInFolder -> "Already in your folder: $fileName"
-        is SnackbarText.DownloadFailed -> "Download failed: ${cause.name.lowercase().replace('_', ' ')}"
-        SnackbarText.LinkCopied -> "Link copied"
-        SnackbarText.Offline -> "No network connection"
-        SnackbarText.AlreadyUpToDate -> "Already up to date"
-    }
+private fun SnackbarText.render(): String = when (this) {
+    is SnackbarText.Queued -> if (count == 1) "Queued 1 episode" else "Queued $count episodes"
+    is SnackbarText.BulkApplied -> if (count == 1) "Marked 1 episode as played" else "Marked $count as played"
+    is SnackbarText.MarkedUnplayed ->
+        if (count == 1) "Marked 1 episode as unplayed" else "Marked $count as unplayed"
+    is SnackbarText.AlreadyInFolder -> "Already in your folder: $fileName"
+    is SnackbarText.DownloadFailed -> "Download failed: ${cause.name.lowercase().replace('_', ' ')}"
+    SnackbarText.LinkCopied -> "Link copied"
+    SnackbarText.Offline -> "No network connection"
+    SnackbarText.AlreadyUpToDate -> "Already up to date"
+}

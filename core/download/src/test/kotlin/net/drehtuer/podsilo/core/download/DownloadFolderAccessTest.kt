@@ -42,40 +42,36 @@ class DownloadFolderAccessTest {
     private fun access() = DownloadFolderAccess(context, settings)
 
     @Test
-    fun `no folder chosen yet`() =
-        runBlocking {
-            assertEquals(DownloadFolderState.NotChosen, access().current())
-        }
+    fun `no folder chosen yet`() = runBlocking {
+        assertEquals(DownloadFolderState.NotChosen, access().current())
+    }
 
     @Test
-    fun `remembering a picked folder takes the persistable permission and stores it`() =
-        runBlocking {
-            access().remember(Uri.parse(TREE_URI))
+    fun `remembering a picked folder takes the persistable permission and stores it`() = runBlocking {
+        access().remember(Uri.parse(TREE_URI))
 
-            assertEquals(TREE_URI, settings.folderUri.value)
-            assertEquals(DownloadFolderState.Granted(TREE_URI), access().current())
-        }
-
-    @Test
-    fun `a stored folder whose permission was revoked reports Revoked, not Granted`() =
-        runBlocking {
-            // Exactly what "app data cleared" or "SD card removed" looks like: the setting survives,
-            // the grant does not. Downloads must prompt for a re-grant instead of failing silently.
-            settings.folderUri.value = TREE_URI
-
-            assertEquals(DownloadFolderState.Revoked(TREE_URI), access().current())
-        }
+        assertEquals(TREE_URI, settings.folderUri.value)
+        assertEquals(DownloadFolderState.Granted(TREE_URI), access().current())
+    }
 
     @Test
-    fun `observe re-evaluates the grant when the stored folder changes`() =
-        runBlocking {
-            val access = access()
-            settings.folderUri.value = TREE_URI
-            assertEquals(DownloadFolderState.Revoked(TREE_URI), access.observe().first())
+    fun `a stored folder whose permission was revoked reports Revoked, not Granted`() = runBlocking {
+        // Exactly what "app data cleared" or "SD card removed" looks like: the setting survives,
+        // the grant does not. Downloads must prompt for a re-grant instead of failing silently.
+        settings.folderUri.value = TREE_URI
 
-            access.remember(Uri.parse(TREE_URI))
-            assertEquals(DownloadFolderState.Granted(TREE_URI), access.observe().first())
-        }
+        assertEquals(DownloadFolderState.Revoked(TREE_URI), access().current())
+    }
+
+    @Test
+    fun `observe re-evaluates the grant when the stored folder changes`() = runBlocking {
+        val access = access()
+        settings.folderUri.value = TREE_URI
+        assertEquals(DownloadFolderState.Revoked(TREE_URI), access.observe().first())
+
+        access.remember(Uri.parse(TREE_URI))
+        assertEquals(DownloadFolderState.Granted(TREE_URI), access.observe().first())
+    }
 }
 
 /** Only the download-folder half is exercised; the rest of the port is out of scope for these tests. */

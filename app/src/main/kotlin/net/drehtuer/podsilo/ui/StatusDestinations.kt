@@ -15,10 +15,7 @@ import net.drehtuer.podsilo.ui.errorlog.ErrorLogViewModel
 
 /** S7 and S8 as navigation destinations. They live in `:app` because both are cross-cutting. */
 @Composable
-internal fun ActivityDestination(
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+internal fun ActivityDestination(factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<ActivityViewModel>(factory = factory.activity())
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -38,10 +35,7 @@ internal fun ActivityDestination(
 }
 
 @Composable
-internal fun ErrorLogDestination(
-    factory: EpisodeViewModelFactory,
-    host: Host,
-) {
+internal fun ErrorLogDestination(factory: EpisodeViewModelFactory, host: Host) {
     val viewModel = viewModel<ErrorLogViewModel>(factory = factory.errorLog())
     val state by viewModel.state.collectAsStateWithLifecycle()
 

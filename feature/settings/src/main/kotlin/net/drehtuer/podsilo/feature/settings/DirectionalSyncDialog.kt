@@ -21,10 +21,7 @@ import androidx.compose.runtime.Composable
  * push's: the pull only ever marks episodes handled.
  */
 @Composable
-internal fun DirectionalSyncDialog(
-    confirmation: DirectionalSyncConfirmation,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+internal fun DirectionalSyncDialog(confirmation: DirectionalSyncConfirmation, onEvent: (SettingsEvent) -> Unit) {
     val pull = confirmation.direction == SyncDirection.PULL
     AlertDialog(
         onDismissRequest = { onEvent(SettingsEvent.DirectionalSyncCancelled) },

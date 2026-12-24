@@ -2,12 +2,12 @@
 
 package net.drehtuer.podsilo.core.sync
 
+import java.time.Clock
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.model.episodeKey
 import net.drehtuer.podsilo.core.model.port.EpisodeAction
 import net.drehtuer.podsilo.core.model.port.EpisodeActionType
-import java.time.Clock
 
 /** States a remote action must never override -- see `architecture.adoc` section 9. */
 private val TERMINAL_STATES = setOf(LedgerState.DOWNLOADED, LedgerState.SKIPPED, LedgerState.HANDLED_REMOTELY)
@@ -40,12 +40,11 @@ private val TERMINAL_STATES = setOf(LedgerState.DOWNLOADED, LedgerState.SKIPPED,
  * sentinel has already been normalised to `null` at the client boundary. That is the same answer
  * RePod gives such an action, which is the point of copying the rule.
  */
-fun EpisodeAction.meansHandledElsewhere(): Boolean =
-    when (action) {
-        EpisodeActionType.DOWNLOAD, EpisodeActionType.DELETE -> true
-        EpisodeActionType.PLAY -> hasEnded()
-        EpisodeActionType.NEW -> false
-    }
+fun EpisodeAction.meansHandledElsewhere(): Boolean = when (action) {
+    EpisodeActionType.DOWNLOAD, EpisodeActionType.DELETE -> true
+    EpisodeActionType.PLAY -> hasEnded()
+    EpisodeActionType.NEW -> false
+}
 
 private fun EpisodeAction.hasEnded(): Boolean {
     val at = position ?: 0

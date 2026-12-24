@@ -2,6 +2,7 @@
 
 package net.drehtuer.podsilo.feature.settings
 
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import net.drehtuer.podsilo.core.model.port.BulkScope
 import net.drehtuer.podsilo.core.model.port.OlderThan
@@ -9,7 +10,6 @@ import net.drehtuer.podsilo.core.model.port.SwipeAction
 import net.drehtuer.podsilo.core.model.port.SwipeDirection
 import net.drehtuer.podsilo.core.model.port.SwipeMapping
 import net.drehtuer.podsilo.core.model.port.ThemePreference
-import java.time.Instant
 
 /**
  * S4 — settings (`UI.adoc` §B5).
@@ -56,10 +56,7 @@ data class SettingsUiState(
  * fact. The pull has no equivalent: the number that would matter (*how many of these change
  * anything here*) is only knowable after a fetch.
  */
-data class DirectionalSyncConfirmation(
-    val direction: SyncDirection,
-    val pushableCount: Int = 0,
-)
+data class DirectionalSyncConfirmation(val direction: SyncDirection, val pushableCount: Int = 0)
 
 enum class SyncDirection {
     /** Apply Nextcloud's state here. Only ever marks episodes handled; never un-marks one. */
@@ -86,10 +83,7 @@ data class NextcloudUi(
 }
 
 /** [label] is the folder's own name from the picker; a tree URI is never shown as if it were a path. */
-data class FolderUi(
-    val label: String? = null,
-    val state: FolderState = FolderState.NOT_CHOSEN,
-)
+data class FolderUi(val label: String? = null, val state: FolderState = FolderState.NOT_CHOSEN)
 
 /** Mirrors `DownloadFolderAccess`'s three states without dragging `:core:download` into the UI. */
 enum class FolderState { NOT_CHOSEN, GRANTED, REVOKED }
@@ -104,17 +98,11 @@ enum class FolderState { NOT_CHOSEN, GRANTED, REVOKED }
  * @property scope carried so [SettingsEvent.BulkConfirmed] writes exactly the set that was counted,
  *   rather than re-deriving it from a control the user may have changed meanwhile.
  */
-data class BulkConfirmation(
-    val scope: BulkScope,
-    val perFeed: List<FeedCount>,
-) {
+data class BulkConfirmation(val scope: BulkScope, val perFeed: List<FeedCount>) {
     val count: Int get() = perFeed.sumOf { it.count }
 }
 
-data class FeedCount(
-    val feedTitle: String,
-    val count: Int,
-)
+data class FeedCount(val feedTitle: String, val count: Int)
 
 sealed interface SettingsEvent {
     data object ConnectClicked : SettingsEvent
@@ -129,31 +117,20 @@ sealed interface SettingsEvent {
 
     data object ErrorLogClicked : SettingsEvent
 
-    data class MobileDataChanged(
-        val allowed: Boolean,
-    ) : SettingsEvent
+    data class MobileDataChanged(val allowed: Boolean) : SettingsEvent
 
-    data class SwipeChanged(
-        val direction: SwipeDirection,
-        val action: SwipeAction,
-    ) : SettingsEvent
+    data class SwipeChanged(val direction: SwipeDirection, val action: SwipeAction) : SettingsEvent
 
-    data class OlderThanChanged(
-        val value: OlderThan,
-    ) : SettingsEvent
+    data class OlderThanChanged(val value: OlderThan) : SettingsEvent
 
     /** Opens the preview. Writes nothing — only [BulkConfirmed] does. */
-    data class BulkPreviewRequested(
-        val scope: BulkScope,
-    ) : SettingsEvent
+    data class BulkPreviewRequested(val scope: BulkScope) : SettingsEvent
 
     data object BulkConfirmed : SettingsEvent
 
     data object BulkCancelled : SettingsEvent
 
-    data class ThemeChanged(
-        val theme: ThemePreference,
-    ) : SettingsEvent
+    data class ThemeChanged(val theme: ThemePreference) : SettingsEvent
 
     data object SourceCodeClicked : SettingsEvent
 
@@ -167,9 +144,7 @@ sealed interface SettingsEvent {
     data object RestoreCancelled : SettingsEvent
 
     /** Opens the confirmation. Nothing is sent or applied until [DirectionalSyncConfirmed]. */
-    data class DirectionalSyncRequested(
-        val direction: SyncDirection,
-    ) : SettingsEvent
+    data class DirectionalSyncRequested(val direction: SyncDirection) : SettingsEvent
 
     data object DirectionalSyncConfirmed : SettingsEvent
 
@@ -179,13 +154,9 @@ sealed interface SettingsEvent {
      * The host came back from the SAF picker. [uri] is a document the user chose in *this* app
      * session; a `null` would mean they cancelled, which the host swallows rather than sending on.
      */
-    data class BackupDestinationChosen(
-        val uri: String,
-    ) : SettingsEvent
+    data class BackupDestinationChosen(val uri: String) : SettingsEvent
 
-    data class BackupSourceChosen(
-        val uri: String,
-    ) : SettingsEvent
+    data class BackupSourceChosen(val uri: String) : SettingsEvent
 }
 
 sealed interface SettingsEffect {
@@ -201,21 +172,15 @@ sealed interface SettingsEffect {
     data object ChooseFolder : SettingsEffect
 
     /** The host opens it in a browser; S4 has no other reason to leave the app. */
-    data class OpenUrl(
-        val url: String,
-    ) : SettingsEffect
+    data class OpenUrl(val url: String) : SettingsEffect
 
     /** `CreateDocument`, with the name the file should be offered under. */
-    data class CreateBackupFile(
-        val suggestedName: String,
-    ) : SettingsEffect
+    data class CreateBackupFile(val suggestedName: String) : SettingsEffect
 
     /** `OpenDocument`, filtered to zips. Only emitted after the restore warning is confirmed. */
     data object OpenBackupFile : SettingsEffect
 
-    data class ShowMessage(
-        val text: String,
-    ) : SettingsEffect
+    data class ShowMessage(val text: String) : SettingsEffect
 }
 
 /**

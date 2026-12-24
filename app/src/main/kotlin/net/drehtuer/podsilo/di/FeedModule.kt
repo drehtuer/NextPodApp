@@ -6,6 +6,8 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
+import javax.inject.Singleton
 import net.drehtuer.podsilo.core.feed.FeedFetcher
 import net.drehtuer.podsilo.core.feed.FeedRefresher
 import net.drehtuer.podsilo.core.feed.FeedXmlParser
@@ -18,8 +20,6 @@ import net.drehtuer.podsilo.core.model.port.LogRepository
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
 import net.drehtuer.podsilo.core.model.port.SyncTrigger
 import okhttp3.OkHttpClient
-import java.time.Clock
-import javax.inject.Singleton
 
 /** Feed fetching and parsing. Note there is no GPodder dependency here — refreshing never syncs. */
 @Module
@@ -57,14 +57,13 @@ object FeedModule {
         clock: Clock,
         logRepository: LogRepository,
         markOldEpisodesRule: MarkOldEpisodesRule,
-    ): FeedRefresher =
-        FeedRefresher(
-            feedRepository = feedRepository,
-            episodeRepository = episodeRepository,
-            feedFetcher = feedFetcher,
-            feedXmlParser = feedXmlParser,
-            clock = clock,
-            logRepository = logRepository,
-            markOldEpisodesRule = markOldEpisodesRule,
-        )
+    ): FeedRefresher = FeedRefresher(
+        feedRepository = feedRepository,
+        episodeRepository = episodeRepository,
+        feedFetcher = feedFetcher,
+        feedXmlParser = feedXmlParser,
+        clock = clock,
+        logRepository = logRepository,
+        markOldEpisodesRule = markOldEpisodesRule,
+    )
 }

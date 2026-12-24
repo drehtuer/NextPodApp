@@ -24,10 +24,7 @@ private const val MAX_LISTED_FEEDS = 5
  * words that the state goes to Nextcloud, **before** anything is written. Do not weaken it.
  */
 @Composable
-internal fun BulkPreviewDialog(
-    confirmation: BulkConfirmation,
-    onEvent: (SettingsEvent) -> Unit,
-) {
+internal fun BulkPreviewDialog(confirmation: BulkConfirmation, onEvent: (SettingsEvent) -> Unit) {
     AlertDialog(
         onDismissRequest = { onEvent(SettingsEvent.BulkCancelled) },
         title = { Text("Mark ${confirmation.count} episodes as played?") },

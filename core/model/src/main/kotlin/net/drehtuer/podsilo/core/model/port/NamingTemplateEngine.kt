@@ -27,8 +27,4 @@ interface NamingTemplateEngine {
 }
 
 /** [extension] is resolved separately (`Content-Type` → URL → `.mp3` fallback) and appended by the caller. */
-data class ResolvedName(
-    val folder: String,
-    val fileNameWithoutExtension: String,
-    val extension: String,
-)
+data class ResolvedName(val folder: String, val fileNameWithoutExtension: String, val extension: String)

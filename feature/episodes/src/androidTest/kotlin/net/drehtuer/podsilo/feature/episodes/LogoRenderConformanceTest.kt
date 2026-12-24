@@ -18,13 +18,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.time.Instant
 import net.drehtuer.podsilo.core.ui.PODSILO_MARK_TEST_TAG
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
-import java.time.Instant
 
 /**
  * **The brand mark on a real device** (`UI.adoc` §C7's open Tier 3 items).
@@ -44,10 +44,7 @@ class LogoRenderConformanceTest {
 
     private val now = Instant.parse("2026-08-02T12:00:00Z")
 
-    private fun render(
-        dark: Boolean = false,
-        content: @Composable () -> Unit,
-    ) {
+    private fun render(dark: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent {
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
                 Surface { Box { content() } }
@@ -55,16 +52,11 @@ class LogoRenderConformanceTest {
         }
     }
 
-    private fun s1(
-        state: PodcastListUiState,
-        dark: Boolean = false,
-    ) = render(dark) { PodcastListScreen(state = state, onEvent = {}, now = now) }
+    private fun s1(state: PodcastListUiState, dark: Boolean = false) =
+        render(dark) { PodcastListScreen(state = state, onEvent = {}, now = now) }
 
     /** Written where `adb pull` can reach it; the run prints the directory. */
-    private fun save(
-        name: String,
-        bitmap: Bitmap,
-    ) {
+    private fun save(name: String, bitmap: Bitmap) {
         val dir = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir(null)
         val file = File(dir, "$name.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -137,17 +129,17 @@ class LogoRenderConformanceTest {
         s1(
             PodcastListUiState(
                 content =
-                    PodcastListUiState.Content.Feeds(
-                        listOf(
-                            FeedUi(
-                                url = "https://example.org/feed.xml",
-                                title = "Der Podcast",
-                                artworkUrl = null,
-                                undecidedCount = 12,
-                            ),
-                            FeedUi(url = "https://example.org/b.xml", title = "Lage der Nation", artworkUrl = null),
+                PodcastListUiState.Content.Feeds(
+                    listOf(
+                        FeedUi(
+                            url = "https://example.org/feed.xml",
+                            title = "Der Podcast",
+                            artworkUrl = null,
+                            undecidedCount = 12,
                         ),
+                        FeedUi(url = "https://example.org/b.xml", title = "Lage der Nation", artworkUrl = null),
                     ),
+                ),
             ),
         )
 

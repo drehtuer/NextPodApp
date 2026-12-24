@@ -2,6 +2,11 @@
 
 package net.drehtuer.podsilo.core.gpodder
 
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownServiceException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -24,11 +29,6 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
-import java.net.SocketTimeoutException
-import java.net.UnknownServiceException
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 private const val LOGIN_FLOW_PATH = "index.php/login/v2"
 private const val APP_PASSWORD_PATH = "ocs/v2.php/core/apppassword"
@@ -58,107 +58,105 @@ class RetrofitNextcloudLoginFlowClient(
     private val maxPollAttempts: Int = MAX_POLL_ATTEMPTS,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : NextcloudLoginFlowClient {
-    override suspend fun start(baseUrl: String): Result<LoginFlow> =
-        runCatchingRequest(ioDispatcher) {
-            val root =
-                baseUrl.normalisedRoot()
-                    ?: throw LoginFlowException(LoginFlowFailure.NOT_NEXTCLOUD, "'$baseUrl' is not a usable address")
+    override suspend fun start(baseUrl: String): Result<LoginFlow> = runCatchingRequest(ioDispatcher) {
+        val root =
+            baseUrl.normalisedRoot()
+                ?: throw LoginFlowException(LoginFlowFailure.NOT_NEXTCLOUD, "'$baseUrl' is not a usable address")
 
+        val request =
+            Request
+                .Builder()
+                .url(root.newBuilder().addPathSegments(LOGIN_FLOW_PATH).build())
+                // Nextcloud requires a POST with no body here; an empty one keeps OkHttp happy.
+                .post(ByteArray(0).toRequestBody())
+                .header(HEADER_USER_AGENT, USER_AGENT)
+                .build()
+
+        httpClient.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) {
+                // A Nextcloud always answers this path. Anything else — a 404, an HTML error
+                // page from a reverse proxy, someone's blog — means the address is wrong, which
+                // is a different message to the user than a refused authorization.
+                throw LoginFlowException(LoginFlowFailure.NOT_NEXTCLOUD, "HTTP ${response.code}")
+            }
+            val body: String = response.body.string()
+            val dto = loginJson.decodeFromString(LoginFlowStartDto.serializer(), body)
+            // Host and path come from the server rather than being rebuilt locally — a Nextcloud
+            // behind a reverse proxy can legitimately answer on a different host. The *scheme*
+            // does not: see [keepingSchemeAtLeastAsSecureAs].
+            val secure = root.isHttps
+            LoginFlow(
+                loginUrl = dto.login.keepingSchemeAtLeastAsSecureAs(secure),
+                pollEndpoint = dto.poll.endpoint.keepingSchemeAtLeastAsSecureAs(secure),
+                token = dto.poll.token,
+            )
+        }
+    }
+
+    override suspend fun poll(flow: LoginFlow): Result<LoginResult> = runCatchingRequest(ioDispatcher) {
+        // The last network error seen, so an exhausted poll can say *why* rather than blaming
+        // the user for not completing an authorization they may well have completed.
+        var lastNetworkFailure: IOException? = null
+
+        repeat(maxPollAttempts) {
             val request =
                 Request
                     .Builder()
-                    .url(root.newBuilder().addPathSegments(LOGIN_FLOW_PATH).build())
-                    // Nextcloud requires a POST with no body here; an empty one keeps OkHttp happy.
-                    .post(ByteArray(0).toRequestBody())
+                    .url(flow.pollEndpoint)
+                    .post(FormBody.Builder().add("token", flow.token).build())
                     .header(HEADER_USER_AGENT, USER_AGENT)
                     .build()
 
-            httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    // A Nextcloud always answers this path. Anything else — a 404, an HTML error
-                    // page from a reverse proxy, someone's blog — means the address is wrong, which
-                    // is a different message to the user than a refused authorization.
-                    throw LoginFlowException(LoginFlowFailure.NOT_NEXTCLOUD, "HTTP ${response.code}")
+            // A NETWORK FAILURE ON ONE ATTEMPT IS NOT THE END OF THE FLOW.
+            //
+            // This whole loop used to sit inside `runCatchingRequest` with nothing catching per
+            // attempt, so one `IOException` — a DNS blip, a Wi-Fi/mobile handover — abandoned all
+            // 200 attempts and reported "can't reach that address" while the user was still
+            // completing the grant in their browser. Since `decisions/0020` the poll only
+            // runs in the foreground, which removes the cause that was actually biting; this
+            // keeps a *foreground* blip from costing the flow too. `execute()` is the only thing
+            // guarded — a malformed body or an unexpected status still fails immediately, because
+            // those will not fix themselves by asking again.
+            val response =
+                try {
+                    httpClient.newCall(request).execute()
+                } catch (io: IOException) {
+                    lastNetworkFailure = io
+                    delay(pollInterval)
+                    return@repeat
                 }
-                val body: String = response.body.string()
-                val dto = loginJson.decodeFromString(LoginFlowStartDto.serializer(), body)
-                // Host and path come from the server rather than being rebuilt locally — a Nextcloud
-                // behind a reverse proxy can legitimately answer on a different host. The *scheme*
-                // does not: see [keepingSchemeAtLeastAsSecureAs].
-                val secure = root.isHttps
-                LoginFlow(
-                    loginUrl = dto.login.keepingSchemeAtLeastAsSecureAs(secure),
-                    pollEndpoint = dto.poll.endpoint.keepingSchemeAtLeastAsSecureAs(secure),
-                    token = dto.poll.token,
-                )
-            }
-        }
 
-    override suspend fun poll(flow: LoginFlow): Result<LoginResult> =
-        runCatchingRequest(ioDispatcher) {
-            // The last network error seen, so an exhausted poll can say *why* rather than blaming
-            // the user for not completing an authorization they may well have completed.
-            var lastNetworkFailure: IOException? = null
-
-            repeat(maxPollAttempts) {
-                val request =
-                    Request
-                        .Builder()
-                        .url(flow.pollEndpoint)
-                        .post(FormBody.Builder().add("token", flow.token).build())
-                        .header(HEADER_USER_AGENT, USER_AGENT)
-                        .build()
-
-                // A NETWORK FAILURE ON ONE ATTEMPT IS NOT THE END OF THE FLOW.
-                //
-                // This whole loop used to sit inside `runCatchingRequest` with nothing catching per
-                // attempt, so one `IOException` — a DNS blip, a Wi-Fi/mobile handover — abandoned all
-                // 200 attempts and reported "can't reach that address" while the user was still
-                // completing the grant in their browser. Since `decisions/0020` the poll only
-                // runs in the foreground, which removes the cause that was actually biting; this
-                // keeps a *foreground* blip from costing the flow too. `execute()` is the only thing
-                // guarded — a malformed body or an unexpected status still fails immediately, because
-                // those will not fix themselves by asking again.
-                val response =
-                    try {
-                        httpClient.newCall(request).execute()
-                    } catch (io: IOException) {
-                        lastNetworkFailure = io
-                        delay(pollInterval)
-                        return@repeat
+            response.use { response ->
+                when (response.code) {
+                    // 404 is Nextcloud's "not granted yet" — the documented pending state, not
+                    // an error. Treating it as one would abandon every flow on the first poll.
+                    HTTP_NOT_FOUND -> Unit
+                    HTTP_OK -> {
+                        val body: String = response.body.string()
+                        val dto = loginJson.decodeFromString(LoginPollDto.serializer(), body)
+                        return@runCatchingRequest LoginResult(
+                            // The scheme this poll was made over is the floor. `dto.server` is
+                            // the URL every later request uses, and it is stored — a downgrade
+                            // here would put the app password on the wire in plaintext forever
+                            // after, not just once.
+                            serverUrl =
+                            dto.server.keepingSchemeAtLeastAsSecureAs(
+                                flow.pollEndpoint.startsWith(HTTPS_SCHEME_PREFIX),
+                            ),
+                            loginName = dto.loginName,
+                            appPassword = dto.appPassword,
+                        )
                     }
-
-                response.use { response ->
-                    when (response.code) {
-                        // 404 is Nextcloud's "not granted yet" — the documented pending state, not
-                        // an error. Treating it as one would abandon every flow on the first poll.
-                        HTTP_NOT_FOUND -> Unit
-                        HTTP_OK -> {
-                            val body: String = response.body.string()
-                            val dto = loginJson.decodeFromString(LoginPollDto.serializer(), body)
-                            return@runCatchingRequest LoginResult(
-                                // The scheme this poll was made over is the floor. `dto.server` is
-                                // the URL every later request uses, and it is stored — a downgrade
-                                // here would put the app password on the wire in plaintext forever
-                                // after, not just once.
-                                serverUrl =
-                                    dto.server.keepingSchemeAtLeastAsSecureAs(
-                                        flow.pollEndpoint.startsWith(HTTPS_SCHEME_PREFIX),
-                                    ),
-                                loginName = dto.loginName,
-                                appPassword = dto.appPassword,
-                            )
-                        }
-                        else -> throw LoginFlowException(LoginFlowFailure.ABANDONED, "HTTP ${response.code}")
-                    }
+                    else -> throw LoginFlowException(LoginFlowFailure.ABANDONED, "HTTP ${response.code}")
                 }
-                delay(pollInterval)
             }
-            // Exhausted. If the last thing that happened was a network failure, say that rather than
-            // "authorization wasn't completed" — the user may well have completed it.
-            lastNetworkFailure?.let { throw it }
-            throw LoginFlowException(LoginFlowFailure.ABANDONED, "authorization was not completed in time")
+            delay(pollInterval)
         }
+        // Exhausted. If the last thing that happened was a network failure, say that rather than
+        // "authorization wasn't completed" — the user may well have completed it.
+        lastNetworkFailure?.let { throw it }
+        throw LoginFlowException(LoginFlowFailure.ABANDONED, "authorization was not completed in time")
+    }
 
     override suspend fun verifyGpodderSync(credentials: NextcloudCredentials): Result<Unit> =
         runCatchingRequest(ioDispatcher) {
@@ -287,10 +285,7 @@ internal fun String.normalisedRoot(): HttpUrl? {
  * app with `NetworkOnMainThreadException`. Every JVM test passed regardless, because a JVM has no
  * main-thread policy (CLAUDE.md §8: no blocking calls on the main dispatcher, inject the dispatcher).
  */
-private suspend fun <T> runCatchingRequest(
-    dispatcher: CoroutineDispatcher,
-    block: suspend () -> T,
-): Result<T> =
+private suspend fun <T> runCatchingRequest(dispatcher: CoroutineDispatcher, block: suspend () -> T): Result<T> =
     withContext(dispatcher) {
         try {
             Result.success(block())
@@ -335,16 +330,10 @@ private suspend fun <T> runCatchingRequest(
     }
 
 @Serializable
-private data class LoginFlowStartDto(
-    val poll: LoginFlowPollDto,
-    val login: String,
-)
+private data class LoginFlowStartDto(val poll: LoginFlowPollDto, val login: String)
 
 @Serializable
-private data class LoginFlowPollDto(
-    val token: String,
-    val endpoint: String,
-)
+private data class LoginFlowPollDto(val token: String, val endpoint: String)
 
 @Serializable
 private data class LoginPollDto(

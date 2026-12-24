@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import java.time.Instant
 import net.drehtuer.podsilo.core.model.LedgerState
 import net.drehtuer.podsilo.core.ui.MinTouchTarget
 import net.drehtuer.podsilo.core.ui.PodsiloIcon
@@ -27,17 +28,13 @@ import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.RowPadding
 import net.drehtuer.podsilo.feature.episodes.EpisodeUi
 import net.drehtuer.podsilo.feature.episodes.FailureRemedy
-import java.time.Instant
 
 /**
  * S7's four kinds of row. Split from the screen because the screen's job is which groups exist and
  * in what order, and this file's is what a row in each one looks like.
  */
 @Composable
-internal fun DownloadingRow(
-    episode: EpisodeUi,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+internal fun DownloadingRow(episode: EpisodeUi, onEvent: (ActivityEvent) -> Unit) {
     ActivityRow(episode, onEvent) {
         val percent = episode.progress?.percent
         if (percent != null) {
@@ -61,10 +58,7 @@ internal fun DownloadingRow(
 private const val PERCENT_SCALE = 100f
 
 @Composable
-internal fun QueuedRow(
-    queued: QueuedUi,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+internal fun QueuedRow(queued: QueuedUi, onEvent: (ActivityEvent) -> Unit) {
     ActivityRow(queued.episode, onEvent) {
         Text(queued.reason.label, style = MaterialTheme.typography.bodySmall)
         TextButton(
@@ -84,10 +78,7 @@ internal val WaitReason.label: String
         }
 
 @Composable
-internal fun FailedRow(
-    episode: EpisodeUi,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+internal fun FailedRow(episode: EpisodeUi, onEvent: (ActivityEvent) -> Unit) {
     ActivityRow(episode, onEvent) {
         episode.lastError?.let { failure ->
             // Verbatim: the message is the one string the UI does not re-word.
@@ -131,16 +122,13 @@ internal fun FailedRow(
 }
 
 @Composable
-internal fun DeliveredRow(
-    delivered: DeliveredUi,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+internal fun DeliveredRow(delivered: DeliveredUi, onEvent: (ActivityEvent) -> Unit) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable { onEvent(ActivityEvent.RowClicked(delivered.feedUrl, delivered.episodeKey)) }
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .clickable { onEvent(ActivityEvent.RowClicked(delivered.feedUrl, delivered.episodeKey)) }
+            .padding(RowPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PodsiloIcon(PodsiloIcons.Check, contentDescription = null)
@@ -166,17 +154,13 @@ internal fun DeliveredRow(
  * after five seconds and until now there was no way to find the row again.
  */
 @Composable
-internal fun ActionRow(
-    action: ActionUi,
-    now: Instant,
-    onEvent: (ActivityEvent) -> Unit,
-) {
+internal fun ActionRow(action: ActionUi, now: Instant, onEvent: (ActivityEvent) -> Unit) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable { onEvent(ActivityEvent.RowClicked(action.feedUrl, action.episodeKey)) }
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .clickable { onEvent(ActivityEvent.RowClicked(action.feedUrl, action.episodeKey)) }
+            .padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -203,14 +187,13 @@ internal fun ActionRow(
  * `HANDLED_REMOTELY` says *elsewhere* because that decision was not made on this device — presenting
  * it as "you played this" would be the app asserting something it does not know (`UI.adoc` §12.6).
  */
-internal fun LedgerState.pastTense(): String =
-    when (this) {
-        LedgerState.SKIPPED -> "Played"
-        LedgerState.DOWNLOADED -> "Downloaded"
-        LedgerState.UNPLAYED -> "Marked unplayed"
-        LedgerState.HANDLED_REMOTELY -> "Handled elsewhere"
-        LedgerState.QUEUED, LedgerState.DOWNLOADING, LedgerState.ERROR -> name
-    }
+internal fun LedgerState.pastTense(): String = when (this) {
+    LedgerState.SKIPPED -> "Played"
+    LedgerState.DOWNLOADED -> "Downloaded"
+    LedgerState.UNPLAYED -> "Marked unplayed"
+    LedgerState.HANDLED_REMOTELY -> "Handled elsewhere"
+    LedgerState.QUEUED, LedgerState.DOWNLOADING, LedgerState.ERROR -> name
+}
 
 @Composable
 private fun ActivityRow(
@@ -220,10 +203,10 @@ private fun ActivityRow(
 ) {
     Column(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .clickable { onEvent(ActivityEvent.RowClicked(episode.feedUrl, episode.episodeKey)) }
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .clickable { onEvent(ActivityEvent.RowClicked(episode.feedUrl, episode.episodeKey)) }
+            .padding(RowPadding),
     ) {
         Text(episode.title, style = MaterialTheme.typography.bodyMedium)
         Text(

@@ -42,9 +42,7 @@ data class ConnectUiState(
          *
          * @property loginName the server's own `loginName`, never anything the app guessed.
          */
-        data class ConfirmingAccount(
-            val loginName: String,
-        ) : Phase
+        data class ConfirmingAccount(val loginName: String) : Phase
     }
 
     /** While anything is in flight the dialog cannot be dismissed by tapping outside (§8). */
@@ -76,9 +74,7 @@ enum class ConnectError {
 }
 
 sealed interface ConnectEvent {
-    data class HostChanged(
-        val value: String,
-    ) : ConnectEvent
+    data class HostChanged(val value: String) : ConnectEvent
 
     data object Submit : ConnectEvent
 
@@ -100,16 +96,12 @@ sealed interface ConnectEvent {
      * the lifecycle, not guessed by the view model: a view model has no business observing a
      * lifecycle, and the dialog is the thing that knows whether it is on screen.
      */
-    data class ForegroundChanged(
-        val inForeground: Boolean,
-    ) : ConnectEvent
+    data class ForegroundChanged(val inForeground: Boolean) : ConnectEvent
 }
 
 sealed interface ConnectEffect {
     /** A Custom Tab, opened by the host — `architecture.adoc` §2 keeps `:core:gpodder` Android-free. */
-    data class OpenBrowser(
-        val url: String,
-    ) : ConnectEffect
+    data class OpenBrowser(val url: String) : ConnectEffect
 
     data object Connected : ConnectEffect
 

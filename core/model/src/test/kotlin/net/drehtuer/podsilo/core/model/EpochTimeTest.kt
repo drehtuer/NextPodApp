@@ -2,11 +2,11 @@
 
 package net.drehtuer.podsilo.core.model
 
+import java.time.Duration
+import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.time.Duration
-import java.time.Instant
 
 /**
  * `architecture.adoc` §5. The arithmetic here is the JDK's; what is worth pinning is that the two

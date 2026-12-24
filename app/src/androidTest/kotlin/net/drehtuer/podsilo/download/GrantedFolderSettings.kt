@@ -20,9 +20,7 @@ import net.drehtuer.podsilo.core.model.port.ThemePreference
  * and [DownloadPipelineInstrumentedTest]) rather than declared twice: the folder is the only setting
  * either of them reads, and two copies of a fake this long drift the moment the port gains a method.
  */
-internal class GrantedFolderSettings(
-    private val uri: String,
-) : SettingsRepository {
+internal class GrantedFolderSettings(private val uri: String) : SettingsRepository {
     override fun observeDownloadFolderUri(): Flow<String?> = MutableStateFlow(uri)
 
     override suspend fun setDownloadFolderUri(uri: String?) = Unit

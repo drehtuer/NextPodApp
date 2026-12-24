@@ -25,7 +25,4 @@ fun interface ConnectivityMonitor {
  * @property metered Drives the *Download over mobile data* constraint (off by default), which is a
  *   WorkManager `NetworkType` and a UI wait reason ("waiting for Wi-Fi") — not a download rule.
  */
-data class Connectivity(
-    val online: Boolean,
-    val metered: Boolean,
-)
+data class Connectivity(val online: Boolean, val metered: Boolean)

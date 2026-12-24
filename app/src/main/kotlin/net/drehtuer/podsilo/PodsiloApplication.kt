@@ -11,6 +11,7 @@ import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
 import net.drehtuer.podsilo.work.WorkScheduler
-import javax.inject.Inject
 
 /**
  * Hilt's application entry point, and WorkManager's: the workers are `@HiltWorker`s, so WorkManager
@@ -52,12 +52,11 @@ class PodsiloApplication :
      * default engine (`UI.adoc` §18) — one connection pool, one TLS config, one place where
      * timeouts are set. Without this factory Coil silently builds a second HTTP stack.
      */
-    override fun newImageLoader(context: PlatformContext): ImageLoader =
-        ImageLoader
-            .Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { httpClient.get() })) }
-            .crossfade(true)
-            .build()
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader
+        .Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = { httpClient.get() })) }
+        .crossfade(true)
+        .build()
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()

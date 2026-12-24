@@ -9,7 +9,4 @@ package net.drehtuer.podsilo.core.model
  * single function, or actions from other gpodder clients (AntennaPod, RePod, ...) silently stop
  * lining up with local records.
  */
-fun episodeKey(
-    guid: String?,
-    enclosureUrl: String,
-): String = guid ?: enclosureUrl
+fun episodeKey(guid: String?, enclosureUrl: String): String = guid ?: enclosureUrl

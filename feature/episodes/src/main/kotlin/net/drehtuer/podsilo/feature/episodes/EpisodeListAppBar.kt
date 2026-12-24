@@ -47,10 +47,7 @@ import net.drehtuer.podsilo.core.ui.PodsiloIcons
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun EpisodeListAppBar(
-    state: EpisodeListUiState,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+internal fun EpisodeListAppBar(state: EpisodeListUiState, onEvent: (EpisodeListEvent) -> Unit) {
     // Selection mode *replaces* the bar rather than adding to it: the actions belong to the
     // selection, and leaving "back" in place beside "3 selected" invites leaving the screen when the
     // user meant to leave the mode (UI.adoc §5).
@@ -107,10 +104,7 @@ internal fun EpisodeListAppBar(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SelectionAppBar(
-    selection: Selection,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun SelectionAppBar(selection: Selection, onEvent: (EpisodeListEvent) -> Unit) {
     val count = selection.keys.size
     TopAppBar(
         title = {
@@ -214,10 +208,7 @@ private fun episodeWord(count: Int): String = if (count == 1) "episode" else "ep
  * and an overflow whose sole item is absent is a button that opens an empty menu.
  */
 @Composable
-private fun DownloadAllOverflow(
-    state: EpisodeListUiState,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun DownloadAllOverflow(state: EpisodeListUiState, onEvent: (EpisodeListEvent) -> Unit) {
     if (state.downloadAllCount == 0) return
     var expanded by remember { mutableStateOf(false) }
 

@@ -8,6 +8,7 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.podsilo.core.database.PodsiloDatabase
@@ -37,7 +38,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * **The download pipeline end to end, against a real feed and a real SAF folder** — the last thing
@@ -137,78 +137,77 @@ class DownloadPipelineInstrumentedTest {
     }
 
     @Test
-    fun aRealEpisodeIsFetchedTaggedDeliveredAndLedgered() =
-        runBlocking {
-            val picked = smallestRealEpisode()
-            assumeTrue(
-                "no subscribed feed with a sized episode — connect the account and refresh first",
-                picked != null,
-            )
-            val (feed, episode) = picked!!
+    fun aRealEpisodeIsFetchedTaggedDeliveredAndLedgered() = runBlocking {
+        val picked = smallestRealEpisode()
+        assumeTrue(
+            "no subscribed feed with a sized episode — connect the account and refresh first",
+            picked != null,
+        )
+        val (feed, episode) = picked!!
 
-            val downloader =
-                EpisodeDownloader(
-                    enclosureDownloader = EnclosureDownloader(OkHttpClient()),
-                    audioTagWriter = AudioTagWriter(),
-                    downloadTarget = SafDownloadTarget(context, GrantedFolderSettings(treeUri)),
-                    cacheDir = File(context.cacheDir, "pipeline-test").apply { mkdirs() },
-                    artworkFetcher = ArtworkFetcher(OkHttpClient()),
-                )
-
-            val outcome =
-                downloader.download(DownloadRequest(feed, episode, NamingSettings()))
-
-            val delivered = outcome as? DownloadOutcome.Delivered
-            assertNotNull("download failed: $outcome", delivered)
-            deliveredFile = delivered!!.fileName
-
-            // 1. The file is really in the user's folder, through a real DocumentsProvider. The
-            //    folder is the naming engine's, resolved from the template — found rather than
-            //    assumed, so the test does not restate the rule it is checking.
-            val written = findDelivered(delivered.fileName)
-            assertNotNull("nothing named ${delivered.fileName} anywhere under the granted tree", written)
-            assertTrue("delivered an empty file", written!!.length() > 0)
-
-            // 2. The cache is clean — a partial or untagged file must never outlive the delivery.
-            assertEquals(
-                "the cache file was not cleaned up",
-                emptyList<String>(),
-                File(context.cacheDir, "pipeline-test").listFiles().orEmpty().map { it.name },
+        val downloader =
+            EpisodeDownloader(
+                enclosureDownloader = EnclosureDownloader(OkHttpClient()),
+                audioTagWriter = AudioTagWriter(),
+                downloadTarget = SafDownloadTarget(context, GrantedFolderSettings(treeUri)),
+                cacheDir = File(context.cacheDir, "pipeline-test").apply { mkdirs() },
+                artworkFetcher = ArtworkFetcher(OkHttpClient()),
             )
 
-            // 3. The tags the author actually browses by, read back out of the delivered container.
-            val readBack = copyOfDelivered(written).let { AudioFileIO.read(it).tag }
-            assertEquals(feed.title, readBack.getFirst(FieldKey.ARTIST))
-            assertEquals(feed.title, readBack.getFirst(FieldKey.ALBUM))
-            assertEquals("Podcast", readBack.getFirst(FieldKey.GENRE))
-            assertTrue("the episode title did not survive", readBack.getFirst(FieldKey.TITLE).isNotBlank())
+        val outcome =
+            downloader.download(DownloadRequest(feed, episode, NamingSettings()))
 
-            // 4. The ledger row, written by the production repository — into the scratch database,
-            //    so the user's own "already handled" record is untouched. See the class KDoc.
-            val ledger = EpisodeLedgerRepositoryImpl(scratchDatabase.episodeLedgerDao())
-            ledger.upsert(
-                EpisodeLedgerRow(
-                    episodeKey = episode.episodeKey,
-                    feedUrl = episode.feedUrl,
-                    enclosureUrl = episode.enclosureUrl,
-                    state = LedgerState.DOWNLOADED,
-                    actionedAt = System.currentTimeMillis(),
-                    syncedToServer = false,
-                    attempts = 1,
-                    lastError = null,
-                    writtenFileName = delivered.fileName,
-                    durationSeconds = null,
-                ),
-            )
+        val delivered = outcome as? DownloadOutcome.Delivered
+        assertNotNull("download failed: $outcome", delivered)
+        deliveredFile = delivered!!.fileName
 
-            assertEquals(LedgerState.DOWNLOADED, ledger.get(episode.episodeKey)?.state)
-            assertEquals(delivered.fileName, ledger.get(episode.episodeKey)?.writtenFileName)
+        // 1. The file is really in the user's folder, through a real DocumentsProvider. The
+        //    folder is the naming engine's, resolved from the template — found rather than
+        //    assumed, so the test does not restate the rule it is checking.
+        val written = findDelivered(delivered.fileName)
+        assertNotNull("nothing named ${delivered.fileName} anywhere under the granted tree", written)
+        assertTrue("delivered an empty file", written!!.length() > 0)
 
-            // 5. The outbox: the row is queued for the server and nothing has marked it sent.
-            val unsynced = ledger.getUnsynced()
-            assertEquals(1, unsynced.size)
-            assertEquals(episode.episodeKey, unsynced.single().episodeKey)
-        }
+        // 2. The cache is clean — a partial or untagged file must never outlive the delivery.
+        assertEquals(
+            "the cache file was not cleaned up",
+            emptyList<String>(),
+            File(context.cacheDir, "pipeline-test").listFiles().orEmpty().map { it.name },
+        )
+
+        // 3. The tags the author actually browses by, read back out of the delivered container.
+        val readBack = copyOfDelivered(written).let { AudioFileIO.read(it).tag }
+        assertEquals(feed.title, readBack.getFirst(FieldKey.ARTIST))
+        assertEquals(feed.title, readBack.getFirst(FieldKey.ALBUM))
+        assertEquals("Podcast", readBack.getFirst(FieldKey.GENRE))
+        assertTrue("the episode title did not survive", readBack.getFirst(FieldKey.TITLE).isNotBlank())
+
+        // 4. The ledger row, written by the production repository — into the scratch database,
+        //    so the user's own "already handled" record is untouched. See the class KDoc.
+        val ledger = EpisodeLedgerRepositoryImpl(scratchDatabase.episodeLedgerDao())
+        ledger.upsert(
+            EpisodeLedgerRow(
+                episodeKey = episode.episodeKey,
+                feedUrl = episode.feedUrl,
+                enclosureUrl = episode.enclosureUrl,
+                state = LedgerState.DOWNLOADED,
+                actionedAt = System.currentTimeMillis(),
+                syncedToServer = false,
+                attempts = 1,
+                lastError = null,
+                writtenFileName = delivered.fileName,
+                durationSeconds = null,
+            ),
+        )
+
+        assertEquals(LedgerState.DOWNLOADED, ledger.get(episode.episodeKey)?.state)
+        assertEquals(delivered.fileName, ledger.get(episode.episodeKey)?.writtenFileName)
+
+        // 5. The outbox: the row is queued for the server and nothing has marked it sent.
+        val unsynced = ledger.getUnsynced()
+        assertEquals(1, unsynced.size)
+        assertEquals(episode.episodeKey, unsynced.single().episodeKey)
+    }
 
     /** The delivered document, wherever the naming template put it under the granted tree. */
     private fun findDelivered(fileName: String): DocumentFile? {

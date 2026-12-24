@@ -15,20 +15,18 @@ import net.drehtuer.podsilo.core.model.port.SubscriptionDelta
  */
 private const val ABSENT_PLAYBACK_SENTINEL = -1
 
-internal fun SubscriptionsResponseDto.toDomain() =
-    SubscriptionDelta(
-        add = add,
-        remove = remove,
-        timestamp = timestamp,
-    )
+internal fun SubscriptionsResponseDto.toDomain() = SubscriptionDelta(
+    add = add,
+    remove = remove,
+    timestamp = timestamp,
+)
 
-internal fun EpisodeActionPageDto.toDomain() =
-    EpisodeActionPage(
-        // An unrecognised action type is dropped rather than failing the whole page: the log is shared
-        // with other clients, and a future/unknown action type must not break this device's sync.
-        actions = actions.mapNotNull { it.toDomainOrNull() },
-        timestamp = timestamp,
-    )
+internal fun EpisodeActionPageDto.toDomain() = EpisodeActionPage(
+    // An unrecognised action type is dropped rather than failing the whole page: the log is shared
+    // with other clients, and a future/unknown action type must not break this device's sync.
+    actions = actions.mapNotNull { it.toDomainOrNull() },
+    timestamp = timestamp,
+)
 
 internal fun EpisodeActionDto.toDomainOrNull(): EpisodeAction? {
     val actionType = parseActionType(action) ?: return null
@@ -44,19 +42,18 @@ internal fun EpisodeActionDto.toDomainOrNull(): EpisodeAction? {
     )
 }
 
-internal fun EpisodeAction.toDto() =
-    EpisodeActionDto(
-        podcast = podcast,
-        episode = episode,
-        guid = guid,
-        // Upper-case on the wire: nextcloud-gpodder upper-cases on write anyway, and opodsync
-        // lower-cases whatever it receives, so both are satisfied by sending a consistent form.
-        action = action.name,
-        timestamp = timestamp,
-        started = started,
-        position = position,
-        total = total,
-    )
+internal fun EpisodeAction.toDto() = EpisodeActionDto(
+    podcast = podcast,
+    episode = episode,
+    guid = guid,
+    // Upper-case on the wire: nextcloud-gpodder upper-cases on write anyway, and opodsync
+    // lower-cases whatever it receives, so both are satisfied by sending a consistent form.
+    action = action.name,
+    timestamp = timestamp,
+    started = started,
+    position = position,
+    total = total,
+)
 
 /** Case-insensitive: `nextcloud-gpodder` stores upper-case, `opodsync` lower-case. */
 private fun parseActionType(raw: String): EpisodeActionType? =

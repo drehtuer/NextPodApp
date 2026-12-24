@@ -29,18 +29,12 @@ data class ErrorLogUiState(
 
 sealed interface ErrorLogEvent {
     /** `null` is *All*. */
-    data class FilterChanged(
-        val category: LogCategory?,
-    ) : ErrorLogEvent
+    data class FilterChanged(val category: LogCategory?) : ErrorLogEvent
 
-    data class DetailToggled(
-        val id: Long,
-    ) : ErrorLogEvent
+    data class DetailToggled(val id: Long) : ErrorLogEvent
 
     /** Jumps to the episode in S2, when the entry names one. */
-    data class EntryClicked(
-        val id: Long,
-    ) : ErrorLogEvent
+    data class EntryClicked(val id: Long) : ErrorLogEvent
 
     data object CopyAllClicked : ErrorLogEvent
 
@@ -55,20 +49,11 @@ sealed interface ErrorLogEvent {
 
 sealed interface ErrorLogEffect {
     /** Both produce plain text; the host owns the clipboard and the share sheet. */
-    data class CopyToClipboard(
-        val text: String,
-    ) : ErrorLogEffect
+    data class CopyToClipboard(val text: String) : ErrorLogEffect
 
-    data class Share(
-        val text: String,
-    ) : ErrorLogEffect
+    data class Share(val text: String) : ErrorLogEffect
 
-    data class OpenEpisode(
-        val feedUrl: String,
-        val episodeKey: String,
-    ) : ErrorLogEffect
+    data class OpenEpisode(val feedUrl: String, val episodeKey: String) : ErrorLogEffect
 
-    data class ShowMessage(
-        val text: String,
-    ) : ErrorLogEffect
+    data class ShowMessage(val text: String) : ErrorLogEffect
 }

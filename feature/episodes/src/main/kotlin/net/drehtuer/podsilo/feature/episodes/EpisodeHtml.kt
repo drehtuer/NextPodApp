@@ -38,39 +38,35 @@ fun sanitizeEpisodeHtml(raw: String?): AnnotatedString {
     return if (end == built.length) built else built.subSequence(0, end)
 }
 
-private fun List<HtmlToken>.render(): AnnotatedString =
-    buildAnnotatedString {
-        val openSpans = ArrayDeque<Pair<String, Int>>()
-        // Tracked explicitly rather than read back off the builder: `Builder.toString()` is not the
-        // accumulated text, so a check against it silently never matches and every <p></p><br/> pair
-        // doubles up. Found by the test, not by reading the code.
-        var pendingBreak = false
-        this@render.forEach { token ->
-            when (token) {
-                is HtmlToken.Text -> {
-                    if (pendingBreak && length > 0) append("\n")
-                    pendingBreak = false
-                    append(token.value)
-                }
-                // Collapsed: feeds routinely wrap the same text in both <p> and <br/>, and honouring
-                // both leaves the sheet mostly whitespace.
-                is HtmlToken.LineBreak -> pendingBreak = true
-                is HtmlToken.ListItem -> {
-                    if (length > 0) append("\n")
-                    pendingBreak = false
-                    append("• ")
-                }
-                is HtmlToken.Open -> openSpans.addLast(token.tag to length)
-                is HtmlToken.Close -> closeSpan(token, openSpans)
+private fun List<HtmlToken>.render(): AnnotatedString = buildAnnotatedString {
+    val openSpans = ArrayDeque<Pair<String, Int>>()
+    // Tracked explicitly rather than read back off the builder: `Builder.toString()` is not the
+    // accumulated text, so a check against it silently never matches and every <p></p><br/> pair
+    // doubles up. Found by the test, not by reading the code.
+    var pendingBreak = false
+    this@render.forEach { token ->
+        when (token) {
+            is HtmlToken.Text -> {
+                if (pendingBreak && length > 0) append("\n")
+                pendingBreak = false
+                append(token.value)
             }
+            // Collapsed: feeds routinely wrap the same text in both <p> and <br/>, and honouring
+            // both leaves the sheet mostly whitespace.
+            is HtmlToken.LineBreak -> pendingBreak = true
+            is HtmlToken.ListItem -> {
+                if (length > 0) append("\n")
+                pendingBreak = false
+                append("• ")
+            }
+            is HtmlToken.Open -> openSpans.addLast(token.tag to length)
+            is HtmlToken.Close -> closeSpan(token, openSpans)
         }
     }
+}
 
 /** A close tag with no matching open tag is dropped: feeds do this, and it only loses formatting. */
-private fun AnnotatedString.Builder.closeSpan(
-    token: HtmlToken.Close,
-    openSpans: ArrayDeque<Pair<String, Int>>,
-) {
+private fun AnnotatedString.Builder.closeSpan(token: HtmlToken.Close, openSpans: ArrayDeque<Pair<String, Int>>) {
     val opened = openSpans.removeLastOrNull { it.first == token.tag } ?: return
     val href = token.href?.takeIf { it.isNavigable() }
     styleFor(token.tag, href)?.let { addStyle(it, opened.second, length) }
@@ -89,34 +85,23 @@ private fun AnnotatedString.Builder.closeSpan(
 private fun String.isNavigable(): Boolean =
     startsWith("https://", ignoreCase = true) || startsWith("http://", ignoreCase = true)
 
-private fun styleFor(
-    tag: String,
-    href: String?,
-): SpanStyle? =
-    when (tag) {
-        "b", "strong" -> SpanStyle(fontWeight = FontWeight.Bold)
-        "i", "em" -> SpanStyle(fontStyle = FontStyle.Italic)
-        "a" -> href?.let { SpanStyle(textDecoration = TextDecoration.Underline) }
-        else -> null
-    }
+private fun styleFor(tag: String, href: String?): SpanStyle? = when (tag) {
+    "b", "strong" -> SpanStyle(fontWeight = FontWeight.Bold)
+    "i", "em" -> SpanStyle(fontStyle = FontStyle.Italic)
+    "a" -> href?.let { SpanStyle(textDecoration = TextDecoration.Underline) }
+    else -> null
+}
 
 private sealed interface HtmlToken {
-    data class Text(
-        val value: String,
-    ) : HtmlToken
+    data class Text(val value: String) : HtmlToken
 
     data object LineBreak : HtmlToken
 
     data object ListItem : HtmlToken
 
-    data class Open(
-        val tag: String,
-    ) : HtmlToken
+    data class Open(val tag: String) : HtmlToken
 
-    data class Close(
-        val tag: String,
-        val href: String?,
-    ) : HtmlToken
+    data class Close(val tag: String, val href: String?) : HtmlToken
 }
 
 private val DANGEROUS =

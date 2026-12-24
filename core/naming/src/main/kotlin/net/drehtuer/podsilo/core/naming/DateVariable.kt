@@ -28,11 +28,7 @@ const val FALLBACK_DATE = "00000000"
  * even if the device's timezone setting changes in between (open decision resolved in
  * `docs/decisions/`; see also CLAUDE.md section 6).
  */
-fun formatDate(
-    pubDateEpochMillis: Long?,
-    zoneId: ZoneId,
-    pattern: String = DEFAULT_DATE_PATTERN,
-): String {
+fun formatDate(pubDateEpochMillis: Long?, zoneId: ZoneId, pattern: String = DEFAULT_DATE_PATTERN): String {
     if (pubDateEpochMillis == null) return FALLBACK_DATE
     return try {
         Instant.ofEpochMilli(pubDateEpochMillis).atZone(zoneId).format(DateTimeFormatter.ofPattern(pattern))

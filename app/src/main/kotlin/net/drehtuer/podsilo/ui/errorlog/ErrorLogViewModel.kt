@@ -25,9 +25,7 @@ private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
  *
  * Nothing here leaves the device unless the user taps Copy or Share — no telemetry, per README.
  */
-class ErrorLogViewModel(
-    private val logRepository: LogRepository,
-) : ViewModel() {
+class ErrorLogViewModel(private val logRepository: LogRepository) : ViewModel() {
     private val filter = MutableStateFlow<LogCategory?>(null)
     private val expanded = MutableStateFlow<Set<Long>>(emptySet())
     private val pendingClear = MutableStateFlow(false)
@@ -114,11 +112,10 @@ class ErrorLogViewModel(
     }
 }
 
-internal fun clearedMessage(count: Int): String =
-    if (count ==
-        1
-    ) {
-        "Cleared 1 log entry."
-    } else {
-        "Cleared $count log entries."
-    }
+internal fun clearedMessage(count: Int): String = if (count ==
+    1
+) {
+    "Cleared 1 log entry."
+} else {
+    "Cleared $count log entries."
+}

@@ -10,9 +10,6 @@ package net.drehtuer.podsilo.core.gpodder
  * [toString] is overridden so an accidental log/crash-report of this object can't leak the
  * password -- data classes otherwise print every property.
  */
-data class GpodderCredentials(
-    val username: String,
-    val password: String,
-) {
+data class GpodderCredentials(val username: String, val password: String) {
     override fun toString(): String = "GpodderCredentials(username=$username, password=***)"
 }

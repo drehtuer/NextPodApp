@@ -18,12 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import java.time.Duration
+import java.time.Instant
 import net.drehtuer.podsilo.core.ui.MinTouchTarget
 import net.drehtuer.podsilo.core.ui.PodsiloIcon
 import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.RowPadding
-import java.time.Duration
-import java.time.Instant
 
 /**
  * The shared pieces every group in S4 is built from, plus the two label mappings. Split from the
@@ -66,19 +66,14 @@ internal fun SettingsRow(
 }
 
 @Composable
-private fun SettingsRowBody(
-    title: String,
-    subtitle: String?,
-    onClick: (() -> Unit)?,
-    isWarning: Boolean = false,
-) {
+private fun SettingsRowBody(title: String, subtitle: String?, onClick: (() -> Unit)?, isWarning: Boolean = false) {
     Column(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = MinTouchTarget)
-                .let { if (onClick != null) it.clickable(onClick = onClick) else it }
-                .padding(horizontal = RowPadding, vertical = 8.dp),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = MinTouchTarget)
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = RowPadding, vertical = 8.dp),
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         subtitle?.let {
@@ -86,11 +81,11 @@ private fun SettingsRowBody(
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
                 color =
-                    if (isWarning) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                if (isWarning) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -99,11 +94,7 @@ private fun SettingsRowBody(
 }
 
 @Composable
-internal fun SwitchRow(
-    title: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
+internal fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = MinTouchTarget).padding(horizontal = RowPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -115,10 +106,7 @@ internal fun SwitchRow(
 }
 
 /** Coarse on purpose, and shared with S1's row: nobody needs seconds here. */
-internal fun relativeTime(
-    then: Instant,
-    now: Instant,
-): String {
+internal fun relativeTime(then: Instant, now: Instant): String {
     val minutes =
         java.time.Duration
             .between(then, now)

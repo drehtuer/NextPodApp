@@ -30,10 +30,7 @@ interface FeedRepository {
      * the two happen in different workers at different times. Never touches `firstSeenAt`, which is
      * write-once (it drives the backlog cutoff, CLAUDE.md §5).
      */
-    suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    )
+    suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata)
 
     /**
      * Wholesale-replaces the local table with [feeds] (`add - remove` computed by the caller — a

@@ -44,12 +44,11 @@ private val GPODDER_TIMESTAMP_PARSER: DateTimeFormatter =
  * `nextcloud-gpodder` reads the POST timestamp as `new DateTime($ts, new DateTimeZone("UTC"))`,
  * which treats an offset-less value as UTC -- matching what's meant here.
  */
-fun Long.toGpodderTimestamp(): String =
-    Instant
-        .ofEpochMilli(this)
-        .atZone(ASSUMED_ZONE)
-        .toLocalDateTime()
-        .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+fun Long.toGpodderTimestamp(): String = Instant
+    .ofEpochMilli(this)
+    .atZone(ASSUMED_ZONE)
+    .toLocalDateTime()
+    .format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
 
 /**
  * Returns `null` for a malformed timestamp rather than throwing -- callers decide the fallback.
@@ -58,14 +57,13 @@ fun Long.toGpodderTimestamp(): String =
  * offset the server sent, so `...T11:49:23+02:00` would be read as 11:49 UTC instead of 09:49 UTC
  * -- a two-hour error that no test asserting only on bare/`Z` timestamps would ever catch.
  */
-fun parseGpodderTimestamp(value: String): Long? =
-    try {
-        OffsetDateTime
-            .parse(value.trim(), GPODDER_TIMESTAMP_PARSER)
-            .toInstant()
-            .toEpochMilli()
-    } catch (
-        @Suppress("SwallowedException") malformed: DateTimeParseException,
-    ) {
-        null
-    }
+fun parseGpodderTimestamp(value: String): Long? = try {
+    OffsetDateTime
+        .parse(value.trim(), GPODDER_TIMESTAMP_PARSER)
+        .toInstant()
+        .toEpochMilli()
+} catch (
+    @Suppress("SwallowedException") malformed: DateTimeParseException,
+) {
+    null
+}

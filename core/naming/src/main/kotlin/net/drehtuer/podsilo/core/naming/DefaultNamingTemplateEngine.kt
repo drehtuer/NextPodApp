@@ -2,11 +2,11 @@
 
 package net.drehtuer.podsilo.core.naming
 
+import java.time.ZoneId
 import net.drehtuer.podsilo.core.model.Episode
 import net.drehtuer.podsilo.core.model.Feed
 import net.drehtuer.podsilo.core.model.port.NamingTemplateEngine
 import net.drehtuer.podsilo.core.model.port.ResolvedName
-import java.time.ZoneId
 
 /** Typical FAT32/exFAT/NTFS limit per path component -- the strictest plausible target (CLAUDE.md section 6). */
 const val DEFAULT_MAX_COMPONENT_BYTES = 255
@@ -64,12 +64,7 @@ class DefaultNamingTemplateEngine(
         return ResolvedName(folder = folder, fileNameWithoutExtension = fileName, extension = extension)
     }
 
-    private fun resolveComponent(
-        template: String,
-        feed: Feed,
-        episode: Episode,
-        reservedBytes: Int,
-    ): String {
+    private fun resolveComponent(template: String, feed: Feed, episode: Episode, reservedBytes: Int): String {
         val resolved = tokenizeTemplate(template).map { token -> resolveToken(token, feed, episode) }
 
         val fixedBytes = resolved.filterNot { it.elastic }.sumOf { it.text.toByteArray(Charsets.UTF_8).size }
@@ -94,44 +89,36 @@ class DefaultNamingTemplateEngine(
         return escapeReservedName(assembled.ifEmpty { guidShort(episode.episodeKey) })
     }
 
-    private fun resolveToken(
-        token: TemplateToken,
-        feed: Feed,
-        episode: Episode,
-    ): ResolvedToken =
-        when (token) {
-            is TemplateToken.Literal -> ResolvedToken(token.text, elastic = false)
-            is TemplateToken.Variable ->
-                when (token.name) {
-                    "podcast" -> ResolvedToken(sanitizeComponent(feed.title, transliterate), elastic = true)
-                    "title" ->
-                        ResolvedToken(
-                            sanitizeComponent(applyCleanupRules(episode.title, titleCleanupRules), transliterate),
-                            elastic = true,
-                        )
-                    "description" ->
-                        ResolvedToken(
-                            sanitizeComponent(episode.description.orEmpty(), transliterate),
-                            elastic = true,
-                        )
-                    // Sanitised like any other value: a user's `{date:yyyy/MM/dd}` or `{date:HH:mm}` is
-                    // an ordinary pattern whose output is illegal on FAT32/exFAT (CLAUDE.md §6), and an
-                    // empty `{date:}` must not become the empty leading segment §6 forbids.
-                    "date" ->
-                        ResolvedToken(
-                            sanitizeComponent(
-                                formatDate(episode.pubDate, zoneId, token.pattern ?: DEFAULT_DATE_PATTERN),
-                                transliterate = false,
-                            ).ifEmpty { FALLBACK_DATE },
-                            elastic = false,
-                        )
-                    "guid_short" -> ResolvedToken(guidShort(episode.episodeKey), elastic = false)
-                    else -> error("tokenizeTemplate only emits Variable tokens for known names, got '${token.name}'")
-                }
-        }
+    private fun resolveToken(token: TemplateToken, feed: Feed, episode: Episode): ResolvedToken = when (token) {
+        is TemplateToken.Literal -> ResolvedToken(token.text, elastic = false)
+        is TemplateToken.Variable ->
+            when (token.name) {
+                "podcast" -> ResolvedToken(sanitizeComponent(feed.title, transliterate), elastic = true)
+                "title" ->
+                    ResolvedToken(
+                        sanitizeComponent(applyCleanupRules(episode.title, titleCleanupRules), transliterate),
+                        elastic = true,
+                    )
+                "description" ->
+                    ResolvedToken(
+                        sanitizeComponent(episode.description.orEmpty(), transliterate),
+                        elastic = true,
+                    )
+                // Sanitised like any other value: a user's `{date:yyyy/MM/dd}` or `{date:HH:mm}` is
+                // an ordinary pattern whose output is illegal on FAT32/exFAT (CLAUDE.md §6), and an
+                // empty `{date:}` must not become the empty leading segment §6 forbids.
+                "date" ->
+                    ResolvedToken(
+                        sanitizeComponent(
+                            formatDate(episode.pubDate, zoneId, token.pattern ?: DEFAULT_DATE_PATTERN),
+                            transliterate = false,
+                        ).ifEmpty { FALLBACK_DATE },
+                        elastic = false,
+                    )
+                "guid_short" -> ResolvedToken(guidShort(episode.episodeKey), elastic = false)
+                else -> error("tokenizeTemplate only emits Variable tokens for known names, got '${token.name}'")
+            }
+    }
 
-    private data class ResolvedToken(
-        val text: String,
-        val elastic: Boolean,
-    )
+    private data class ResolvedToken(val text: String, val elastic: Boolean)
 }

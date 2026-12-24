@@ -2,6 +2,8 @@
 
 package net.drehtuer.podsilo.core.feed
 
+import java.time.Clock
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import net.drehtuer.podsilo.core.model.Episode
 import net.drehtuer.podsilo.core.model.EpisodeLedgerRow
@@ -13,8 +15,6 @@ import net.drehtuer.podsilo.core.model.port.EpisodeListRepository
 import net.drehtuer.podsilo.core.model.port.OlderThan
 import net.drehtuer.podsilo.core.model.port.SettingsRepository
 import net.drehtuer.podsilo.core.model.port.SyncTrigger
-import java.time.Clock
-import java.time.ZoneId
 
 private const val MILLIS_PER_SECOND = 1_000
 
@@ -69,18 +69,17 @@ class MarkOldEpisodesRule(
     }
 }
 
-private fun Episode.toSkippedRow(now: Long): EpisodeLedgerRow =
-    EpisodeLedgerRow(
-        episodeKey = episodeKey,
-        feedUrl = feedUrl,
-        enclosureUrl = enclosureUrl,
-        state = LedgerState.SKIPPED,
-        actionedAt = now,
-        syncedToServer = false,
-        attempts = 0,
-        lastError = null,
-        writtenFileName = null,
-        // Snapshotted so the outbox can encode the PLAY action's total/position even if the episode
-        // row is pruned before the push (`architecture.adoc` §4 and 0002).
-        durationSeconds = durationMs?.let { (it / MILLIS_PER_SECOND).toInt() },
-    )
+private fun Episode.toSkippedRow(now: Long): EpisodeLedgerRow = EpisodeLedgerRow(
+    episodeKey = episodeKey,
+    feedUrl = feedUrl,
+    enclosureUrl = enclosureUrl,
+    state = LedgerState.SKIPPED,
+    actionedAt = now,
+    syncedToServer = false,
+    attempts = 0,
+    lastError = null,
+    writtenFileName = null,
+    // Snapshotted so the outbox can encode the PLAY action's total/position even if the episode
+    // row is pruned before the push (`architecture.adoc` §4 and 0002).
+    durationSeconds = durationMs?.let { (it / MILLIS_PER_SECOND).toInt() },
+)

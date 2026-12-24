@@ -26,10 +26,7 @@ import net.drehtuer.podsilo.core.ui.RowPadding
  * other clients act on, and no undo reaches them.
  */
 @Composable
-internal fun MarkAllRow(
-    state: EpisodeListUiState,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+internal fun MarkAllRow(state: EpisodeListUiState, onEvent: (EpisodeListEvent) -> Unit) {
     val items = (state.content as? EpisodeListUiState.Content.Episodes)?.items.orEmpty()
     if (state.filter != EpisodeFilter.DOWNLOADED || items.isEmpty()) return
 
@@ -41,10 +38,7 @@ internal fun MarkAllRow(
 
 /** Names the count and says where the state goes, exactly as S4's bulk preview does. */
 @Composable
-internal fun MarkAllDialog(
-    keys: List<String>,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+internal fun MarkAllDialog(keys: List<String>, onEvent: (EpisodeListEvent) -> Unit) {
     AlertDialog(
         onDismissRequest = { onEvent(EpisodeListEvent.MarkAllDismissed) },
         title = { Text("Mark ${keys.size} downloaded episodes as played?") },

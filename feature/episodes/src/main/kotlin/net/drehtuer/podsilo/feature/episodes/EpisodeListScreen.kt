@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import java.time.ZoneId
 import net.drehtuer.podsilo.core.ui.ChipRowPadding
 import net.drehtuer.podsilo.core.ui.MaxContentWidth
 import net.drehtuer.podsilo.core.ui.MinTouchTarget
@@ -41,7 +42,6 @@ import net.drehtuer.podsilo.core.ui.PodsiloIcons
 import net.drehtuer.podsilo.core.ui.RowPadding
 import net.drehtuer.podsilo.core.ui.chromeGutterPadding
 import net.drehtuer.podsilo.core.ui.listGutterPadding
-import java.time.ZoneId
 
 internal const val SNIPPET_LINES = 2
 internal const val TITLE_LINES = 2
@@ -73,9 +73,9 @@ fun EpisodeListScreen(
             isRefreshing = state.isRefreshing,
             onRefresh = { onEvent(EpisodeListEvent.PullToRefresh) },
             modifier =
-                Modifier
-                    .padding(padding)
-                    .fillMaxSize(),
+            Modifier
+                .padding(padding)
+                .fillMaxSize(),
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -124,10 +124,7 @@ fun EpisodeListScreen(
 }
 
 @Composable
-private fun PausedBanner(
-    status: QueueStatus.Paused,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun PausedBanner(status: QueueStatus.Paused, onEvent: (EpisodeListEvent) -> Unit) {
     // One condition, three causes, always with the fix as a button (UI.adoc §12.11). The wording
     // differs because "choose a folder" and "the one you chose is gone" are different problems.
     val (message, action) =
@@ -141,11 +138,11 @@ private fun PausedBanner(
         }
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.errorContainer)
-                .padding(RowPadding)
-                .semantics { contentDescription = message },
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(RowPadding)
+            .semantics { contentDescription = message },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -172,17 +169,14 @@ private fun PausedBanner(
  * verbatim — one writer, so the banner and S8 cannot describe the same failure differently.
  */
 @Composable
-private fun FeedErrorBanner(
-    message: String,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun FeedErrorBanner(message: String, onEvent: (EpisodeListEvent) -> Unit) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.errorContainer)
-                .padding(RowPadding)
-                .semantics { contentDescription = message },
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer)
+            .padding(RowPadding)
+            .semantics { contentDescription = message },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -199,10 +193,10 @@ private fun FeedErrorBanner(
 private fun OfflineBanner() {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(RowPadding),
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .padding(RowPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -225,16 +219,13 @@ private fun OfflineBanner() {
  * that grown height straight to its neighbours.
  */
 @Composable
-private fun FilterChips(
-    selected: EpisodeFilter,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun FilterChips(selected: EpisodeFilter, onEvent: (EpisodeListEvent) -> Unit) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = RowPadding, vertical = ChipRowPadding),
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = RowPadding, vertical = ChipRowPadding),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         EpisodeFilter.entries.forEach { filter ->
@@ -267,10 +258,7 @@ private fun LoadingRows() {
 }
 
 @Composable
-private fun EmptyState(
-    filter: EpisodeFilter,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun EmptyState(filter: EpisodeFilter, onEvent: (EpisodeListEvent) -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(RowPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -282,11 +270,11 @@ private fun EmptyState(
         )
         Text(
             text =
-                if (filter == EpisodeFilter.TO_DECIDE) {
-                    "Nothing to decide in this podcast."
-                } else {
-                    "Nothing here."
-                },
+            if (filter == EpisodeFilter.TO_DECIDE) {
+                "Nothing to decide in this podcast."
+            } else {
+                "Nothing here."
+            },
             style = MaterialTheme.typography.bodyLarge,
         )
         if (filter != EpisodeFilter.ALL) {
@@ -350,21 +338,18 @@ private fun MonthHeader(section: MonthSection) {
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                // Horizontal inset comes from the list's gutter (issue #92); adding it again here
-                // would push the month label a gutter's width further in than the rows it labels.
-                .padding(vertical = 8.dp)
-                .semantics { contentDescription = "Published $label" },
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            // Horizontal inset comes from the list's gutter (issue #92); adding it again here
+            // would push the month label a gutter's width further in than the rows it labels.
+            .padding(vertical = 8.dp)
+            .semantics { contentDescription = "Published $label" },
     )
 }
 
 @Composable
-private fun DownloadAllDialog(
-    preview: BulkPreview,
-    onEvent: (EpisodeListEvent) -> Unit,
-) {
+private fun DownloadAllDialog(preview: BulkPreview, onEvent: (EpisodeListEvent) -> Unit) {
     AlertDialog(
         onDismissRequest = { onEvent(EpisodeListEvent.DownloadAllDismissed) },
         title = { Text("Download ${preview.count} episodes?") },

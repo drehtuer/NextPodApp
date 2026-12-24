@@ -8,6 +8,10 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
+import java.io.IOException
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -41,10 +45,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.IOException
-import java.time.Clock
-import java.time.Instant
-import java.time.ZoneOffset
 
 /**
  * [SyncWorker] is deliberately thin — the sync logic itself is `:core:sync`'s, tested there without
@@ -66,31 +66,27 @@ class SyncWorkerTest {
     private val ledger = FakeEpisodeLedgerRepository()
     private val syncState = FakeSyncStateRepository()
 
-    private fun buildWorker(
-        mode: String? = null,
-        runAttemptCount: Int = 0,
-    ): SyncWorker {
+    private fun buildWorker(mode: String? = null, runAttemptCount: Int = 0): SyncWorker {
         val factory =
             object : WorkerFactory() {
                 override fun createWorker(
                     appContext: Context,
                     workerClassName: String,
                     workerParameters: WorkerParameters,
-                ): ListenableWorker =
-                    SyncWorker(
-                        appContext = appContext,
-                        workerParameters = workerParameters,
-                        settingsRepository = settings,
-                        syncOrchestratorFactory =
-                            SyncOrchestratorFactory(
-                                feedRepository = FakeFeedRepository(),
-                                episodeLedgerRepository = ledger,
-                                syncStateRepository = syncState,
-                                gpodderClientFactory = { client },
-                                logRepository = log,
-                                clock = Clock.fixed(Instant.ofEpochMilli(0), ZoneOffset.UTC),
-                            ),
-                    )
+                ): ListenableWorker = SyncWorker(
+                    appContext = appContext,
+                    workerParameters = workerParameters,
+                    settingsRepository = settings,
+                    syncOrchestratorFactory =
+                    SyncOrchestratorFactory(
+                        feedRepository = FakeFeedRepository(),
+                        episodeLedgerRepository = ledger,
+                        syncStateRepository = syncState,
+                        gpodderClientFactory = { client },
+                        logRepository = log,
+                        clock = Clock.fixed(Instant.ofEpochMilli(0), ZoneOffset.UTC),
+                    ),
+                )
             }
         return TestListenableWorkerBuilder<SyncWorker>(context)
             .setWorkerFactory(factory)
@@ -100,99 +96,91 @@ class SyncWorkerTest {
     }
 
     @Test
-    fun `with no account configured the pass is a no-op, not a failure`() =
-        runBlocking {
-            settings.credentials = null
+    fun `with no account configured the pass is a no-op, not a failure`() = runBlocking {
+        settings.credentials = null
 
-            assertEquals(ListenableWorker.Result.success(), buildWorker().doWork())
-            assertEquals("no credentials means no request at all", 0, client.subscriptionCalls)
-        }
-
-    @Test
-    fun `a completed pass succeeds`() =
-        runBlocking {
-            assertEquals(ListenableWorker.Result.success(), buildWorker().doWork())
-            assertEquals(1, client.subscriptionCalls)
-        }
+        assertEquals(ListenableWorker.Result.success(), buildWorker().doWork())
+        assertEquals("no credentials means no request at all", 0, client.subscriptionCalls)
+    }
 
     @Test
-    fun `a network failure asks WorkManager to retry rather than dropping the outbox`() =
-        runBlocking {
-            client.failWith = IOException("no route to host")
+    fun `a completed pass succeeds`() = runBlocking {
+        assertEquals(ListenableWorker.Result.success(), buildWorker().doWork())
+        assertEquals(1, client.subscriptionCalls)
+    }
 
-            assertEquals(ListenableWorker.Result.retry(), buildWorker().doWork())
-        }
+    @Test
+    fun `a network failure asks WorkManager to retry rather than dropping the outbox`() = runBlocking {
+        client.failWith = IOException("no route to host")
+
+        assertEquals(ListenableWorker.Result.retry(), buildWorker().doWork())
+    }
 
     /** Giving up costs nothing: unsynced rows stay unsynced, and the next pass drains them (CLAUDE.md §5). */
     @Test
-    fun `a transient failure that keeps failing stops retrying after the last attempt`() =
-        runBlocking {
-            client.failWith = IOException("no route to host")
+    fun `a transient failure that keeps failing stops retrying after the last attempt`() = runBlocking {
+        client.failWith = IOException("no route to host")
 
-            assertEquals(ListenableWorker.Result.retry(), buildWorker(runAttemptCount = 4).doWork())
-            assertEquals(ListenableWorker.Result.success(), buildWorker(runAttemptCount = 5).doWork())
-        }
+        assertEquals(ListenableWorker.Result.retry(), buildWorker(runAttemptCount = 4).doWork())
+        assertEquals(ListenableWorker.Result.success(), buildWorker(runAttemptCount = 5).doWork())
+    }
 
     /** A revoked app password is fixed by signing in again (S5), not by waiting — so no retry. */
     @Test
-    fun `a refused password fails the work rather than retrying it`() =
-        runBlocking {
-            client.typedFailure = GpodderException(GpodderFailure.UNAUTHORIZED, "HTTP 401", statusCode = 401)
+    fun `a refused password fails the work rather than retrying it`() = runBlocking {
+        client.typedFailure = GpodderException(GpodderFailure.UNAUTHORIZED, "HTTP 401", statusCode = 401)
 
-            assertEquals(ListenableWorker.Result.failure(), buildWorker().doWork())
-        }
+        assertEquals(ListenableWorker.Result.failure(), buildWorker().doWork())
+    }
 
     /** No mode is the ordinary pass, which reads the action log from the stored cursor, not from 0. */
     @Test
-    fun `the ordinary pass pulls actions since the stored cursor`() =
-        runBlocking {
-            syncState.save(SyncState(lastEpisodeActionSyncTs = 1_785_000_000, deviceId = "test-device"))
+    fun `the ordinary pass pulls actions since the stored cursor`() = runBlocking {
+        syncState.save(SyncState(lastEpisodeActionSyncTs = 1_785_000_000, deviceId = "test-device"))
 
-            assertEquals(ListenableWorker.Result.success(), buildWorker().doWork())
+        assertEquals(ListenableWorker.Result.success(), buildWorker().doWork())
 
-            // From the cursor (rewound by :core:sync's deliberate overlap), never from 0: the full
-            // history is the force-pull's job alone (CLAUDE.md §5).
-            val since = client.actionFetches.single()
-            assertTrue("since=$since", since in (1_785_000_000L - 24 * 60 * 60)..1_785_000_000L)
-        }
+        // From the cursor (rewound by :core:sync's deliberate overlap), never from 0: the full
+        // history is the force-pull's job alone (CLAUDE.md §5).
+        val since = client.actionFetches.single()
+        assertTrue("since=$since", since in (1_785_000_000L - 24 * 60 * 60)..1_785_000_000L)
+    }
 
     /** *Apply Nextcloud's state here* (`decisions/0025`): the whole log, whatever the cursor says. */
     @Test
-    fun `the force-pull mode reads the whole action log`() =
-        runBlocking {
-            syncState.save(SyncState(lastEpisodeActionSyncTs = 1_785_000_000, deviceId = "test-device"))
+    fun `the force-pull mode reads the whole action log`() = runBlocking {
+        syncState.save(SyncState(lastEpisodeActionSyncTs = 1_785_000_000, deviceId = "test-device"))
 
-            assertEquals(ListenableWorker.Result.success(), buildWorker(mode = SyncWorker.MODE_FORCE_PULL).doWork())
+        assertEquals(ListenableWorker.Result.success(), buildWorker(mode = SyncWorker.MODE_FORCE_PULL).doWork())
 
-            assertEquals(listOf(0L), client.actionFetches)
-            assertTrue("a pull sends nothing", client.posted.isEmpty())
-        }
+        assertEquals(listOf(0L), client.actionFetches)
+        assertTrue("a pull sends nothing", client.posted.isEmpty())
+    }
 
     /** *Send this device's state* re-posts rows already marked synced — the only way to repair them. */
     @Test
-    fun `the force-push mode re-sends synced rows and pulls nothing`() =
-        runBlocking {
-            ledger.upsert(
-                EpisodeLedgerRow(
-                    episodeKey = "e1",
-                    feedUrl = "https://example.org/feed.xml",
-                    enclosureUrl = "https://example.org/e1.mp3",
-                    state = LedgerState.SKIPPED,
-                    actionedAt = 0,
-                    syncedToServer = true,
-                    attempts = 0,
-                    lastError = null,
-                    writtenFileName = null,
-                    durationSeconds = 1_800,
-                ),
-            )
+    fun `the force-push mode re-sends synced rows and pulls nothing`() = runBlocking {
+        ledger.upsert(
+            EpisodeLedgerRow(
+                episodeKey = "e1",
+                feedUrl = "https://example.org/feed.xml",
+                enclosureUrl = "https://example.org/e1.mp3",
+                state = LedgerState.SKIPPED,
+                actionedAt = 0,
+                syncedToServer = true,
+                attempts = 0,
+                lastError = null,
+                writtenFileName = null,
+                durationSeconds = 1_800,
+            ),
+        )
 
-            assertEquals(ListenableWorker.Result.success(), buildWorker(mode = SyncWorker.MODE_FORCE_PUSH).doWork())
+        assertEquals(ListenableWorker.Result.success(), buildWorker(mode = SyncWorker.MODE_FORCE_PUSH).doWork())
 
-            assertTrue("the synced row was sent again", client.posted.flatten().isNotEmpty())
-            assertTrue("a push does not read the log", client.actionFetches.isEmpty())
-            assertEquals("nor the subscription list", 0, client.subscriptionCalls)
-        }
+        assertTrue("the synced row was sent again", client.posted.flatten().isNotEmpty())
+        assertTrue("a push does not read the log", client.actionFetches.isEmpty())
+        assertEquals("nor the subscription list", 0, client.subscriptionCalls)
+    }
 }
 
 private class FakeGpodderClient : GpodderClient {
@@ -278,10 +266,8 @@ private class FakeFeedRepository : FeedRepository {
         this.feeds.value = feeds
     }
 
-    override suspend fun updateRefreshMetadata(
-        feedUrl: String,
-        metadata: FeedRefreshMetadata,
-    ) = error("the sync pass never refreshes feeds")
+    override suspend fun updateRefreshMetadata(feedUrl: String, metadata: FeedRefreshMetadata) =
+        error("the sync pass never refreshes feeds")
 }
 
 private class FakeEpisodeLedgerRepository : EpisodeLedgerRepository {

@@ -3,6 +3,7 @@
 package net.drehtuer.podsilo.ui
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.time.ZoneOffset
 import net.drehtuer.podsilo.core.model.Episode
 import net.drehtuer.podsilo.core.model.Feed
 import net.drehtuer.podsilo.core.naming.DefaultNamingTemplateEngine
@@ -11,7 +12,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.ZoneOffset
 
 /**
  * `:core:naming` on a **real Android runtime**, which is the only place its regexes are compiled by
@@ -38,18 +38,17 @@ class NamingOnAndroidTest {
             httpLastModified = null,
         )
 
-    private fun episode(title: String) =
-        Episode(
-            episodeKey = "e1",
-            feedUrl = feed.url,
-            guid = "e1",
-            enclosureUrl = "https://example.org/e1.mp3",
-            title = title,
-            description = null,
-            pubDate = 1_784_019_600_000,
-            durationMs = 2_880_000,
-            link = null,
-        )
+    private fun episode(title: String) = Episode(
+        episodeKey = "e1",
+        feedUrl = feed.url,
+        guid = "e1",
+        enclosureUrl = "https://example.org/e1.mp3",
+        title = title,
+        description = null,
+        pubDate = 1_784_019_600_000,
+        durationMs = 2_880_000,
+        link = null,
+    )
 
     @Test
     fun theDefaultTemplatesResolveOnAndroid() {
