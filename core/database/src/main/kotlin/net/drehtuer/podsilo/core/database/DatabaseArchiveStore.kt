@@ -23,6 +23,8 @@ import net.drehtuer.podsilo.core.model.port.DatabaseArchive
 /** Bumped only if the *layout of the zip* changes — not when the database schema does. */
 private const val ARCHIVE_FORMAT_VERSION = 1
 
+// **Part of the file format, not of the app's name — never rename these two.** The app was called
+// Podsilo when the format was made. A new name here would make every existing backup unreadable.
 private const val MANIFEST_ENTRY = "podsilo-backup.properties"
 private const val DATABASE_ENTRY = "podsilo.db"
 
