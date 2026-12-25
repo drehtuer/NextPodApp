@@ -7337,3 +7337,16 @@ so task 8.5 is ticked.
 on the episode, so one good run had proved nothing. The view model now names the episode here too. Checked five times in a
 row on the phone, all five right, also after cancelling.
 * *Lesson:* where TalkBack and the app both move the focus, one run is not a check. Repeat it.
+
+== 2026-12-26 — 0.9.0 released, redesign archived
+
+Version 0.9.0 is published, and all 34 tasks of `redesign-ui` are done. Its two specifications, `inbox` and `visual-design`,
+are now permanent ones in `openspec/specs`.
+
+* *Checked before publishing,* on the draft: the APK has the same certificate as 0.8.0. On the emulator, the original 0.8.0
+was filled with 20 made-up episodes, 6 of them handled, and updated with the original 0.9.0. The tables compared (podcasts,
+episodes, ledger, sync state) were the same before and after, and so were the settings.
+* *What went wrong:* two pull requests were merged while fixes for them were still being made. The commits had to move to
+new branches. Looking at the state of a pull request right before the work, not only before the push, would have shown it.
+
+*Not verified:* the update on the author's phone with real data, a real Nextcloud, and a download with the released APK.

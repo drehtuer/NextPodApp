@@ -61,4 +61,4 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 ## 9. Release
 
-- [ ] 9.1 Set version 0.9.0 and, after the author has agreed, release it; verify that the APK is signed with the existing certificate and updates 0.8.0 without losing data
+- [x] 9.1 Set version 0.9.0 and, after the author has agreed, release it; verify that the APK is signed with the existing certificate and updates 0.8.0 without losing data
