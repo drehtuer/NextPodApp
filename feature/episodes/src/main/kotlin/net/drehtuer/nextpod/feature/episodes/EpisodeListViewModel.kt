@@ -8,10 +8,8 @@ import java.time.ZoneId
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +22,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.EpochTime
 import net.drehtuer.nextpod.core.model.Feed
 import net.drehtuer.nextpod.core.model.port.BulkScope
@@ -44,14 +41,6 @@ import net.drehtuer.nextpod.core.model.port.SwipeMapping
 
 /** `WhileSubscribed` grace period: survives a rotation without restarting the query. */
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
-
-/**
- * How long a swipe decision is held before it is written (`UI.adoc` §12.3).
- *
- * Matched to a Material `SnackbarDuration.Short`, so the window closes at roughly the moment the
- * undo affordance leaves the screen. The view model is the authority on when it actually closes.
- */
-private const val UNDO_WINDOW_MS = 5_000L
 
 /**
  * S2. Observes the ledger join, projects it into rows, and turns events into ledger writes plus
@@ -95,16 +84,19 @@ class EpisodeListViewModel(
     private val projectionContext: CoroutineContext = Dispatchers.Default,
 ) : ViewModel() {
     private val filter = MutableStateFlow(EpisodeFilter.TO_DECIDE)
-    private val selection = MutableStateFlow<Selection?>(null)
     private val refreshing = MutableStateFlow(false)
     private val pendingBulk = MutableStateFlow<BulkPreview?>(null)
     private val pendingMarkAll = MutableStateFlow<List<String>?>(null)
-    private val pendingSelectionAction = MutableStateFlow<EpisodeUiAction?>(null)
-    private val pendingUndo = MutableStateFlow<PendingUndo?>(null)
-    private var undoJob: Job? = null
 
     private val effects = Channel<EpisodeListEffect>(Channel.BUFFERED)
     val effect: Flow<EpisodeListEffect> = effects.receiveAsFlow()
+
+    private val actions = EpisodeActions(episodeRepository, triageWriter, scheduler, ::emit)
+    private val selecting = SelectionHolder()
+    private val undo =
+        UndoWindow(viewModelScope, commitScope) {
+            actions.perform(listOf(it.episodeKey), it.action, notify = false)
+        }
 
     /**
      * The feed's own row — title, artwork, and `lastRefreshedAt`.
@@ -144,10 +136,17 @@ class EpisodeListViewModel(
         combine(
             filter,
             // Both describe "which rows are special right now", and combine tops out at five sources.
-            combine(selection, pendingUndo, ::Pair),
+            combine(selecting.selection, undo.pending, ::Pair),
             // Nested because `combine` tops out at five sources; these three are the screen's
             // chrome — the indicator, the dialog and the paused banner — rather than its content.
-            combine(refreshing, pendingBulk, folderStatus.observe(), pendingMarkAll, pendingSelectionAction, ::Chrome),
+            combine(
+                refreshing,
+                pendingBulk,
+                folderStatus.observe(),
+                pendingMarkAll,
+                selecting.pendingAction,
+                ::Chrome,
+            ),
             settingsRepository.observeSwipeMapping(),
             connectivityMonitor.observe(),
         ) { current, selectionAndUndo, chrome, mapping, connectivity ->
@@ -271,35 +270,32 @@ class EpisodeListViewModel(
                 filter.value = event.filter
                 // A filter change invalidates a selection made under the old one: acting on rows the
                 // user can no longer see is exactly the accidental bulk action §14.2 warns about.
-                selection.value = null
-                // And a confirmation whose set just changed under it must not survive to be tapped.
-                pendingSelectionAction.value = null
+                selecting.clear()
             }
             is EpisodeListEvent.SelectionStarted ->
-                selection.value = Selection(setOf(event.episodeKey), currentRowCount())
-            EpisodeListEvent.SelectionOpened -> selection.value = Selection(emptySet(), currentRowCount())
-            is EpisodeListEvent.SelectionToggled -> toggleSelection(event.episodeKey)
-            EpisodeListEvent.SelectionCleared -> {
-                selection.value = null
-                pendingSelectionAction.value = null
-            }
+                selecting.start(setOf(event.episodeKey), currentRowCount())
+            EpisodeListEvent.SelectionOpened -> selecting.start(emptySet(), currentRowCount())
+            is EpisodeListEvent.SelectionToggled -> selecting.toggle(event.episodeKey, currentRowCount())
+            EpisodeListEvent.SelectionCleared -> selecting.clear()
             EpisodeListEvent.SelectAllInFilter -> selectAll()
             // Opens the confirmation and writes nothing; only BulkConfirmed writes.
-            is EpisodeListEvent.SelectionActionRequested -> pendingSelectionAction.value = event.action
-            EpisodeListEvent.SelectionActionDismissed -> pendingSelectionAction.value = null
-            is EpisodeListEvent.Triage -> viewModelScope.launch { triage(listOf(event.episodeKey), event.action) }
+            is EpisodeListEvent.SelectionActionRequested -> selecting.ask(event.action)
+            EpisodeListEvent.SelectionActionDismissed -> selecting.stopAsking()
+            is EpisodeListEvent.Triage -> viewModelScope.launch {
+                actions.perform(listOf(event.episodeKey), event.action)
+            }
             is EpisodeListEvent.SwipeCommitted -> onSwipe(event.episodeKey, event.direction)
             is EpisodeListEvent.BulkConfirmed ->
                 viewModelScope.launch {
-                    pendingSelectionAction.value = null
-                    triage(event.keys.toList(), event.action)
-                    selection.value = null
+                    selecting.stopAsking()
+                    actions.perform(event.keys.toList(), event.action)
+                    selecting.clear()
                 }
             EpisodeListEvent.DownloadAllRequested -> viewModelScope.launch { emitDownloadAllPreview() }
             is EpisodeListEvent.DownloadAllConfirmed ->
                 viewModelScope.launch {
                     pendingBulk.value = null
-                    triage(event.keys, EpisodeUiAction.DOWNLOAD)
+                    actions.perform(event.keys, EpisodeUiAction.DOWNLOAD)
                 }
             EpisodeListEvent.DownloadAllDismissed -> pendingBulk.value = null
             // Confirmed before writing, like every other bulk mark-as-played: these become `PLAY`
@@ -314,15 +310,11 @@ class EpisodeListViewModel(
                 viewModelScope.launch {
                     val keys = pendingMarkAll.value.orEmpty()
                     pendingMarkAll.value = null
-                    if (keys.isNotEmpty()) triage(keys, EpisodeUiAction.MARK_AS_PLAYED)
+                    if (keys.isNotEmpty()) actions.perform(keys, EpisodeUiAction.MARK_AS_PLAYED)
                 }
             EpisodeListEvent.MarkAllDismissed -> pendingMarkAll.value = null
-            EpisodeListEvent.UndoRequested -> {
-                // Nothing was written, so there is nothing to revert: the held decision is simply
-                // dropped and the row returns to undecided (`UI.adoc` §12.3).
-                undoJob?.cancel()
-                pendingUndo.value = null
-            }
+            // Nothing was written, so the row simply returns to undecided (`UI.adoc` §12.3).
+            EpisodeListEvent.UndoRequested -> undo.undo()
             // Both mean "fetch this feed again"; the banner is simply the affordance a user who is
             // looking at the failure will reach for first.
             EpisodeListEvent.PullToRefresh, EpisodeListEvent.RetryFeedClicked -> refresh()
@@ -332,131 +324,20 @@ class EpisodeListViewModel(
         }
     }
 
-    /**
-     * A swipe decision, **held for [UNDO_WINDOW_MS] before anything is written**
-     * (`UI.adoc` §12.3).
-     *
-     * The deferral is the whole design. A skip becomes a `PLAY` action in an append-only log that
-     * other clients act on, and the GPodder API has no retraction — so the only reliably reversible
-     * state is one where the row was never written. Nothing here touches the ledger, the outbox or
-     * WorkManager until the window elapses; [EpisodeListEvent.UndoRequested] simply discards it.
-     *
-     * The cost, stated plainly because the ADR states it: a decision made and then immediately
-     * killed (process death inside the window) is **lost**. Nothing wrong is written — the episode
-     * is merely still undecided — which is the trade this design accepts.
-     */
     private fun onSwipe(episodeKey: String, direction: SwipeDirection) {
         viewModelScope.launch {
             // Read from the stored mapping rather than from `state.value`: the swipe background
             // renders from the same setting, so the gesture and its label cannot disagree
             // (UI.adoc §12.1) — and this stays correct even before anything collects `state`.
             val action = settingsRepository.observeSwipeMapping().first().triageFor(direction) ?: return@launch
-
-            // One pending decision at a time: a second swipe commits the first rather than
-            // discarding it. Two live windows would need two snackbars and an answer to "which one
-            // does Undo mean".
-            commitPendingUndo()
-
-            pendingUndo.value = PendingUndo(episodeKey, action)
+            undo.hold(PendingUndo(episodeKey, action))
             emit(EpisodeListEffect.ShowUndo(action))
-            undoJob =
-                viewModelScope.launch {
-                    delay(UNDO_WINDOW_MS)
-                    commitPendingUndo()
-                }
         }
     }
 
-    /**
-     * Writes the held decision, if there still is one.
-     *
-     * Idempotent by design — the timer, a following swipe and leaving the screen all call it, and an
-     * undo that arrives after the write finds nothing to discard rather than racing it.
-     */
-    private suspend fun commitPendingUndo() {
-        val pending = pendingUndo.value ?: return
-        pendingUndo.value = null
-        undoJob?.cancel()
-        // notify = false: the undo snackbar already reported this decision. A second one announcing
-        // it again five seconds later, with no action on it, would be noise.
-        triage(listOf(pending.episodeKey), pending.action, notify = false)
-    }
-
-    /**
-     * Leaving the screen **commits** rather than discarding.
-     *
-     * Silently dropping a decision the user made and watched take effect is worse than committing
-     * one they might have wanted back: they can still act again, and the row shows what happened.
-     */
     override fun onCleared() {
-        // `viewModelScope` is cancelled during onCleared, so the write cannot run there. The pending
-        // decision is handed to a scope that outlives this view model — this is the one place the
-        // class reaches outside its own lifecycle, and it is why `commitScope` exists.
-        val pending = pendingUndo.value ?: return super.onCleared()
-        pendingUndo.value = null
-        commitScope.launch { triage(listOf(pending.episodeKey), pending.action, notify = false) }
+        undo.commitOnLeaving()
         super.onCleared()
-    }
-
-    private suspend fun triage(episodeKeys: List<String>, action: EpisodeUiAction, notify: Boolean = true) {
-        val episodes = episodeKeys.mapNotNull { episodeRepository.get(it) }
-        if (episodes.isEmpty()) return
-
-        // Split along the line that matters: the first group *writes a decision* and therefore has
-        // durability rules, the second only moves the user around. detekt asked for the split when
-        // `MARK_AS_UNPLAYED` arrived, and it is a real seam rather than a threshold to suppress.
-        when (action) {
-            EpisodeUiAction.MARK_AS_PLAYED,
-            EpisodeUiAction.MARK_AS_UNPLAYED,
-            EpisodeUiAction.DOWNLOAD,
-            EpisodeUiAction.DOWNLOAD_AGAIN,
-            EpisodeUiAction.RETRY,
-            -> decide(episodes, action, notify)
-
-            EpisodeUiAction.CANCEL,
-            EpisodeUiAction.OPEN_IN_BROWSER,
-            EpisodeUiAction.COPY_LINK,
-            -> navigate(episodes, action)
-        }
-    }
-
-    /** The half that writes a ledger row, and therefore the half with rules about it. */
-    private suspend fun decide(episodes: List<Episode>, action: EpisodeUiAction, notify: Boolean) {
-        when (action) {
-            EpisodeUiAction.MARK_AS_PLAYED -> {
-                triageWriter.markAsPlayed(episodes)
-                if (notify) emit(EpisodeListEffect.ShowMessage(SnackbarText.BulkApplied(episodes.size)))
-            }
-            EpisodeUiAction.MARK_AS_UNPLAYED -> {
-                triageWriter.markAsUnplayed(episodes)
-                if (notify) emit(EpisodeListEffect.ShowMessage(SnackbarText.MarkedUnplayed(episodes.size)))
-            }
-            else -> {
-                triageWriter.queue(episodes)
-                // userRequested only for a re-decision: it is the sole way past DownloadWorker's
-                // terminal-row refusal, and setting it unconditionally would erase that guarantee
-                // (decisions/0012).
-                val userRequested = action == EpisodeUiAction.DOWNLOAD_AGAIN
-                episodes.forEach { scheduler.enqueueDownload(it.episodeKey, userRequested) }
-                if (notify) emit(EpisodeListEffect.ShowMessage(SnackbarText.Queued(episodes.size)))
-            }
-        }
-    }
-
-    /** The half that writes nothing: cancelling work, or leaving the screen with a link. */
-    private suspend fun navigate(episodes: List<Episode>, action: EpisodeUiAction) {
-        when (action) {
-            EpisodeUiAction.CANCEL -> episodes.forEach { scheduler.cancelDownload(it.episodeKey) }
-            EpisodeUiAction.OPEN_IN_BROWSER ->
-                episodes.firstOrNull()?.link?.let { emit(EpisodeListEffect.OpenUrl(it)) }
-            // Copying is not opening. Both used to emit OpenUrl, so *Copy episode link* launched a
-            // browser and the "Link copied" snackbar was unreachable.
-            else ->
-                episodes.firstOrNull()?.link?.let {
-                    emit(EpisodeListEffect.CopyLink(it))
-                    emit(EpisodeListEffect.ShowMessage(SnackbarText.LinkCopied))
-                }
-        }
     }
 
     /**
@@ -498,17 +379,10 @@ class EpisodeListViewModel(
         }
     }
 
-    private fun toggleSelection(episodeKey: String) {
-        val current = selection.value ?: Selection(emptySet(), currentRowCount())
-        val keys = if (episodeKey in current.keys) current.keys - episodeKey else current.keys + episodeKey
-        // An empty selection leaves selection mode: an app bar reading "0 selected" is a dead end.
-        selection.value = if (keys.isEmpty()) null else current.copy(keys = keys)
-    }
-
     private fun selectAll() {
         val rows = (state.value.content as? EpisodeListUiState.Content.Episodes)?.items.orEmpty()
         if (rows.isEmpty()) return
-        selection.value = Selection(rows.map { it.episodeKey }.toSet(), rows.size)
+        selecting.start(rows.map { it.episodeKey }.toSet(), rows.size)
     }
 
     private fun currentRowCount(): Int = (state.value.content as? EpisodeListUiState.Content.Episodes)?.items?.size ?: 0

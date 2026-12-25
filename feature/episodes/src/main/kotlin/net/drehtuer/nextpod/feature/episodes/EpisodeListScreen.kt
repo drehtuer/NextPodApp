@@ -2,34 +2,19 @@
 
 package net.drehtuer.nextpod.feature.episodes
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import net.drehtuer.nextpod.core.ui.Banner
 import net.drehtuer.nextpod.core.ui.DialogAction
 import net.drehtuer.nextpod.core.ui.DialogText
@@ -40,7 +25,6 @@ import net.drehtuer.nextpod.core.ui.NextPodDialog
 import net.drehtuer.nextpod.core.ui.NextPodIcons
 import net.drehtuer.nextpod.core.ui.PlaceholderRows
 import net.drehtuer.nextpod.core.ui.PlainButton
-import net.drehtuer.nextpod.core.ui.RowDivider
 import net.drehtuer.nextpod.core.ui.Tone
 import net.drehtuer.nextpod.core.ui.chromeGutterPadding
 import net.drehtuer.nextpod.core.ui.listGutterPadding
@@ -179,74 +163,14 @@ private fun EpisodeRows(
     onEvent: (EpisodeListEvent) -> Unit,
     dates: DateContext,
 ) {
-    // Looked up by index instead of searched per row: with thousands of episodes and one update per
-    // second during a download, a search in every row takes the whole main thread (issue #91).
-    val headers = remember(state.sections) { state.sections.associateBy { it.firstIndex } }
+    val headers = rememberMonthHeaders(state.sections)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = if (state.inSelectionMode) selectionPadding() else listGutterPadding(),
     ) {
-        itemsIndexed(items, key = { _, episode -> episode.episodeKey }) { index, episode ->
-            headers[index]?.let { MonthHeader(it, inset = state.inSelectionMode) }
-            SwipeableEpisodeRow(
-                episode = episode,
-                mapping = state.swipeMapping,
-                // The selection owns the gestures while it is active.
-                enabled = !state.inSelectionMode,
-                onEvent = onEvent,
-            ) {
-                EpisodeRow(
-                    episode = episode,
-                    selected = state.selection?.keys?.contains(episode.episodeKey) == true,
-                    inSelectionMode = state.inSelectionMode,
-                    onEvent = onEvent,
-                    dates = dates,
-                )
-            }
-            if (!state.inSelectionMode) RowDivider()
-        }
+        episodeRows(items, headers, state.selection, state.swipeMapping, dates, onEvent)
     }
 }
-
-/**
- * The gutter of the list, less the room that the ground of a selected row takes at each side. So text
- * and artwork stay where they are when the selection starts.
- */
-@Composable
-private fun selectionPadding(): PaddingValues {
-    val gutter = listGutterPadding()
-    val direction = LocalLayoutDirection.current
-    return PaddingValues(
-        start = gutter.calculateStartPadding(direction) - SelectedRowInset,
-        end = gutter.calculateEndPadding(direction) - SelectedRowInset,
-    )
-}
-
-@Composable
-private fun MonthHeader(section: MonthSection, inset: Boolean) {
-    val label =
-        section.label?.let { MONTH.format(java.time.YearMonth.of(it.year, it.month)) } ?: "Date unknown"
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            // Otherwise none at the sides, which the list's gutter provides (issue #92).
-            .padding(
-                start = if (inset) SelectedRowInset else 0.dp,
-                top = 16.dp,
-                bottom = 4.dp,
-            ).semantics {
-                heading()
-                contentDescription = "Published $label"
-            },
-    )
-}
-
-private val MONTH: DateTimeFormatter = DateTimeFormatter.ofPattern("LLLL yyyy")
 
 @Composable
 private fun DownloadAllDialog(preview: BulkPreview, podcast: String, onEvent: (EpisodeListEvent) -> Unit) {
@@ -258,15 +182,18 @@ private fun DownloadAllDialog(preview: BulkPreview, podcast: String, onEvent: (E
         confirm = DialogAction("Download") { onEvent(EpisodeListEvent.DownloadAllConfirmed(preview.episodeKeys)) },
     ) {
         DialogText("Everything in “To decide” of $podcast.$size")
-        if (preview.exceedsFreeSpace) {
-            // Only a warning. The size is an estimate and must not veto the user (decisions/0014).
-            Banner(
-                tone = Tone.ERROR,
-                icon = NextPodIcons.Warning,
-                title =
-                "Only ${preview.freeBytes?.formatSize()} are free in the download folder, " +
-                    "so some episodes may not fit.",
-            )
-        }
+        SpaceWarning(preview)
     }
+}
+
+/** Only a warning. The size is an estimate and must not veto the user (`decisions/0014`). */
+@Composable
+internal fun SpaceWarning(preview: BulkPreview) {
+    if (!preview.exceedsFreeSpace) return
+    Banner(
+        tone = Tone.ERROR,
+        icon = NextPodIcons.Warning,
+        title =
+        "Only ${preview.freeBytes?.formatSize()} are free in the download folder, so some episodes may not fit.",
+    )
 }

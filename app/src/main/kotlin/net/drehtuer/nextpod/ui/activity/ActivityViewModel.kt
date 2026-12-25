@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
 import net.drehtuer.nextpod.core.model.EpochTime
 import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
 import net.drehtuer.nextpod.core.model.port.EpisodeListItem
@@ -28,6 +29,7 @@ import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
 import net.drehtuer.nextpod.core.model.port.EpisodeRepository
 import net.drehtuer.nextpod.core.model.port.FeedRepository
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncStatus
 import net.drehtuer.nextpod.core.model.port.SyncTrigger
 import net.drehtuer.nextpod.feature.episodes.DownloadFolderStatus
 import net.drehtuer.nextpod.feature.episodes.DownloadWork
@@ -37,7 +39,6 @@ import net.drehtuer.nextpod.feature.episodes.FolderState
 import net.drehtuer.nextpod.feature.episodes.TriageWriter
 import net.drehtuer.nextpod.feature.episodes.queueStatusFor
 import net.drehtuer.nextpod.feature.episodes.toUi
-import net.drehtuer.nextpod.feature.settings.SyncStatus
 
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
 
@@ -103,7 +104,7 @@ class ActivityViewModel(
             folderStatus.observe(),
             connectivityMonitor.observe(),
             combine(
-                syncStatus.observeLastSyncAt(),
+                syncStatus.observe(),
                 listRepository.observeUnsyncedCount(),
                 settingsRepository.observeNextcloudAccount(),
                 ::Triple,
@@ -146,7 +147,7 @@ class ActivityViewModel(
             queueStatus = queueStatusFor(folder, rows),
             sync =
             SyncUi(
-                lastSyncAt = lastSyncAt,
+                lastSync = lastSync,
                 outboxDepth = outboxDepth,
                 canSyncNow = online && configured,
                 blockedReason =
@@ -248,7 +249,7 @@ class ActivityViewModel(
         val work: DownloadWork,
         val folder: FolderState,
         val online: Boolean,
-        val lastSyncAt: java.time.Instant?,
+        val lastSync: LastSync,
         val outboxDepth: Int,
         val configured: Boolean,
     )

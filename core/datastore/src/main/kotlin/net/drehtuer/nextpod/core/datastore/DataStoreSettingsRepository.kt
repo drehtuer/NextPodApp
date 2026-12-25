@@ -8,11 +8,16 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
+import net.drehtuer.nextpod.core.model.EpochTime
+import net.drehtuer.nextpod.core.model.LastSync
+import net.drehtuer.nextpod.core.model.SyncProblem
 import net.drehtuer.nextpod.core.model.port.DEFAULT_SYNC_INTERVAL_MINUTES
 import net.drehtuer.nextpod.core.model.port.NamingSettings
 import net.drehtuer.nextpod.core.model.port.NextcloudAccount
@@ -21,6 +26,7 @@ import net.drehtuer.nextpod.core.model.port.OlderThan
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
 import net.drehtuer.nextpod.core.model.port.SwipeAction
 import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.SyncRecordRepository
 import net.drehtuer.nextpod.core.model.port.ThemePreference
 import net.drehtuer.nextpod.core.model.port.TitleCleanupRuleSetting
 
@@ -39,7 +45,8 @@ class DataStoreSettingsRepository(
     private val dataStore: DataStore<Preferences>,
     private val cipher: AppPasswordCipher,
     private val json: Json = Json,
-) : SettingsRepository {
+) : SettingsRepository,
+    SyncRecordRepository {
     override fun observeNaming(): Flow<NamingSettings> = dataStore.data.map { it.toNamingSettings() }
 
     override suspend fun setNaming(settings: NamingSettings) {
@@ -123,6 +130,9 @@ class DataStoreSettingsRepository(
 
     override suspend fun setNextcloudCredentials(credentials: NextcloudCredentials?) {
         dataStore.edit { prefs ->
+            // How the last sync went says nothing about another login.
+            prefs.remove(Keys.LAST_SYNC_SUCCEEDED_AT)
+            prefs.remove(Keys.LAST_SYNC_PROBLEM)
             if (credentials == null) {
                 prefs.remove(Keys.NEXTCLOUD_SERVER_URL)
                 prefs.remove(Keys.NEXTCLOUD_USERNAME)
@@ -131,6 +141,30 @@ class DataStoreSettingsRepository(
                 prefs[Keys.NEXTCLOUD_SERVER_URL] = credentials.serverUrl
                 prefs[Keys.NEXTCLOUD_USERNAME] = credentials.username
                 prefs[Keys.NEXTCLOUD_APP_PASSWORD_ENC] = cipher.encrypt(credentials.appPassword)
+            }
+        }
+    }
+
+    override fun observeLastSync(): Flow<LastSync> = dataStore.data
+        .map { prefs ->
+            LastSync(
+                succeededAt = EpochTime.ofMillisOrNull(prefs[Keys.LAST_SYNC_SUCCEEDED_AT]),
+                // An unknown name still means that something went wrong.
+                problem = prefs[Keys.LAST_SYNC_PROBLEM]?.toEnumOr(SyncProblem.FAILED),
+            )
+        }.distinctUntilChanged()
+
+    override suspend fun recordSyncSucceeded(at: Instant) {
+        dataStore.edit { prefs ->
+            prefs[Keys.LAST_SYNC_SUCCEEDED_AT] = EpochTime.toMillis(at)
+            prefs.remove(Keys.LAST_SYNC_PROBLEM)
+        }
+    }
+
+    override suspend fun recordSyncProblem(problem: SyncProblem) {
+        dataStore.edit { prefs ->
+            if (prefs[Keys.LAST_SYNC_PROBLEM] != SyncProblem.LOGIN_REJECTED.name) {
+                prefs[Keys.LAST_SYNC_PROBLEM] = problem.name
             }
         }
     }
@@ -160,6 +194,8 @@ class DataStoreSettingsRepository(
         val ALLOW_MOBILE_DATA = booleanPreferencesKey("allow_mobile_data")
         val MARK_OLD_OLDER_THAN = stringPreferencesKey("mark_old_older_than")
         val DELIVERED_CLEARED_AT = longPreferencesKey("delivered_cleared_at")
+        val LAST_SYNC_SUCCEEDED_AT = longPreferencesKey("last_sync_succeeded_at")
+        val LAST_SYNC_PROBLEM = stringPreferencesKey("last_sync_problem")
         val FOLDER_TEMPLATE = stringPreferencesKey("folder_template")
         val FILE_TEMPLATE = stringPreferencesKey("file_template")
         val TRANSLITERATE = booleanPreferencesKey("transliterate")

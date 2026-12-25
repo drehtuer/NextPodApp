@@ -109,7 +109,7 @@ follows from it.
 
 | `:core:datastore`
 | Android library
-| Settings storage (Nextcloud URL/credentials, folder URI, sync interval, naming templates) via Jetpack DataStore + Keystore-backed encryption for the app password. Implements `SettingsRepository`.
+| Settings storage (Nextcloud URL/credentials, folder URI, sync interval, naming templates) via Jetpack DataStore + Keystore-backed encryption for the app password. Implements `SettingsRepository` and `SyncRecordRepository`.
 
 | `:core:feed`
 | Android library
@@ -125,11 +125,11 @@ follows from it.
 
 | `:core:ui`
 | Android library (Compose)
-| The shared Compose vocabulary: the icon allow-list (`UI.adoc` §18) and the spacing invariants (§17). No state, no ports, no screens -- it exists so those cannot drift between modules.
+| The shared Compose vocabulary: the icon allow-list (`UI.adoc` §18) and the spacing invariants (§17). Also the words for the last sync (`syncSummary`), which three screens show; for these it depends on `:core:model`. No state, no ports of its own, no screens -- it exists so those cannot drift between modules.
 
 | `:feature:episodes`
 | Android library (Compose)
-| S1 (podcast list), S2 (episode list), S3 (detail sheet) -- the triage surface. Depends on `:core:model` (ports only) and `:core:ui`; view models are built by ``:app``'s factory from its graph.
+| S1 (inbox and podcasts), S2 (episode list), S3 (episode detail) -- the triage surface. Depends on `:core:model` (ports only) and `:core:ui`; view models are built by ``:app``'s factory from its graph.
 
 | `:feature:settings`
 | Android library (Compose)
@@ -701,6 +701,14 @@ interface NextcloudLoginFlowClient {
     // Deletes an app password the user declined, authenticated with that password. Best-effort:
     // the caller's job at that moment is to store nothing, so nothing waits for this (docs/UI.adoc §8).
     suspend fun revokeAppPassword(creds: NextcloudCredentials): Result<Unit>
+}
+
+// How the last sync went, by the PHONE's clock, for the screens. Kept in the settings and separate from
+// SyncState, whose timestamp is the server's clock and only good for the next request.
+interface SyncRecordRepository {
+    fun observeLastSync(): Flow<LastSync>
+    suspend fun recordSyncSucceeded(at: Instant)
+    suspend fun recordSyncProblem(problem: SyncProblem)   // LOGIN_REJECTED stays until a success or a new login
 }
 
 interface SyncStateRepository {

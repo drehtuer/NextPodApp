@@ -108,15 +108,16 @@ internal const val UNDO_WINDOW_FOR_TEST = 5_000L
  * reach the `protected` `onCleared` — and the point is to exercise the real lifecycle hook rather
  * than add a test-only method to production code for the purpose.
  */
-internal fun EpisodeListViewModel.clearForTest() {
+internal inline fun <reified V : androidx.lifecycle.ViewModel> V.clearForTest() {
+    val cleared = this
     val store = androidx.lifecycle.ViewModelStore()
     androidx.lifecycle.ViewModelProvider(
         store,
         object : androidx.lifecycle.ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T = this@clearForTest as T
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T = cleared as T
         },
-    )[EpisodeListViewModel::class.java]
+    )[V::class.java]
     store.clear()
 }
 

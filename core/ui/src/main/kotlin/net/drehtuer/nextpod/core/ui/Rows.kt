@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -125,3 +126,19 @@ private const val SHORT = 0.4f
 
 /** Next to the word of a state. */
 val StateIconSize = 18.dp
+
+/** A number in a tab or a row. [spoken] says what is counted, because "18" alone says nothing. */
+@Composable
+fun CountPill(count: Int, spoken: String, modifier: Modifier = Modifier) {
+    Text(
+        text = count.toString(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        maxLines = 1,
+        modifier =
+        modifier
+            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .semantics { contentDescription = spoken },
+    )
+}

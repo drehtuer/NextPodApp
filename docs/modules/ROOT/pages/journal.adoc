@@ -7256,3 +7256,48 @@ the connection date is missing because the app does not store it.
 
 *Not verified:* anything on the author's phone, the themed launcher icon, and the failed states of the connection dialog
 on a device; unit tests cover the latter.
+
+== 2026-12-25 (night) — Redesign, groups 5 to 8: the inbox
+
+The app now opens with the undecided episodes of all podcasts. The podcast list is the second tab and shows every podcast.
+The outcome of each sync is stored, so the app can say when it last synced and why it did not.
+
+* *A bug as old as undo itself:* the last swiped decision was lost if nothing else followed it. The timer cancelled itself
+right before it wrote. The tests had missed it since 0.4.0, because their fake repository never suspended, as a real
+database does. The fake suspends now, and the old code fails with it.
+* Looking at the emulator found four things that all tests had passed: messages lay on the navigation bar, a message covered
+the buttons at a large font size, the line about the sync stayed out of view after selecting, and a button stuck to the text
+above it.
+* A new message replaces the one before it. Material queues them, which would have offered _Undo_ for an episode decided on
+ten seconds earlier.
+* Decisions were checked against the test server with a real sign-in, for the first time without a real Nextcloud: a TLS
+proxy with its own certificate stood before it, and a build that is not in the repository trusted that certificate. Four
+downloads and four episodes marked as played by swipe, menu and selection arrived exactly so, an undone swipe sent
+nothing, and only the four chosen files existed.
+* On the Pixel 10a, the first rows of 9,500 undecided episodes are there after 0.22 to 0.26 s (`decisions/0027`). The first
+measurement, with a debug build, took 1.1 s and missed the target. Measuring the build that people install avoided
+optimising something that is not slow.
+* The library `androidx.activity:activity-compose`, already used by `:app`, is now a dependency of `:feature:episodes` too,
+for the back key while selecting.
+* Restarting the container left files behind that made Gradle wait for a compiler that no longer ran. Deleting them helped.
+
+*Not verified:* TalkBack on the phone (task 8.5), scrolling and memory with 9,500 episodes, a real Nextcloud, and the
+app in daily use on the author's phone.
+
+== 2026-12-25 (later that night) — Redesign, task 8.5: TalkBack on the phone
+
+Checked on the Pixel 10a with TalkBack 17.2, a build with its own application ID, 20 made-up episodes, and a virtual
+touchscreen (`uinput`), because `adb shell input` goes past TalkBack. The phone's settings are the same as before.
+
+* *Works:* deciding through the menu of a row; starting a selection with TalkBack's _Actions_ > _Select_, ticking a second
+episode, cancelling and confirming the dialog; marking as played with a two-finger swipe, and _Undo_ after it.
+* *Focus is lost after every decision.* It jumps from the row to the name of the app at the top, also after _Undo_ and after
+confirming a selection, so the user has to find the place in the list again.
+* *Five seconds for _Undo_ are short with a screen reader.* The button is two steps back from where the focus lands, after
+a message that is read aloud first. The time is fixed and ignores Android's setting for the time to take action.
+* *The actions of a row offer only _Select_.* `UI.adoc` §12.12 also asks for the two swipe actions there.
+* *Not settled:* a two-finger swipe to the right (_Download_) did nothing in four tries, though the same swipe works without
+TalkBack; and double-tap and hold opened the episode instead of selecting it. Both may be down to the simulated fingers.
+
+*Not verified:* the words TalkBack says. The log shows only that it speaks after each step. Task 8.5 asks for every step to
+be announced, so it stays open.

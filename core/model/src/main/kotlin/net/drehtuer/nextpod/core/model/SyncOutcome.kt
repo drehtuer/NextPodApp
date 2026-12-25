@@ -14,6 +14,10 @@ sealed interface SyncOutcome {
     /** Transient failure (network, timeout, 5xx) — worth `WorkManager` retrying with backoff. */
     data class Retry(val reason: String) : SyncOutcome
 
-    /** Non-transient failure (auth, malformed response) — retrying without intervention won't help. */
-    data class Failure(val reason: String) : SyncOutcome
+    /**
+     * Non-transient failure (auth, malformed response) — retrying without intervention won't help.
+     *
+     * @property loginRejected Nextcloud refused the app password, which only the user can fix.
+     */
+    data class Failure(val reason: String, val loginRejected: Boolean = false) : SyncOutcome
 }

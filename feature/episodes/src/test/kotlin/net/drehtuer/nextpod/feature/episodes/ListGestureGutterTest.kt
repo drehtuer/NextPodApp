@@ -5,6 +5,7 @@ package net.drehtuer.nextpod.feature.episodes
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneOffset
@@ -74,19 +75,11 @@ class ListGestureGutterTest {
 
     @Test
     fun `a podcast row's gesture surface stops short of both screen edges`() {
-        compose.setContent {
-            PodcastListScreen(
-                state =
-                PodcastListUiState(
-                    content =
-                    PodcastListUiState.Content.Feeds(
-                        listOf(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 12)),
-                    ),
-                ),
-                onEvent = {},
-                now = Instant.parse("2026-08-02T12:00:00Z"),
-            )
-        }
+        val screen = StartScreenHarness()
+        screen.podcasts = PodcastListUiState(listOf(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 12)))
+        screen.inbox = StartScreenHarness.EMPTY
+        compose.setContent { screen.Content() }
+        compose.onNodeWithText("Podcasts").performClick()
 
         val row = compose.onNodeWithText("Der Podcast").getUnclippedBoundsInRoot()
         val screenWidth = 360.dp

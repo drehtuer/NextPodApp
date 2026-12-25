@@ -18,7 +18,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
 import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.SyncProblem
 import net.drehtuer.nextpod.core.model.SyncState
 import net.drehtuer.nextpod.core.model.port.EpisodeAction
 import net.drehtuer.nextpod.core.model.port.EpisodeActionPage
@@ -36,6 +38,7 @@ import net.drehtuer.nextpod.core.model.port.OlderThan
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
 import net.drehtuer.nextpod.core.model.port.SubscriptionDelta
 import net.drehtuer.nextpod.core.model.port.SwipeMapping
+import net.drehtuer.nextpod.core.model.port.SyncRecordRepository
 import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 import net.drehtuer.nextpod.core.model.port.ThemePreference
 import org.junit.Assert.assertEquals
@@ -65,6 +68,8 @@ class SyncWorkerTest {
 
     private val ledger = FakeEpisodeLedgerRepository()
     private val syncState = FakeSyncStateRepository()
+    private val record = RecordingSyncRecord()
+    private val clock = Clock.fixed(Instant.parse("2026-12-25T10:00:00Z"), ZoneOffset.UTC)
 
     private fun buildWorker(mode: String? = null, runAttemptCount: Int = 0): SyncWorker {
         val factory =
@@ -86,6 +91,8 @@ class SyncWorkerTest {
                         logRepository = log,
                         clock = Clock.fixed(Instant.ofEpochMilli(0), ZoneOffset.UTC),
                     ),
+                    syncRecord = record,
+                    clock = clock,
                 )
             }
         return TestListenableWorkerBuilder<SyncWorker>(context)
@@ -123,6 +130,31 @@ class SyncWorkerTest {
 
         assertEquals(ListenableWorker.Result.retry(), buildWorker(runAttemptCount = 4).doWork())
         assertEquals(ListenableWorker.Result.success(), buildWorker(runAttemptCount = 5).doWork())
+    }
+
+    @Test
+    fun `each outcome is recorded, a success with the phone's time`() = runBlocking {
+        buildWorker().doWork()
+        client.failWith = IOException("no route to host")
+        buildWorker().doWork()
+        client.failWith = null
+        client.typedFailure = GpodderException(GpodderFailure.UNAUTHORIZED, "HTTP 401", statusCode = 401)
+        buildWorker().doWork()
+        client.typedFailure = GpodderException(GpodderFailure.MALFORMED, "not JSON")
+        buildWorker().doWork()
+
+        assertEquals(
+            listOf(clock.instant(), SyncProblem.FAILED, SyncProblem.LOGIN_REJECTED, SyncProblem.FAILED),
+            record.recorded,
+        )
+    }
+
+    @Test
+    fun `without an account nothing is recorded`() = runBlocking {
+        settings.credentials = null
+        buildWorker().doWork()
+
+        assertEquals(emptyList<Any>(), record.recorded)
     }
 
     /** A revoked app password is fixed by signing in again (S5), not by waiting — so no retry. */
@@ -180,6 +212,20 @@ class SyncWorkerTest {
         assertTrue("the synced row was sent again", client.posted.flatten().isNotEmpty())
         assertTrue("a push does not read the log", client.actionFetches.isEmpty())
         assertEquals("nor the subscription list", 0, client.subscriptionCalls)
+    }
+}
+
+private class RecordingSyncRecord : SyncRecordRepository {
+    val recorded = mutableListOf<Any>()
+
+    override fun observeLastSync(): Flow<LastSync> = MutableStateFlow(LastSync())
+
+    override suspend fun recordSyncSucceeded(at: Instant) {
+        recorded += at
+    }
+
+    override suspend fun recordSyncProblem(problem: SyncProblem) {
+        recorded += problem
     }
 }
 

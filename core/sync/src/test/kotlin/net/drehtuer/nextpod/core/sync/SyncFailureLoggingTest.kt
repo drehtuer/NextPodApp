@@ -138,7 +138,10 @@ class SyncFailureLoggingTest {
                 if (failure.retryable) {
                     SyncOutcome.Retry("transport text for $failure")
                 } else {
-                    SyncOutcome.Failure("transport text for $failure")
+                    SyncOutcome.Failure(
+                        "transport text for $failure",
+                        loginRejected = failure == GpodderFailure.UNAUTHORIZED,
+                    )
                 }
             assertEquals("$failure", expectedOutcome, outcome)
             val entry = log.recorded.single()

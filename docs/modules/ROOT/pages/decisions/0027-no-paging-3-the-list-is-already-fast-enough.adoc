@@ -4,7 +4,7 @@
 :idseparator: -
 
 *Date:* 2026-08-14
-*Status:* accepted
+*Status:* accepted; measured again for the inbox on 2026-12-25
 *Amends:* CLAUDE.md §3's dependency table ("Long lists → Paging 3"), `UI.adoc` §B14.3
 
 == The rule this deviates from
@@ -79,6 +79,29 @@ more rows than today; or
 the scale test is the thing that would notice; or
 * profiling *on a device* shows the first frame of S2 waiting on the query. That has not been
 measured, and it is the one part of this decision that JVM numbers cannot settle.
+
+== Measured on a phone (2026-12-25)
+
+The inbox (0.9.0) is the screen named above: it lists the undecided episodes of all podcasts. It was measured on a Pixel
+10a with 9,500 undecided made-up episodes in 4 podcasts, each with a description of about 1,500 characters. The time runs
+from the cold start of the app until the first rows are drawn (`reportFullyDrawn`), six starts each.
+
+|===
+| Build | 9,500 episodes | 20 episodes
+
+| Release (R8)
+| *216--263 ms*
+| 160--201 ms
+
+| Debug
+| 1,126--1,371 ms
+| not measured
+|===
+
+The whole library costs about 60 ms more than 20 episodes. The limit was one second, so the decision stands. A debug build
+does not meet it; Compose is far slower there, so do not judge this from one.
+
+Neither scrolling nor memory was measured.
 
 == Consequences
 

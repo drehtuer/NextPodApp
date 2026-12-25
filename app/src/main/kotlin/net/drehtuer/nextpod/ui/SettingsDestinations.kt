@@ -42,7 +42,7 @@ internal fun SettingsDestination(factory: EpisodeViewModelFactory, host: Host) {
             SettingsEffect.OpenBackupFile ->
                 host.onOpenBackupFile { viewModel.onEvent(SettingsEvent.BackupSourceChosen(it)) }
             is SettingsEffect.OpenUrl -> host.onOpenUrl(effect.url)
-            is SettingsEffect.ShowMessage -> host.snackbar.showSnackbar(effect.text)
+            is SettingsEffect.ShowMessage -> host.messages.show(effect.text)
         }
     }
     SettingsScreen(
@@ -67,7 +67,7 @@ internal fun ConnectDestination(factory: EpisodeViewModelFactory, host: Host) {
             is ConnectEffect.OpenBrowser -> host.onOpenUrl(effect.url)
             ConnectEffect.Connected -> {
                 host.navController.popBackStack()
-                host.snackbar.showSnackbar("Connected. Fetching your subscriptions…")
+                host.messages.show("Connected. Fetching your subscriptions…")
             }
             ConnectEffect.Dismiss -> host.navController.popBackStack()
         }

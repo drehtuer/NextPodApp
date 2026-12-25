@@ -31,6 +31,7 @@ python3 .claude/skills/run-nextpod/driver.py up
 
 # then look at it
 python3 .claude/skills/run-nextpod/driver.py dump             # every label on screen, with bounds
+python3 .claude/skills/run-nextpod/driver.py tap Podcasts --exact   # the app opens with the inbox
 python3 .claude/skills/run-nextpod/driver.py tap "Silo Stories"
 python3 .claude/skills/run-nextpod/driver.py shot episode-list # → build/run-nextpod/episode-list.png
 ```
@@ -77,7 +78,7 @@ The app gates its whole UI on being connected to Nextcloud, and this container h
 writes the two DataStore keys that `observeNextcloudAccount()` actually reads — `nextcloud_server_url`
 and `nextcloud_username` — by hand-encoding androidx's `preferences_pb` protobuf, then inserts feeds
 and episodes straight into `nextpod.db` through `run-as`. That is enough for **every screen**: the
-podcast list, the episode list and its four filters, the detail sheet, triage, Activity, Error log
+inbox, the podcast list, the episode list and its four filters, the detail sheet, triage, Activity, Error log
 and all of Settings.
 
 It does **not** fake an app password, so anything that talks to a server is inert:

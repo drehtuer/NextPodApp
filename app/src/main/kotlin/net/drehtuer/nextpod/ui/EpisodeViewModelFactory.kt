@@ -14,12 +14,16 @@ import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
 import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
 import net.drehtuer.nextpod.core.model.port.EpisodeRepository
 import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.InboxRepository
 import net.drehtuer.nextpod.core.model.port.NextcloudLoginFlowClient
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
 import net.drehtuer.nextpod.core.model.port.SyncTrigger
 import net.drehtuer.nextpod.feature.episodes.EpisodeDetailViewModel
 import net.drehtuer.nextpod.feature.episodes.EpisodeListViewModel
+import net.drehtuer.nextpod.feature.episodes.InboxViewModel
+import net.drehtuer.nextpod.feature.episodes.LibraryRefresh
 import net.drehtuer.nextpod.feature.episodes.PodcastListViewModel
+import net.drehtuer.nextpod.feature.episodes.StartViewModel
 import net.drehtuer.nextpod.feature.episodes.TriageWriter
 import net.drehtuer.nextpod.feature.settings.ConnectViewModel
 import net.drehtuer.nextpod.feature.settings.DirectionalSync
@@ -29,7 +33,7 @@ import net.drehtuer.nextpod.ui.activity.ActivityViewModel
 import net.drehtuer.nextpod.ui.errorlog.ErrorLogViewModel
 
 /**
- * Builds the three episode view models.
+ * Builds the view models.
  *
  * They are not `@HiltViewModel` on purpose: two of them take a feed URL or an episode key as a
  * construction parameter, and keeping all three plain classes means `:feature:episodes` needs no
@@ -45,6 +49,7 @@ constructor(
     private val episodeRepository: EpisodeRepository,
     private val ledgerRepository: EpisodeLedgerRepository,
     private val listRepository: EpisodeListRepository,
+    private val inboxRepository: InboxRepository,
     private val settingsRepository: SettingsRepository,
     private val connectivityMonitor: ConnectivityMonitor,
     private val scheduler: WorkEpisodeScheduler,
@@ -66,18 +71,41 @@ constructor(
     @Named("appVersion") private val appVersion: String,
     @Named("appBuild") private val appBuild: String,
 ) {
-    fun podcastList(): ViewModelProvider.Factory = factory {
-        PodcastListViewModel(
+    /** One for all, because every screen must write the same ledger row for the same decision. */
+    private val triageWriter = TriageWriter(ledgerRepository, clock, syncTrigger)
+
+    /** One for both tabs of the start screen: pulling on either refreshes both. */
+    private val libraryRefresh = LibraryRefresh(scheduler)
+
+    fun start(): ViewModelProvider.Factory = factory {
+        StartViewModel(
             feedRepository = feedRepository,
-            episodeRepository = episodeRepository,
             listRepository = listRepository,
             settingsRepository = settingsRepository,
             connectivityMonitor = connectivityMonitor,
-            scheduler = scheduler,
             folderStatus = folderStatus,
             namingPreview = namingPreview,
+            syncStatus = syncStatus,
+            refresh = libraryRefresh,
         )
     }
+
+    fun inbox(): ViewModelProvider.Factory = factory {
+        InboxViewModel(
+            inboxRepository = inboxRepository,
+            feedRepository = feedRepository,
+            episodeRepository = episodeRepository,
+            ledgerRepository = ledgerRepository,
+            settingsRepository = settingsRepository,
+            triageWriter = triageWriter,
+            scheduler = scheduler,
+            spaceProbe = spaceProbe,
+            refresh = libraryRefresh,
+        )
+    }
+
+    fun podcastList(): ViewModelProvider.Factory =
+        factory { PodcastListViewModel(feedRepository, episodeRepository, listRepository, libraryRefresh) }
 
     fun episodeList(feedUrl: String): ViewModelProvider.Factory = factory {
         EpisodeListViewModel(
@@ -87,7 +115,7 @@ constructor(
             listRepository = listRepository,
             settingsRepository = settingsRepository,
             connectivityMonitor = connectivityMonitor,
-            triageWriter = triageWriter(),
+            triageWriter = triageWriter,
             scheduler = scheduler,
             spaceProbe = spaceProbe,
             folderStatus = folderStatus,
@@ -102,7 +130,7 @@ constructor(
             episodeRepository = episodeRepository,
             ledgerRepository = ledgerRepository,
             feedRepository = feedRepository,
-            triageWriter = triageWriter(),
+            triageWriter = triageWriter,
             scheduler = scheduler,
             folderLabel = folderLabel,
             workMonitor = workMonitor,
@@ -144,7 +172,7 @@ constructor(
             workMonitor = workMonitor,
             syncStatus = syncStatus,
             scheduler = scheduler,
-            triageWriter = triageWriter(),
+            triageWriter = triageWriter,
             syncNow = { syncTrigger.requestSyncNow() },
         )
     }
@@ -152,16 +180,10 @@ constructor(
     fun errorLog(): ViewModelProvider.Factory = factory {
         ErrorLogViewModel(logRepository, episodeRepository, feedRepository)
     }
-
-    /**
-     * A fresh instance per view model, which is fine — it is stateless. Sharing the *class* is
-     * the point: S2 and S3 must write byte-identical ledger rows for the same decision.
-     */
-    private fun triageWriter() = TriageWriter(ledgerRepository, clock, syncTrigger)
-
-    private inline fun factory(crossinline create: () -> ViewModel): ViewModelProvider.Factory =
-        object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T = create() as T
-        }
 }
+
+private inline fun factory(crossinline create: () -> ViewModel): ViewModelProvider.Factory =
+    object : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = create() as T
+    }

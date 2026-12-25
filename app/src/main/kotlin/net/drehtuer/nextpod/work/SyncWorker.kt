@@ -15,9 +15,12 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import java.time.Clock
 import java.util.concurrent.TimeUnit
 import net.drehtuer.nextpod.core.model.SyncOutcome
+import net.drehtuer.nextpod.core.model.SyncProblem
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncRecordRepository
 import net.drehtuer.nextpod.core.sync.SyncOrchestrator
 
 private const val BACKOFF_SECONDS = 60L
@@ -37,6 +40,8 @@ constructor(
     @Assisted workerParameters: WorkerParameters,
     private val settingsRepository: SettingsRepository,
     private val syncOrchestratorFactory: SyncOrchestratorFactory,
+    private val syncRecord: SyncRecordRepository,
+    private val clock: Clock,
 ) : CoroutineWorker(appContext, workerParameters) {
     override suspend fun doWork(): Result {
         // No account configured yet: there is nothing to sync, and retrying cannot change that
@@ -54,12 +59,26 @@ constructor(
                 else -> orchestrator.sync()
             }
 
+        record(outcome)
+
         return when (outcome) {
             is SyncOutcome.Success -> Result.success()
             // Unsynced ledger rows stay unsynced until a confirmed 2xx, so giving up here costs
             // nothing but time — the next pass drains the same outbox (CLAUDE.md §5).
             is SyncOutcome.Retry -> if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.success()
             is SyncOutcome.Failure -> Result.failure()
+        }
+    }
+
+    /** What the screens say about the last sync. Every attempt counts, also one that is tried again. */
+    private suspend fun record(outcome: SyncOutcome) {
+        when (outcome) {
+            is SyncOutcome.Success -> syncRecord.recordSyncSucceeded(clock.instant())
+            is SyncOutcome.Retry -> syncRecord.recordSyncProblem(SyncProblem.FAILED)
+            is SyncOutcome.Failure ->
+                syncRecord.recordSyncProblem(
+                    if (outcome.loginRejected) SyncProblem.LOGIN_REJECTED else SyncProblem.FAILED,
+                )
         }
     }
 

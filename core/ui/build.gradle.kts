@@ -2,7 +2,7 @@
 
 // The shared Compose vocabulary: the icon allow-list and the spacing invariants that both feature
 // modules and :app render against. It exists so those cannot drift between screens — the whole point
-// of UI.adoc §17 and §18 — and holds no state, no ports and no screens.
+// of UI.adoc §17 and §18 — and holds no state and no screens.
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.compose)
@@ -36,6 +36,8 @@ android {
 }
 
 dependencies {
+    // For the words about a sync, which three screens share (SyncSummary.kt).
+    api(project(":core:model"))
     api(platform(libs.compose.bom))
     api(libs.compose.ui)
     api(libs.compose.material3)

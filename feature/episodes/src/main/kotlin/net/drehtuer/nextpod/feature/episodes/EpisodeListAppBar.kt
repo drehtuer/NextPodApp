@@ -2,6 +2,7 @@
 
 package net.drehtuer.nextpod.feature.episodes
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +33,12 @@ internal fun EpisodeListAppBar(state: EpisodeListUiState, onEvent: (EpisodeListE
     // It replaces the bar instead of adding to it: "back" beside "3 selected" invites leaving the
     // screen when the user means to leave the selection.
     if (state.selection != null) {
-        SelectionAppBar(state.selection.keys.size, onEvent)
+        // Everything the current filter shows, never every episode of the podcast.
+        SelectionAppBar(
+            count = state.selection.keys.size,
+            onEvent = onEvent,
+            onSelectAll = { onEvent(EpisodeListEvent.SelectAllInFilter) },
+        )
         return
     }
     // The address of the feed until the first refresh brings a title.
@@ -42,8 +48,10 @@ internal fun EpisodeListAppBar(state: EpisodeListUiState, onEvent: (EpisodeListE
     }
 }
 
+/** @param onSelectAll `null` in the inbox, where there is no such button (`decisions/0034`). */
 @Composable
-private fun SelectionAppBar(count: Int, onEvent: (EpisodeListEvent) -> Unit) {
+internal fun SelectionAppBar(count: Int, onEvent: (EpisodeEvent) -> Unit, onSelectAll: (() -> Unit)? = null) {
+    BackHandler { onEvent(EpisodeListEvent.SelectionCleared) }
     NextPodTopBar(
         title = {
             Text(
@@ -62,12 +70,7 @@ private fun SelectionAppBar(count: Int, onEvent: (EpisodeListEvent) -> Unit) {
         },
         raised = true,
     ) {
-        // Everything the current filter shows, never every episode of the podcast.
-        NextPodIconButton(
-            NextPodIcons.SelectAll,
-            "Select all",
-            onClick = { onEvent(EpisodeListEvent.SelectAllInFilter) },
-        )
+        onSelectAll?.let { NextPodIconButton(NextPodIcons.SelectAll, "Select all", onClick = it) }
     }
 }
 
@@ -76,7 +79,7 @@ private fun SelectionAppBar(count: Int, onEvent: (EpisodeListEvent) -> Unit) {
  * written before it is confirmed (`decisions/0014`).
  */
 @Composable
-internal fun SelectionBottomBar(selection: Selection, onEvent: (EpisodeListEvent) -> Unit) {
+internal fun SelectionBottomBar(selection: Selection, onEvent: (EpisodeEvent) -> Unit) {
     val any = selection.keys.isNotEmpty()
     NextPodBottomBar {
         SideButton(

@@ -9,11 +9,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,14 +44,22 @@ class PodcastListConformanceTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val events = mutableListOf<PodcastListEvent>()
+    private var refreshes = 0
 
-    private fun render(state: PodcastListUiState) {
-        compose.setContent { PodcastListScreen(state = state, onEvent = { events += it }) }
+    /** Opens the tab *Podcasts* right away. */
+    private fun render(stage: StartStage, podcasts: List<FeedUi> = emptyList()) {
+        compose.setContent {
+            StartScreen(
+                start = StartUiState(stage = stage),
+                inbox = InboxUiState(InboxUiState.Content.AllDecided),
+                podcasts = PodcastListUiState(podcasts),
+                actions = StartActions({ refreshes++ }, {}, {}, {}),
+            )
+        }
+        compose.onNodeWithText("Podcasts").performClick()
     }
 
-    private fun feeds(vararg rows: FeedUi) =
-        PodcastListUiState(content = PodcastListUiState.Content.Feeds(rows.toList()))
+    private fun render(vararg podcasts: FeedUi) = render(StartStage.READY, podcasts.toList())
 
     /**
      * §4 and CLAUDE.md §10: the empty state points at Nextcloud and offers **no way to add a feed**.
@@ -58,10 +67,10 @@ class PodcastListConformanceTest {
      */
     @Test
     fun noSubscriptionsPointsAtNextcloudAndOffersNoAddFeedControl() {
-        render(PodcastListUiState(content = PodcastListUiState.Content.NoSubscriptions))
+        render(StartStage.NO_SUBSCRIPTIONS)
 
-        compose.onNode(hasText("add feeds in Nextcloud", substring = true)).assertIsDisplayed()
-        compose.onAllNodes(hasText("Add", substring = true)).assertCountEquals(0)
+        compose.onNode(hasText("Add feeds in Nextcloud", substring = true)).assertIsDisplayed()
+        compose.onAllNodes(hasText("Add podcast", substring = true)).assertCountEquals(0)
         compose.onAllNodes(hasText("New podcast", substring = true)).assertCountEquals(0)
         compose.onAllNodes(hasText("URL", substring = true)).assertCountEquals(0)
     }
@@ -69,7 +78,7 @@ class PodcastListConformanceTest {
     /** §12.5: a feed nobody has fetched shows `–`, because unknown is not zero. */
     @Test
     fun aNeverFetchedFeedShowsADashRatherThanZero() {
-        render(feeds(FeedUi(url = "a", title = "Der Podcast", undecidedCount = null)))
+        render(FeedUi(url = "a", title = "Der Podcast", undecidedCount = null))
 
         compose.onNodeWithText("–").assertIsDisplayed()
         compose.onAllNodes(hasText("0")).assertCountEquals(0)
@@ -81,7 +90,7 @@ class PodcastListConformanceTest {
      */
     @Test
     fun artworkFallsBackToAMonogramDescribedAsCoverArt() {
-        render(feeds(FeedUi(url = "a", title = "Der Podcast", artworkUrl = null, undecidedCount = 3)))
+        render(FeedUi(url = "a", title = "Der Podcast", artworkUrl = null, undecidedCount = 3))
 
         compose.onNodeWithContentDescription("cover art for Der Podcast").assertIsDisplayed()
         compose.onNodeWithText("D").assertIsDisplayed()
@@ -100,16 +109,13 @@ class PodcastListConformanceTest {
      */
     @Test
     fun aPopulatedListCanBePulledToRefresh() {
-        render(feeds(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 12)))
+        render(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 12))
 
         compose.onNodeWithText("Der Podcast").performTouchInput {
             swipeDown(startY = centerY, endY = centerY + PULL_DISTANCE_PX)
         }
 
-        assertTrue(
-            "pulling a populated list down must request a refresh, got $events",
-            events.contains(PodcastListEvent.PullToRefresh),
-        )
+        assertEquals("pulling a populated list down must request a refresh", 1, refreshes)
     }
 
     /**
@@ -118,7 +124,7 @@ class PodcastListConformanceTest {
      */
     @Test
     fun theRowTapTargetClearsThe48DpFloor() {
-        render(feeds(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 1)))
+        render(FeedUi(url = "a", title = "Der Podcast", undecidedCount = 1))
 
         compose.onNodeWithText("Der Podcast").assertHeightIsAtLeast(48.dp)
     }
@@ -126,7 +132,7 @@ class PodcastListConformanceTest {
     /** §4: the row's primary line falls back to the URL, never to "Unknown podcast". */
     @Test
     fun aFeedWithNoTitleYetShowsItsUrl() {
-        render(feeds(FeedUi(url = "https://example.org/feed.xml", title = null)))
+        render(FeedUi(url = "https://example.org/feed.xml", title = null))
 
         compose.onNodeWithText("https://example.org/feed.xml").assertIsDisplayed()
         compose.onAllNodes(hasText("Unknown", substring = true)).assertCountEquals(0)

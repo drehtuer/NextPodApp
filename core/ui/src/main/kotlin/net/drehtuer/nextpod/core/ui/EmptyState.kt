@@ -4,6 +4,7 @@ package net.drehtuer.nextpod.core.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -73,7 +74,7 @@ fun EmptyState(
                 textAlign = TextAlign.Center,
             )
         }
-        action?.invoke()
+        action?.let { Box(Modifier.padding(top = 16.dp)) { it() } }
     }
 }
 

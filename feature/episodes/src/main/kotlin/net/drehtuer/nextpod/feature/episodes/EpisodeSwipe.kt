@@ -55,7 +55,7 @@ internal fun SwipeableEpisodeRow(
     episode: EpisodeUi,
     mapping: SwipeMapping,
     enabled: Boolean,
-    onEvent: (EpisodeListEvent) -> Unit,
+    onEvent: (EpisodeEvent) -> Unit,
     content: @Composable () -> Unit,
 ) {
     // An episode with no audio has nothing to download, and selection mode owns the gesture surface

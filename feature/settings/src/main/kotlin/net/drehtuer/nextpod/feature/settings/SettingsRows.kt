@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import java.time.Instant
 import net.drehtuer.nextpod.core.ui.GroupHeading
 import net.drehtuer.nextpod.core.ui.MinTouchTarget
 import net.drehtuer.nextpod.core.ui.NextPodIcon
@@ -171,21 +170,3 @@ internal fun <T> ChoiceRow(
 
 private val RowInset = 12.dp
 private const val DISABLED = 0.38f
-
-/** Coarse on purpose, and shared with S1's row: nobody needs seconds here. */
-internal fun relativeTime(then: Instant, now: Instant): String {
-    val minutes =
-        java.time.Duration
-            .between(then, now)
-            .toMinutes()
-    return when {
-        minutes < 1 -> "just now"
-        minutes < MINUTES_PER_HOUR -> "$minutes min ago"
-        minutes < MINUTES_PER_DAY -> "${minutes / MINUTES_PER_HOUR} h ago"
-
-        else -> "${minutes / MINUTES_PER_DAY} d ago"
-    }
-}
-
-private const val MINUTES_PER_HOUR = 60
-private const val MINUTES_PER_DAY = 60 * 24

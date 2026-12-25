@@ -24,7 +24,7 @@ internal fun ActivityDestination(factory: EpisodeViewModelFactory, host: Host) {
             is ActivityEffect.OpenEpisodeDetail -> host.navController.navigate(Routes.episodeDetail(effect.episodeKey))
             ActivityEffect.OpenErrorLog -> host.navController.navigate(Routes.ERROR_LOG)
             ActivityEffect.ChooseFolder -> host.onChooseFolder()
-            is ActivityEffect.ShowMessage -> host.snackbar.showSnackbar(effect.text)
+            is ActivityEffect.ShowMessage -> host.messages.show(effect.text)
         }
     }
     ActivityScreen(
@@ -44,12 +44,12 @@ internal fun ErrorLogDestination(factory: EpisodeViewModelFactory, host: Host) {
             // The clipboard and the share sheet are Activity concerns, handed down as callbacks.
             is ErrorLogEffect.CopyToClipboard -> {
                 host.actions.copy(effect.text)
-                host.snackbar.showSnackbar("Log copied")
+                host.messages.show("Log copied")
             }
             is ErrorLogEffect.Share -> host.actions.share(effect.text)
             is ErrorLogEffect.OpenEpisode -> host.navController.navigate(Routes.episodes(effect.feedUrl))
             ErrorLogEffect.OpenSettings -> host.navController.navigate(Routes.SETTINGS)
-            is ErrorLogEffect.ShowMessage -> host.snackbar.showSnackbar(effect.text)
+            is ErrorLogEffect.ShowMessage -> host.messages.show(effect.text)
         }
     }
     ErrorLogScreen(

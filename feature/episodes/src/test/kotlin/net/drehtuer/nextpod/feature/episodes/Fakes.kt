@@ -5,8 +5,10 @@ package net.drehtuer.nextpod.feature.episodes
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.yield
 import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
 import net.drehtuer.nextpod.core.model.ErrorCause
@@ -22,6 +24,7 @@ import net.drehtuer.nextpod.core.model.port.EpisodeRepository
 import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
 import net.drehtuer.nextpod.core.model.port.FeedRepository
 import net.drehtuer.nextpod.core.model.port.FeedUndecidedCount
+import net.drehtuer.nextpod.core.model.port.InboxRepository
 import net.drehtuer.nextpod.core.model.port.LedgerFilter
 import net.drehtuer.nextpod.core.model.port.LedgerFilterState
 import net.drehtuer.nextpod.core.model.port.NamingSettings
@@ -90,14 +93,28 @@ fun ledgerRow(
  */
 class FakeLedgerRepository(private val episodes: MutableList<Episode> = mutableListOf()) :
     EpisodeLedgerRepository,
-    EpisodeListRepository {
+    EpisodeListRepository,
+    InboxRepository {
     private val rows = MutableStateFlow<Map<String, EpisodeLedgerRow>>(emptyMap())
 
     /** Every write in order — bulk behaviour is about *how many* writes, not just the end state. */
     val writes = mutableListOf<List<EpisodeLedgerRow>>()
 
+    /** New episodes are a change of the database like any other, so [observeDecisions] reports them. */
+    private val seeded = MutableStateFlow(0)
+
     fun seed(vararg items: Episode) {
         episodes += items
+        seeded.value++
+    }
+
+    override suspend fun undecided(): List<Episode> = episodes
+        .filter { rows.value[it.episodeKey]?.state.isUndecided }
+        .sortedWith(compareByDescending<Episode> { it.pubDate ?: Long.MIN_VALUE }.thenBy { it.episodeKey })
+        .map { it.copy(description = null) }
+
+    override fun observeDecisions(): Flow<Map<String, LedgerState?>> = combine(rows, seeded) { current, _ ->
+        episodes.associate { it.episodeKey to current[it.episodeKey]?.state }
     }
 
     fun seedRow(row: EpisodeLedgerRow) {
@@ -204,7 +221,11 @@ class FakeEpisodeRepository(private val episodes: MutableList<Episode> = mutable
     override fun observeForFeed(feedUrl: String): Flow<List<Episode>> =
         MutableStateFlow(episodes.filter { it.feedUrl == feedUrl })
 
-    override suspend fun get(episodeKey: String): Episode? = episodes.firstOrNull { it.episodeKey == episodeKey }
+    /** Gives way like a real database read, so that a write in a cancelled coroutine is lost here too. */
+    override suspend fun get(episodeKey: String): Episode? {
+        yield()
+        return episodes.firstOrNull { it.episodeKey == episodeKey }
+    }
 
     /** Undated episodes contribute nothing, so a feed with only those is absent — never zero. */
     override suspend fun latestPublicationByFeed(): Map<String, Long> = episodes
@@ -218,6 +239,8 @@ class FakeEpisodeRepository(private val episodes: MutableList<Episode> = mutable
 }
 
 class FakeFeedRepository(private val feeds: MutableList<Feed> = mutableListOf()) : FeedRepository {
+    private val live = MutableStateFlow(feeds.toList())
+
     /**
      * Seeding the same URL twice **replaces** it, as the real table's primary key would.
      *
@@ -230,14 +253,15 @@ class FakeFeedRepository(private val feeds: MutableList<Feed> = mutableListOf())
             feeds.removeAll { it.url == item.url }
             feeds += item
         }
+        live.value = feeds.toList()
     }
 
     /** Seeds the default only when the test has not already supplied its own row for that URL. */
     fun seedIfAbsent(item: Feed) {
-        if (feeds.none { it.url == item.url }) feeds += item
+        if (feeds.none { it.url == item.url }) seed(item)
     }
 
-    override fun observeAll(): Flow<List<Feed>> = MutableStateFlow(feeds.toList())
+    override fun observeAll(): Flow<List<Feed>> = live
 
     override suspend fun getAll(): List<Feed> = feeds.toList()
 

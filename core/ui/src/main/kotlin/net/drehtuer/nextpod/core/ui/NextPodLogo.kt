@@ -4,7 +4,6 @@ package net.drehtuer.nextpod.core.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -34,10 +33,7 @@ val MarkSizeAppBar = 28.dp
 /** The About row's horizontal lockup (`UI.adoc` §C4.3). */
 val MarkSizeLockupHorizontal = 36.dp
 
-/** S1's not-configured empty state (`UI.adoc` §C4.2) — the one large, unhurried appearance. */
-val MarkSizeLockupStacked = 56.dp
-
-/** Mark to wordmark — 12 dp in both lockups and in S1's app bar (`UI.adoc` §C4.1). */
+/** Mark to wordmark — 12 dp in the lockup and in S1's app bar (`UI.adoc` §C4.1). */
 val LogoGap = 12.dp
 
 /**
@@ -95,57 +91,24 @@ fun NextPodMark(modifier: Modifier = Modifier, size: Dp = MarkSizeAppBar, conten
     )
 }
 
-/** Which way a [NextPodLockup] stacks. Both are flush left; neither is ever centred. */
-enum class LockupOrientation {
-    /** Mark + wordmark on one line — the About row (`UI.adoc` §C4.3). */
-    HORIZONTAL,
-
-    /** Mark over wordmark — S1's not-configured empty state (`UI.adoc` §C4.2). */
-    STACKED,
-}
-
 /**
- * The mark with the wordmark beside or beneath it.
+ * The mark with the wordmark beside it.
  *
  * **The wordmark is set as type, never imported as art.** `UI.adoc` §C4.1 already requires this
- * of the app bar, for a reason that applies just as well to both lockups: a title has to scale with
+ * of the app bar, for a reason that applies just as well here: a title has to scale with
  * the user's font setting, and a drawable will not. A `VectorDrawable` cannot hold text either, and
  * type follows the theme's `onSurface`.
  */
 @Composable
-fun NextPodLockup(
-    modifier: Modifier = Modifier,
-    orientation: LockupOrientation = LockupOrientation.HORIZONTAL,
-    markSize: Dp =
-        when (orientation) {
-            LockupOrientation.HORIZONTAL -> MarkSizeLockupHorizontal
-            LockupOrientation.STACKED -> MarkSizeLockupStacked
-        },
-) {
-    // No content description on the pair, and none on the mark inside it. `UI.adoc` §C6 asks for
-    // `"NextPod"` on the empty-state lockup because it is "the only text-free instance" — but a
-    // lockup built from live type is not text-free, so the wordmark *is* the announcement. Adding a
-    // description on top is exactly the "NextPod NextPod" the rule was written to prevent.
-    when (orientation) {
-        LockupOrientation.HORIZONTAL ->
-            Row(
-                modifier = modifier,
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(LogoGap),
-            ) {
-                NextPodMark(size = markSize)
-                Wordmark(markSize)
-            }
-
-        LockupOrientation.STACKED ->
-            Column(
-                modifier = modifier,
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.spacedBy(LogoGap),
-            ) {
-                NextPodMark(size = markSize)
-                Wordmark(markSize)
-            }
+fun NextPodLockup(modifier: Modifier = Modifier, markSize: Dp = MarkSizeLockupHorizontal) {
+    // No description, also not on the mark: the name beside it is read out, and it would be read twice.
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(LogoGap),
+    ) {
+        NextPodMark(size = markSize)
+        Wordmark(markSize)
     }
 }
 

@@ -40,7 +40,7 @@ Where Part A adds a screen or a rule that the architecture implies but does not 
 . <<1-design-principles,Design principles>>
 . <<2-screen-inventory,Screen inventory>>
 . <<3-navigation-map,Navigation map>>
-. <<4-s1podcast-list-home,S1 -- Podcast list (home)>>
+. <<4-s1start-screen-inbox-and-podcasts,S1 -- Start screen: inbox and podcasts>>
 . <<5-s2episode-list,S2 -- Episode list>>
 . <<6-s3episode-detail-full-screen,S3 -- Episode detail sheet>>
 . <<7-s4settings,S4 -- Settings>>
@@ -60,7 +60,7 @@ Where Part A adds a screen or a rule that the architecture implies but does not 
 === Part B -- the seam
 
 B0. <<b0-rules-the-seam-enforces,Rules the seam enforces>> · B1. <<b1-shared-types,Shared types>> ·
-B2. <<b2-s1podcast-list,S1 state>> · B3. <<b3-s2episode-list,S2 state>> ·
+B2. <<b2-s1start-screen,S1 state>> · B3. <<b3-s2episode-list,S2 state>> ·
 B4. <<b4-s3episode-detail-sheet,S3 state>> · B5. <<b5-s4-s5-s6settings-connection-naming,S4/S5/S6 state>> ·
 B6. <<b6-s7activity,S7 state>> · B7. <<b7-progress-and-the-rule-about-stale-percentages,Progress>> ·
 B8. <<b8-what-the-screens-bind-toall-of-it-built,Ports>> · B9. <<b9-navigation,Navigation>> ·
@@ -113,9 +113,9 @@ offering a button.
 | ID | Screen | Type | Requested / added
 
 | S1
-| Podcast list
+| Start screen with two tabs: *Inbox* and *Podcasts*
 | full screen, *home / start destination*
-| requested
+| podcasts requested; inbox added with 0.9.0
 
 | S2
 | Episode list (one feed)
@@ -166,7 +166,10 @@ bottom of the backstack.
 [source,mermaid]
 ----
 flowchart TD
-    S1["S1 Podcast list<br/>(home)"]
+    subgraph S1["S1 Start screen (home)"]
+        Inbox["Tab Inbox"]
+        Podcasts["Tab Podcasts"]
+    end
     S2["S2 Episode list"]
     S3["S3 Episode detail<br/>(bottom sheet)"]
     S4["S4 Settings"]
@@ -177,7 +180,11 @@ flowchart TD
     SAF["Android folder picker<br/>(system, ACTION_OPEN_DOCUMENT_TREE)"]
     Browser["Browser / custom tab<br/>(Nextcloud Login Flow v2)"]
 
-    S1 -- "tap podcast" --> S2
+    Inbox -- "tap episode row" --> S3
+    Podcasts -- "tap podcast" --> S2
+    S1 -- "Connect Nextcloud / Connect again" --> S5
+    S1 -- "setup step: file names" --> S6
+    S1 -- "Choose folder" --> SAF
     S1 -- "gear icon" --> S4
     S1 -- "activity icon (badge)" --> S7
     S2 -- "tap episode row" --> S3
@@ -195,120 +202,143 @@ flowchart TD
     S8 -- "tap entry" --> S2
 ----
 
-Back behaviour: system back pops one level; back from S2 returns to S1 with its scroll position and
-filter intact; the S5 dialog can only be dismissed by Cancel or a successful authorization (no
+Back behaviour: system back pops one level. Back to S1 returns to the same tab at the same position. On S1 itself,
+back ends a selection first; otherwise it leaves the app from either tab, because the tabs are not a history; the S5 dialog can only be dismissed by Cancel or a successful authorization (no
 tap-outside dismiss while an auth request is in flight).
 
 '''
 
-== 4. S1 -- Podcast list (home)
+== 4. S1 -- Start screen: inbox and podcasts
 
-The launcher screen. One row per subscribed feed, ordered by *most recent episode publication date,
-descending* (feeds never fetched sort last, then title A--Z).
-
-*Ordering is frozen between refreshes.* The sort is computed once per explicit pull-to-refresh (and
-on cold start) and then held for the life of the screen -- a background sync or a triage decision
-updates badges and rows _in place_ but never reorders the list. Rows must not move under the user's
-finger.
+Opening the app answers "what do I have to decide on?" at once. The tab _Inbox_ is open at every cold start and carries
+the number of undecided episodes, spoken as "18 episodes to decide". Without any, it has no number.
 
 [source,mermaid]
 ----
 block-beta
   columns 1
-  bar["NextPod                                  [activity•]  [gear]"]
-  seg["( With new episodes )  ( All podcasts )"]
-  hint["↓ pull to refresh from Nextcloud"]
+  bar["[mark] NextPod                         [activity•]  [gear]"]
+  tabs["[ Inbox (18) ]            [ Podcasts ]"]
+  sync["☁✓ Synced 10 min ago"]
+  month["December 2026"]
   block:r1
-    columns 4
-    a1["[art]"] a2["Der Podcast\nlast refreshed 10 min ago"] a3["12"] a4["›"]
+    columns 3
+    a1["[art]"] a2["Warum Hamburg immer regnet\nHafenfunk\n22 Dec · 48 min"] a3["⋮"]
   end
   block:r2
-    columns 4
-    b1["[art]"] b2["Lage der Nation\n2 downloading  ◐"] b3["3"] b4["›"]
+    columns 3
+    b1["[art]"] b2["Die Elbe von unten\nDer Podcast\n21 Dec · 52 min"] b3["⋮"]
   end
-  block:r3
-    columns 4
-    c1["[art]"] c2["https://example.com/feed.xml\nnever refreshed"] c3["–"] c4["›"]
-  end
-  foot["18 episodes to decide across 7 podcasts"]
 ----
 
-*Row anatomy*
+*Top bar* -- the mark and `NextPod`; _Activity_, with a dot while downloads run or wait, and _Settings_.
+
+*Pull to refresh*, on both tabs -- a sync with Nextcloud, then every feed. A failure shows a message and an entry in S8;
+the list stays.
+
+=== The inbox
+
+The undecided episodes of all podcasts, newest first, under the headings of their months. A row is the one of S2 (§5)
+with the name of the podcast in place of the description. Tap, swipe, menu and long press do the same as there.
+
+*Rows never move under the finger.* The list is taken when the app is opened or comes back to the front, and after a
+refresh by the user. In between, new episodes only raise the number on the tab. Two things change a row meanwhile:
+
+* A decision made in this app removes it. Withdrawing the decision brings it back to its place.
+* A decision on another device leaves it where it is, dimmed and marked as handled elsewhere, until the list is taken
+again.
+
+*Selecting* replaces the top bar and the tabs, and shows _Mark as played_ and _Download_ at the bottom. The confirmation
+names the count and the podcasts. There is no _Select all_ and no _Download all_: here, either would be the download of
+everything that the project rules out (`decisions/0034`).
+
+=== The podcasts
+
+Every subscribed podcast, also those with nothing to decide on, so that a podcast never seems to be missing. There is no
+filter. Podcasts with the most recent episode come first, then those never fetched, by title. This order is taken once
+and after a refresh.
 
 |===
-| Element | Source | Rule
+| Element | Rule
 
-| Artwork, 56 dp square
-| `Feed.imageUrl`
-| placeholder monogram tile when `null` or not yet fetched
+| Artwork, 56 dp
+| the first letter of the title when there is no picture
 
-| Primary line
-| `Feed.title`
-| falls back to `Feed.url` until the first successful feed fetch (architecture §4) -- never "Unknown podcast"
+| Title
+| the address of the feed until it was fetched once -- never "Unknown podcast"
 
-| Secondary line
-| `Feed.lastRefreshedAt`
-| relative time; `"never refreshed"` when `null`; while that feed has active downloads it reads `"n downloading"` next to a small *indeterminate/aggregate progress circle* (§12.2)
+| Second line
+| `Refreshed 10 min ago`, `Never refreshed`, or `2 downloading`
 
-| Count badge
-| see §12.5
-| number of episodes *available to decide*; `–` when the feed has never been fetched; `0` shown only in "All podcasts" mode
+| Number
+| the undecided episodes (§12.5); `–` for a feed never fetched, nothing for none
 
-| Chevron
+| Last line of the list
+| `18 episodes to decide in 4 podcasts`
+|===
+
+=== What is above both lists
+
+One line about the last sync: _Synced 10 min ago_, _2 decisions still to send_ or what went wrong. It uses the words of
+S4 and S7, because all three call `syncSummary`. If something needs attention, banners replace it:
+
+|===
+| Banner | When | Button
+
+| No network connection
+| offline; it names the decisions that wait to be sent
 | --
-| affordance for navigation; whole row is the tap target (≥ 56 dp)
+
+| Nextcloud rejected the login
+| the last sync failed for this reason
+| _Connect again_ → S5
+
+| Downloads paused
+| the folder is gone, or it is full (§12.11)
+| _Choose folder_, or _Show downloads_ → S7 when it is full
+
+| Finish setting up
+| connected, but no download folder was ever chosen
+| _Choose folder_; the optional step _Check file names_ → S6
 |===
 
-*Filter (segmented control, top of list)* -- `With new episodes` (default) / `All podcasts`.
-The default hides feeds whose count is 0, so the home screen is a worklist. Session-scoped, not
-persisted.
+They scroll away with the list. Until the folder is chosen, episodes can be looked at and marked as played.
 
-*Pull to refresh* -- enqueues an expedited `SyncWorker` (subscriptions pull → outbox push →
-episode-action pull → reconcile, architecture §6) _and_ a `FeedRefreshWorker` pass over all feeds.
-The Material 3 pull-to-refresh indicator stays visible for the whole chain; counts and rows update
-live as Room emits. Completion is silent; failure shows a snackbar (§12.8) *and* appends to the
-error log (S8), leaving the previously loaded list on screen -- refresh never clears content.
+=== When there is nothing to list
 
-*App bar* -- title `NextPod`; actions: *Activity* (badge dot when any download is running or any
-`ERROR`/unsynced row exists) → S7, and *Settings* (gear) → S4.
+|===
+| State | Text | Action
 
-*Footer/summary line* -- total undecided episodes across all feeds.
+| Not connected (first run)
+| the mark, "Your podcasts from Nextcloud" and one sentence. No tabs.
+| _Connect Nextcloud_ → S5
 
-*States*
+| First sync is running
+| placeholder rows (§16)
+| --
 
-* _No Nextcloud configured_ (first run): the list is replaced by a centred empty state -- one sentence
-("NextPod follows the podcast subscriptions in your Nextcloud.") plus a single *Connect Nextcloud*
-button opening S5. No decorative illustration.
-* _Configured, no feeds yet_ (first sync running): still placeholder rows, no spinner overlay (§16).
-* _Configured, zero subscriptions_: empty state explaining subscriptions are managed in Nextcloud,
-with a *Refresh* button. No add-feed affordance.
-* _Filter hides everything_: "Nothing new. All caught up." + a link to switch to _All podcasts_.
-* _Downloads paused_ (folder missing/revoked, or storage full -- §12.11): persistent inline banner
-above the list with the reason and the fix (*Choose folder* / *Free up space*). Never a crash,
-never a silent failure.
-* _Offline_: see §12.10 -- a pull-to-refresh with no connectivity fails immediately with an
-"No network connection" banner; it does not attempt, and does not time out against, any feed.
+| No sync has got through yet
+| "Your subscriptions could not be loaded"
+| _Refresh_
 
-*First-run checklist* -- until the app can actually complete a download, S1 shows a checklist card
-above the list instead of discovering the gap at the first swipe:
+| No subscriptions
+| "No subscriptions found", "Add feeds in Nextcloud, then refresh here."
+| _Refresh_; never a way to add a feed
 
-[source,mermaid]
-----
-block-beta
-  columns 1
-  t["Finish setting up"]
-  a["✓  1. Connect Nextcloud            cloud.example.org"]
-  b["○  2. Choose a download folder     [ Choose folder ]"]
-  c["○  3. Check file naming (optional)  Der Podcast/20260714_….mp3   ›"]
-----
+| Podcasts, but no feed fetched yet
+| "No episodes loaded yet"
+| _Refresh_
 
-Rules: steps are shown in order, each with a live ✓/○; step 1 is the S5 dialog, step 2 the SAF
-picker, step 3 opens S6 and is explicitly optional (a default template exists). Step 2's state comes
-straight from the built `DownloadFolderAccess`: `NotChosen` → ○, `Granted` → ✓, `Revoked` → ⚠ with
-*Choose folder again*. The card disappears permanently once steps 1 and 2 are satisfied, and
-returns only if the grant is lost. Podcasts and episodes remain browsable while the checklist is
-incomplete -- only the download _action_ is blocked, with the row's Download affordance disabled and a
-tap explaining which step is missing.
+| Everything is decided
+| "All caught up", "Pull down to look for new episodes."
+| _Show podcasts_
+|===
+
+=== Where it differs from the mock-ups
+
+* _Downloads paused_ has the icon for warnings; the allow-list (§18) has none for a missing folder.
+* A feed without a title is shown with its whole address, and artwork that is missing with a letter instead of a symbol.
+* The mock-ups had no design for a full folder, for subscriptions that could not be loaded and for feeds not fetched yet.
 
 '''
 
@@ -554,7 +584,9 @@ credentials. The _ledger is kept_, so nothing will be re-downloaded after reconn
 configured.
 * *The last sync* -- _Synced 10 min ago / Everything has been sent_ with a green cloud, or _3 decisions still to
 send / Last synced 10 min ago_ with a clock (`syncedToServer = false` count); tapping opens S7, which says the
-same.
+same. After a failed sync the first line is _Nextcloud rejected the login_ or _The last sync failed_ with a red icon, and
+the time below it is that of the last success. Both come from the outcome that each sync stores with the phone's clock
+(`SyncRecordRepository`), so an open screen follows a sync that finishes meanwhile.
 * *Apply Nextcloud's state here* / *Send this device's state to Nextcloud* (`decisions/0025`)
 -- the two directional passes, under the last sync because that row already answers "when did this
 happen". Both are absent until an account is connected, both go dead while either runs, and both
@@ -1026,7 +1058,7 @@ A download is never a state you have to guess at. Three surfaces, all driven by 
 | same bar, in the card above the description
 
 | Podcast row (S1)
-| small *circular* progress ring around the artwork corner + `"n downloading"` -- aggregate for that feed
+| `n downloading` in the second line. An episode being downloaded is decided on, so the inbox does not list it
 
 | Activity (S7)
 | bar + bytes + *cancel* per download
@@ -1037,8 +1069,7 @@ A download is never a state you have to guess at. Three surfaces, all driven by 
 
 On completion the bar is replaced by the *✓ downloaded* badge (and, in S3, the written filename) --
 the transition is a fade, not a disappearance, so the finish is visible. On failure it becomes the
-*failed* badge with the reason. Circles are used only where a bar doesn't fit (S1 artwork); lists
-use bars.
+*failed* badge with the reason. Lists use bars, never circles.
 
 *Progress updates are throttled to 1 Hz* -- matching ``DownloadNotifications``' existing throttle, so
 the notification, the row and S7 never disagree, and a fast download doesn't repaint the list 60
@@ -1048,7 +1079,7 @@ times a second. The bar animates between updates rather than stepping.
 process. On cold start, any row whose ledger state is `DOWNLOADING` renders as *indeterminate* with
 the word _resuming_ until the worker reports its first progress update; if WorkManager has no live
 work for that `episodeKey` at all (killed before it could re-enqueue), the row shows _queued_ and the
-work is re-enqueued on first observation. The same rule applies to S7 and to the aggregate ring on S1.
+work is re-enqueued on first observation. The same rule applies to S7.
 A percentage is only ever drawn from a progress update received in this process.
 
 === 12.3 A swipe has an undo window; everything else is corrected by acting again
@@ -1064,6 +1095,10 @@ retract because nothing was written. The row renders the decision immediately, s
 not look ignored, but that is presentation only. One pending decision at a time: a second swipe
 commits the first, and leaving the screen commits rather than discarding. A decision made and then
 immediately killed by process death is lost, which is the cost the design accepts.
+
+In the inbox, the row leaves at once and _Undo_ brings it back to its place. The message names the episode, because the
+row is gone. A new message replaces the one before it, on every screen: queued messages would offer _Undo_ for an episode
+decided on long before.
 
 *Everything else still commits immediately*, and the rest of this section is unchanged:
 
@@ -1101,13 +1136,10 @@ because those are the actions affecting hundreds of rows at once.
 
 === 12.4 Filter defaults
 
+S1 has no filter: its inbox lists what is undecided, its podcasts are all of them.
+
 |===
 | Screen | Default | Alternatives | Persisted?
-
-| S1 podcasts
-| With new episodes
-| All podcasts
-| no (session)
 
 | S2 episodes
 | To decide
@@ -1122,8 +1154,9 @@ because those are the actions affecting hundreds of rows at once.
 
 === 12.5 What the count badge counts
 
-`Feed.count = episodes with no ledger row` -- exactly what the `To decide` filter shows, exactly the
-request's "number of available episodes for download". Notes:
+The number of a podcast is that of its undecided episodes: those with no ledger row or with one that was withdrawn
+(`UNPLAYED`, `decisions/0024`). It is exactly what the `To decide` filter shows. The number on the tab _Inbox_ is the
+same for all podcasts together. Notes:
 
 * With the _Mark old episodes as played_ rule active, old episodes already carry `SKIPPED` rows, so
 they never inflate the badge (this is why the read-time `pubDate` cutoff is no longer needed).
@@ -1131,7 +1164,8 @@ they never inflate the badge (this is why the read-time `pubDate` cutoff is no l
 "n downloading" instead.
 * A feed never fetched shows `–`, not `0` -- unknown is not zero.
 * Counts come from the same SQL join as the list (architecture §5), never a second code
-path, so a badge can never disagree with the list it opens.
+path, so a badge can never disagree with the list it opens. The one intended exception is the inbox: its number already
+includes new episodes that the list shows after the next refresh (§4).
 
 === 12.6 Ledger state → row treatment (single source of truth for the UI)
 
@@ -1273,7 +1307,7 @@ reads _paused_.
 * New download requests are still accepted and join the queue -- the app never refuses a decision
 because of a fixable configuration problem.
 * Surfaced as a persistent banner at the top of S1, S2 and S7, always with the fix as a button:
-*Choose folder* (missing/revoked) or *Free up space* (disk full). Same wording everywhere.
+*Choose folder* (missing/revoked) or, on S1, *Show downloads* (disk full), because only the user can make room.
 * The foreground-service notification, if present, shows _Paused_ rather than progress.
 * Resolving the cause resumes the queue automatically; nothing needs re-queuing by hand.
 * An in-flight download interrupted by the cause becomes `ERROR` with its reason (and an S8 entry) --
@@ -1619,8 +1653,7 @@ buttons must never be the parts that scroll off, since they are the whole decisi
 address field *and* the primary button visible; the explanatory line is what gives way. Same
 pinned-actions rule as item 3, so it is one fix, not two.
 
-Display-scale type on the empty states (S1's "NextPod follows the podcast subscriptions in your
-Nextcloud.", "Nothing new. All caught up.") is left alone: an empty state may scroll, and shrinking
+Large type on the empty states of S1 is left alone: an empty state may scroll, and shrinking
 type per orientation is more machinery than the problem deserves.
 
 *No two-pane layout, deliberately* -- not an omission. A list/detail split would put S1 and S2 side
@@ -1749,7 +1782,7 @@ sealed interface QueueStatus {
 }
 
 // NOT IMPLEMENTED — kept as the shape a shared effect type would take if one were ever wanted.
-// Each screen declares its own instead (`PodcastListEffect`, `SettingsEffect`, `ConnectEffect`,
+// Each screen declares its own instead (`EpisodeEffect`, `SettingsEffect`, `ConnectEffect`,
 // `EpisodeListEffect`, `ErrorLogEvent`), which is what shipped and works; there is no `UiEffect` in
 // the codebase. Verified 2026-08-03.
 sealed interface UiEffect {
@@ -1774,69 +1807,71 @@ else calls `Instant.ofEpochMilli` directly.
 
 '''
 
-== B2. S1 -- Podcast list
+== B2. S1 -- Start screen
+
+Three view models, because the parts change for different reasons: `StartViewModel` for what both tabs share, and one for
+each list.
 
 [,kotlin]
 ----
-data class PodcastListUiState(
-    val content: Content,
-    val filter: PodcastFilter = PodcastFilter.WITH_NEW,
-    val isRefreshing: Boolean = false,
-    val queueStatus: QueueStatus = QueueStatus.Running,
-    val isOffline: Boolean = false,
-    val setup: SetupChecklist?,           // null once complete and the grant is intact
-    val activityBadge: Boolean,           // any running download, ERROR row, or unsynced row
-    val totalUndecided: Int,
-) {
-    sealed interface Content {
-        data object NotConfigured : Content          // no Nextcloud → connect empty state
-        data object Loading : Content                // still placeholder rows, no spinner overlay
-        data object NoSubscriptions : Content        // configured, zero feeds
-        data class Feeds(val feeds: List<FeedUi>) : Content
-    }
-}
+data class StartUiState(
+    val stage: StartStage,                 // LOADING, NOT_CONNECTED, SUBSCRIPTIONS_UNKNOWN, NO_SUBSCRIPTIONS, NOTHING_FETCHED, READY
+    val setup: SetupSteps?,                // null once a folder was chosen
+    val isOffline: Boolean,
+    val loginRejected: Boolean,
+    val paused: QueueStatus.PauseCause?,   // null while `setup` is shown, which says it better
+    val waitingDownloads: Int,
+    val unsent: Int,                       // decisions Nextcloud does not know yet
+    val lastSync: LastSync,
+    val isRefreshing: Boolean,
+    val downloadsRunning: Boolean,         // the dot on Activity
+)
+
+data class InboxUiState(
+    val content: Content,                  // Loading, AllDecided, Episodes(items, sections)
+    val undecidedCount: Int?,              // for the tab; ahead of the list while new episodes wait
+    val selection: Selection?,
+    val confirmation: InboxConfirmation?,  // the question; nothing is written before the answer
+    val swipeMapping: SwipeMapping,
+)
+
+data class PodcastListUiState(val podcasts: List<FeedUi>?)   // null until loaded
 
 data class FeedUi(
     val url: String,
-    val title: String?,                   // null → render the URL (architecture §4), never "Unknown"
+    val title: String?,                    // null → the URL, never "Unknown"
     val artworkUrl: String?,
-    val lastRefreshedAt: Instant?,        // null → "never refreshed"
-    val undecidedCount: Int?,             // null → "–": never fetched is not zero (§12.5)
+    val lastRefreshedAt: Instant?,         // null → "Never refreshed"
+    val undecidedCount: Int?,              // null → "–": never fetched is not zero (§12.5)
     val activeDownloads: Int,
-    val aggregateProgress: Float?,        // 0f..1f, null → indeterminate ring
 )
 
-data class SetupChecklist(
-    val nextcloudConnected: Boolean,
-    val instanceLabel: String?,
-    val folderState: FolderState,         // DownloadFolderAccess.State, used verbatim
-    val namingPreview: String,
-)
-
-enum class PodcastFilter { WITH_NEW, ALL }
-
-sealed interface PodcastListEvent {
-    data class FeedClicked(val feedUrl: String) : PodcastListEvent
-    data class FilterChanged(val filter: PodcastFilter) : PodcastListEvent
-    data object PullToRefresh : PodcastListEvent
-    data object ActivityClicked : PodcastListEvent
-    data object SettingsClicked : PodcastListEvent
-    data object ConnectNextcloudClicked : PodcastListEvent
-    data object ChooseFolderClicked : PodcastListEvent
-    data object NamingClicked : PodcastListEvent
-    data object PausedBannerActionClicked : PodcastListEvent
+sealed interface EpisodeEvent : EpisodeListEvent, InboxEvent   // what a row can ask for, on S2 and in the inbox
+sealed interface InboxEvent {
+    data object Reopened : InboxEvent                          // the app came back to the front
 }
+
+class StartActions(
+    val onRefresh: () -> Unit,
+    val onOpen: (StartTarget) -> Unit,     // SETTINGS, CONNECT, NAMING, ACTIVITY, DOWNLOAD_FOLDER
+    val onOpenPodcast: (feedUrl: String) -> Unit,
+    val onInboxEvent: (InboxEvent) -> Unit,
+)
 ----
 
-*Ports used:* `FeedRepository.observeAll`, `EpisodeLedgerRepository.observeEpisodes(filter)` for
-the counts (the _same_ query as S2, so a badge can never disagree with the list it opens),
-`SettingsRepository`, `DownloadFolderAccess`, `WorkScheduler` (refresh + sync), `ConnectivityMonitor`
-(§B8).
+* *`InboxEvent` has nothing for all episodes at once.* `SelectAllInFilter` and `DownloadAllRequested` are events of S2
+only, so the inbox cannot even express them (`decisions/0034`).
+* *The rows of the inbox are one value.* `InboxList` holds the rows, the decisions known since and the rows on their way
+out. If these were separate flows, a row would come back for a moment, or the number would be off by one.
+* *S2 and the inbox share what they do.* `EpisodeActions` writes, `UndoWindow` holds a swiped decision and
+`SelectionHolder` the ticked episodes. When the screen is left, a held decision is written in `NonCancellable`; the view
+model is being cleared at that moment.
+* *`LibraryRefresh` runs once for both tabs.* The lists take new episodes when it says that a refresh is complete.
+* *`Reopened` comes from around the screens*, not from the lifecycle of S1. That one also starts when the user comes back
+from an episode, and the inbox must not change then.
 
-*Ordering is frozen.* The ViewModel sorts once per explicit refresh and on cold start, then holds
-the key order in a `List<String>` and re-projects updated `FeedUi` values into it. Rows update in
-place; they never move under the user's finger (§4). Recomputing the sort inside the `Flow`
-combine is the bug this rule exists to prevent.
+*Ports used:* `InboxRepository` (rows and decisions, one query each), `FeedRepository`, `EpisodeRepository`,
+`EpisodeListRepository`, `SettingsRepository`, `SyncStatus`, `ConnectivityMonitor`.
 
 '''
 
@@ -2013,7 +2048,7 @@ data class SettingsUiState(
     val archiveBusy: Boolean,               // a zip is being written or read; both backup rows dead
 )
 
-data class NextcloudUi(val instanceUrl: String?, val loginName: String?, val connectedAt: Instant?, val lastSyncAt: Instant?, val outboxDepth: Int)
+data class NextcloudUi(val instanceUrl: String?, val loginName: String?, val connectedAt: Instant?, val lastSync: LastSync, val outboxDepth: Int)
 data class FolderUi(val label: String?, val state: FolderState)   // DownloadFolderAccess.State
 
 sealed interface SettingsEvent {
@@ -2152,7 +2187,7 @@ data class ActivityUiState(
     val history: List<ActionUi>,            // last ~50 decisions, newest first (issue #90)
 )
 
-data class SyncUi(val lastSyncAt: Instant?, val outboxDepth: Int, val canSyncNow: Boolean, val blockedReason: BlockedReason?)
+data class SyncUi(val lastSync: LastSync, val outboxDepth: Int, val canSyncNow: Boolean, val blockedReason: BlockedReason?)
 data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)  // from DownloadWork.waiting
 data class DeliveredUi(                                 // title and artwork are null once the podcast is unfollowed
     val fileName: String, val feedTitle: String?, val episodeKey: String, val feedUrl: String,
@@ -2264,7 +2299,7 @@ to render after process death is the specific bug this table forbids.
 
 Updates are throttled to *1 Hz* -- and, as built (2026-08-09, issue #47), that is _the same tick_
 that updates the notification rather than a second timer beside it, which is what makes "the
-notification, the row, S1's aggregate and S7 never disagree" structural instead of aspirational.
+notification, the row, S1 and S7 never disagree" structural instead of aspirational.
 
 *How it is wired.* `DownloadWorker` publishes `KEY_PROGRESS_BYTES`/`KEY_PROGRESS_TOTAL` through
 `setProgressAsync`, tagging each request with its episode key -- `WorkInfo` exposes tags and _not_ the
@@ -2311,7 +2346,7 @@ backstack.
 [,kotlin]
 ----
 sealed interface Route {
-    data object Podcasts : Route                        // S1
+    data object Start : Route                           // S1, both tabs
     data class Episodes(val feedUrl: String) : Route    // S2
     data class EpisodeDetail(val episodeKey: String) : Route  // S3, bottom sheet destination
     data object Settings : Route                        // S4
@@ -2322,11 +2357,11 @@ sealed interface Route {
 }
 ----
 
-Back from S2 returns to S1 with its scroll position *and* filter intact -- the per-feed filter is
+The tab of S1 and the positions of both lists are saved with the back stack entry, so back returns to them. The filter of S2 is
 held in the ViewModel's `SavedStateHandle`, session-scoped, resetting to `TO_DECIDE` on cold start.
 S5 cannot be dismissed by tapping outside while an auth request is in flight.
 
-*Where the screens live, as built:* S1 and S2 in `:feature:episodes` (they share the ledger query
+*Where the screens live, as built:* S1 and S2 in `:feature:episodes` (they share the rows, the decisions
 and the `EpisodeUi` projection), S4/S5/S6 in `:feature:settings`, and S7 and S8 in `:app` -- they are
 cross-cutting (workers, sync and the log, none of which are episode-list concerns) and the module
 list was not widened for them.
@@ -2514,7 +2549,7 @@ The cases below are where a plausible implementation is wrong. Each is a test, n
 | the title truncates first; the decision affordances never do (§12.12, Part A).
 
 | A feed with 500+ episodes under `All`
-| a keyed `LazyColumn` with stable ``episodeKey``s -- *not* Paging 3, settled by measurement in `decisions/0027`. The sticky headers and the fast-scroll thumb both depend on stable keys, and `animateItem` misbehaves without them.
+| a keyed `LazyColumn` with stable ``episodeKey``s -- *not* Paging 3, settled by measurement in `decisions/0027`, also for the inbox with 9,500. The sticky headers and the fast-scroll thumb both depend on stable keys, and `animateItem` misbehaves without them.
 
 | `writtenFileName` present but the file is gone
 | the row still reads `DOWNLOADED`. NextPod does not check, track, or care whether the file still exists -- the only permitted existence check is the pre-flight duplicate guard on an explicit re-download (`decisions/0012`).
@@ -2733,7 +2768,8 @@ The mark in 28 dp, 12 dp before the title. The title stays text, because it has 
 
 === C4.2 The start screen before Nextcloud is connected
 
-The stacked lockup with a mark of 56 dp, above the explanation and _Connect Nextcloud_. It is the user's first screen
+The mark in 88 dp, above "Your podcasts from Nextcloud", the explanation and _Connect Nextcloud_. The name of the app is
+already in the top bar. It is the user's first screen
 and the only one with room for an introduction. Other empty states have an icon, because they are momentary.
 
 === C4.3 Settings
@@ -2759,7 +2795,7 @@ looks for.
 
 == C6. Compose integration
 
-`NextPodMark` and `NextPodLockup` in `NextPodLogo.kt` in `:core:ui`. The mark is not in `NextPodIcons`, because that would
+`NextPodMark` and `NextPodLockup` (mark and name side by side) in `NextPodLogo.kt` in `:core:ui`. The mark is not in `NextPodIcons`, because that would
 invite its use as an icon.
 
 ----
@@ -2770,6 +2806,6 @@ app/src/main/res/values/ic_launcher_background.xml                   // #00639B
 ----
 
 * *One drawable for both themes.* The tile brings its own ground.
-* *Lockups are composed* from the drawable and text. A `VectorDrawable` cannot hold text, and text grows with the font
+* *The lockup is composed* from the drawable and text. A `VectorDrawable` cannot hold text, and text grows with the font
 size and follows the theme.
 * *The mark has no spoken label* wherever the name stands next to it, or TalkBack would read the name twice.

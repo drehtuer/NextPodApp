@@ -8,6 +8,7 @@ import net.drehtuer.nextpod.core.database.dao.EpisodeDao
 import net.drehtuer.nextpod.core.database.dao.EpisodeLedgerDao
 import net.drehtuer.nextpod.core.database.dao.EpisodeListDao
 import net.drehtuer.nextpod.core.database.dao.FeedDao
+import net.drehtuer.nextpod.core.database.dao.InboxDao
 import net.drehtuer.nextpod.core.database.dao.LogDao
 import net.drehtuer.nextpod.core.database.dao.SyncStateDao
 import net.drehtuer.nextpod.core.database.entity.EpisodeEntity
@@ -49,6 +50,8 @@ abstract class NextPodDatabase : RoomDatabase() {
     abstract fun episodeLedgerDao(): EpisodeLedgerDao
 
     abstract fun episodeListDao(): EpisodeListDao
+
+    abstract fun inboxDao(): InboxDao
 
     abstract fun syncStateDao(): SyncStateDao
 

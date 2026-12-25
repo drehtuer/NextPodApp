@@ -18,6 +18,7 @@ import net.drehtuer.nextpod.core.database.repository.EpisodeLedgerRepositoryImpl
 import net.drehtuer.nextpod.core.database.repository.EpisodeListRepositoryImpl
 import net.drehtuer.nextpod.core.database.repository.EpisodeRepositoryImpl
 import net.drehtuer.nextpod.core.database.repository.FeedRepositoryImpl
+import net.drehtuer.nextpod.core.database.repository.InboxRepositoryImpl
 import net.drehtuer.nextpod.core.database.repository.LogRepositoryImpl
 import net.drehtuer.nextpod.core.database.repository.SyncStateRepositoryImpl
 import net.drehtuer.nextpod.core.model.port.DatabaseArchive
@@ -25,6 +26,7 @@ import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
 import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
 import net.drehtuer.nextpod.core.model.port.EpisodeRepository
 import net.drehtuer.nextpod.core.model.port.FeedRepository
+import net.drehtuer.nextpod.core.model.port.InboxRepository
 import net.drehtuer.nextpod.core.model.port.LogRepository
 import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 
@@ -66,6 +68,10 @@ object DatabaseModule {
     @Singleton
     fun provideEpisodeListRepository(database: NextPodDatabase): EpisodeListRepository =
         EpisodeListRepositoryImpl(database.episodeListDao())
+
+    @Provides
+    @Singleton
+    fun provideInboxRepository(database: NextPodDatabase): InboxRepository = InboxRepositoryImpl(database.inboxDao())
 
     @Provides
     @Singleton

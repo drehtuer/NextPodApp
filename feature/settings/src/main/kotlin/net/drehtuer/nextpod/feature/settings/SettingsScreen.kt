@@ -47,6 +47,7 @@ import net.drehtuer.nextpod.core.ui.NextPodMenuItem
 import net.drehtuer.nextpod.core.ui.NextPodTopBar
 import net.drehtuer.nextpod.core.ui.RowPadding
 import net.drehtuer.nextpod.core.ui.SideButton
+import net.drehtuer.nextpod.core.ui.syncSummary
 
 /**
  * S4 — settings (`UI.adoc` §7). A plain scrolling list of grouped rows, reached from S1's gear.
@@ -128,7 +129,7 @@ private fun NextcloudGroup(
         return
     }
     SettingsRow(nextcloud.instanceUrl.orEmpty().withoutScheme(), nextcloud.accountLine(), onClick = null)
-    val sync = syncSummary(nextcloud.lastSyncAt, nextcloud.outboxDepth, now)
+    val sync = syncSummary(nextcloud.lastSync, nextcloud.outboxDepth, now)
     SettingsRow(sync.title, sync.detail, onClick = { onEvent(SettingsEvent.LastSyncClicked) }) {
         SyncIcon(nextcloud)
     }
@@ -155,10 +156,13 @@ private val ButtonPlace = Modifier.padding(horizontal = RowPadding).padding(bott
 
 @Composable
 private fun SyncIcon(nextcloud: NextcloudUi) {
-    if (nextcloud.outboxDepth > 0) {
-        NextPodIcon(NextPodIcons.Waiting, contentDescription = null, tint = LocalSyncColors.current.offline)
-    } else if (nextcloud.lastSyncAt != null) {
-        NextPodIcon(NextPodIcons.HandledRemotely, contentDescription = null, tint = LocalSyncColors.current.ok)
+    when {
+        nextcloud.lastSync.problem != null ->
+            NextPodIcon(NextPodIcons.SyncFailed, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+        nextcloud.outboxDepth > 0 ->
+            NextPodIcon(NextPodIcons.Waiting, contentDescription = null, tint = LocalSyncColors.current.offline)
+        nextcloud.lastSync.succeededAt != null ->
+            NextPodIcon(NextPodIcons.HandledRemotely, contentDescription = null, tint = LocalSyncColors.current.ok)
     }
 }
 
