@@ -26,7 +26,7 @@
 - [x] 4.1 Rename the dev container, its Gradle volume, the test server's container and user, `.env.example`, the emulator name and the variable `PODSILO_OPODSYNC_URL`; verify that the container builds and `./gradlew test` passes in it
 - [x] 4.2 Rename the signing variables and secrets in `app/build.gradle.kts` and `ci.yml`, and the local keystore files with their entries in `keystore.properties`, keeping the keys and aliases; verify that `./gradlew assembleRelease` gives an APK with the same certificate as Podsilo 0.7.3 (`apksigner verify --print-certs`)
 - [x] 4.3 Rename the `run-podsilo` skill to `run-nextpod`, with its driver; verify that it starts the app on the emulator and takes a screenshot
-- [ ] 4.4 Author: add the signing secrets to GitHub under their new names, before the merge; verify that `gh secret list` shows them all
+- [x] 4.4 Author: add the signing secrets to GitHub under their new names, before the merge; verify that `gh secret list` shows them all
 
 ## 5. Documentation
 
@@ -46,12 +46,12 @@
 
 Each of these changes something outside the repository, and is done only after the author has agreed to it.
 
-- [ ] 7.1 After the merge, rename the GitHub repository to `NextPodApp` and update the local remote; verify that `git fetch` works and that the old address redirects
-- [ ] 7.2 Change the key of the SonarQube Cloud project to `drehtuer_NextPodApp`; verify that the next CI run uploads its analysis and that automatic analysis is still off
-- [ ] 7.3 Publish the documentation; verify that https://drehtuer.github.io/NextPodApp opens and the badges in the README work
-- [ ] 7.4 After 7.1, update `ansible-github`: rename the key `podsiloApp` in `group_vars/all/repos.yml` to `NextPodApp`, correct the address of the site (it says `/podsilo/`) and update the mention in the README; verify that a dry run of Ansible plans no new repository
-- [ ] 7.5 After 7.1, update the table in the README of `drehtuer`: name, link, badges and description; verify that every link and badge of the row works
-- [ ] 7.6 Update the mentions in `BuildContainers` and the comment in `NextRssApp`; verify that `git grep -i podsilo` finds nothing in either
+- [x] 7.1 After the merge, rename the GitHub repository to `NextPodApp` and update the local remote; verify that `git fetch` works and that the old address redirects
+- [x] 7.2 Change the key of the SonarQube Cloud project to `drehtuer_NextPodApp`; verify that the next CI run uploads its analysis and that automatic analysis is still off
+- [x] 7.3 Publish the documentation; verify that https://drehtuer.github.io/NextPodApp opens and the badges in the README work
+- [x] 7.4 After 7.1, update `ansible-github`: rename the key `podsiloApp` in `group_vars/all/repos.yml` to `NextPodApp`, correct the address of the site (it says `/podsilo/`) and update the mention in the README; verify that a dry run of Ansible plans no new repository
+- [x] 7.5 After 7.1, update the table in the README of `drehtuer`: name, link, badges and description; verify that every link and badge of the row works
+- [x] 7.6 Update the mentions in `BuildContainers` and the comment in `NextRssApp`; verify that `git grep -i podsilo` finds nothing in either
 - [ ] 7.7 Release 0.8.0 with a note on the move; verify that the APK in the release is signed with the existing certificate
 - [ ] 7.8 Delete the old CI secrets; verify that the next CI run on `main` still signs both APKs
 - [ ] 7.9 Author: move the data on the phone with the guide; verify that the episode list matches before removing Podsilo
