@@ -125,11 +125,11 @@ follows from it.
 
 | `:core:ui`
 | Android library (Compose)
-| The shared Compose vocabulary: the icon allow-list (`UI.adoc` §18) and the spacing invariants (§17). No state, no ports, no screens -- it exists so those cannot drift between modules.
+| The shared Compose vocabulary: the icon allow-list (`UI.adoc` §18) and the spacing invariants (§17). Also the words for the last sync (`syncSummary`), which three screens show; for these it depends on `:core:model`. No state, no ports of its own, no screens -- it exists so those cannot drift between modules.
 
 | `:feature:episodes`
 | Android library (Compose)
-| S1 (podcast list), S2 (episode list), S3 (detail sheet) -- the triage surface. Depends on `:core:model` (ports only) and `:core:ui`; view models are built by ``:app``'s factory from its graph.
+| S1 (inbox and podcasts), S2 (episode list), S3 (episode detail) -- the triage surface. Depends on `:core:model` (ports only) and `:core:ui`; view models are built by ``:app``'s factory from its graph.
 
 | `:feature:settings`
 | Android library (Compose)

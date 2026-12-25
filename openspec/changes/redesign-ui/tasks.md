@@ -48,16 +48,16 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 - [x] 7.1 Put the inbox and the podcast list into two tabs of the start destination, with the number on the tab; verify with tests for opening the app, coming back to the same tab and position, and the system's back
 - [x] 7.2 Remove the filter of the podcast list and restyle it (PO-1); verify with tests that a podcast without new episodes is listed and that one never fetched shows "–"
 - [x] 7.3 Move the first-run screen, the setup steps, the banners and the empty states to the start screen; verify with tests for each scenario under "Say what is wrong" and "Empty inbox"
-- [ ] 7.4 Update `UI.adoc` for the inbox and the start screen (§§2, 3, 4, 12.1–12.5, B2, B9); verify that the navigation map has both tabs
+- [x] 7.4 Update `UI.adoc` for the inbox and the start screen (§§2, 3, 4, 12.1–12.5, B2, B9); verify that the navigation map has both tabs
 
 ## 8. Integration checks
 
-- [ ] 8.1 Run `./gradlew ktlintCheck detekt lint test`; verify that everything passes
-- [ ] 8.2 Compare every screen on the emulator with its mock-up in light and dark, and at a font size of 200 %; verify that each difference is fixed or written down with its reason
-- [ ] 8.3 On the emulator with the test server, decide on episodes of several podcasts in the inbox by swipe, menu and selection; verify that the server received exactly these decisions and that only the chosen files exist
-- [ ] 8.4 On the Pixel 10a, reserved with the `lock-resource` skill, measure the inbox with 9,500 undecided made-up episodes in a build with a temporary application ID of its own, so that the author's app and data stay untouched, and remove it afterwards; verify that the first rows appear within one second, and amend decision 0027 with the result
+- [x] 8.1 Run `./gradlew ktlintCheck detekt lint test`; verify that everything passes
+- [x] 8.2 Compare every screen on the emulator with its mock-up in light and dark, and at a font size of 200 %; verify that each difference is fixed or written down with its reason
+- [x] 8.3 On the emulator with the test server, decide on episodes of several podcasts in the inbox by swipe, menu and selection; verify that the server received exactly these decisions and that only the chosen files exist
+- [x] 8.4 On the Pixel 10a, reserved with the `lock-resource` skill, measure the inbox with 9,500 undecided made-up episodes in a build with a temporary application ID of its own, so that the author's app and data stay untouched, and remove it afterwards; verify that the first rows appear within one second, and amend decision 0027 with the result
 - [ ] 8.5 Check with TalkBack on the phone that an episode can be decided on, selected and undone; verify that every step is announced
-- [ ] 8.6 Add an entry to the journal; verify that it names what was not verified
+- [x] 8.6 Add an entry to the journal; verify that it names what was not verified
 
 ## 9. Release
 
