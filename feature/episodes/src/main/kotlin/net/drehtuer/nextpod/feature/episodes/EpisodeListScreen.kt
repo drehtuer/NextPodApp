@@ -175,12 +175,15 @@ private fun EpisodeRows(
         episodeRows(
             items = items,
             headers = headers,
-            selection = state.selection,
-            mapping = state.swipeMapping,
+            state =
+            RowsState(
+                selection = state.selection,
+                mapping = state.swipeMapping,
+                canUndo = state.pendingUndo != null,
+                focus = state.rowFocus,
+            ),
             dates = dates,
             onEvent = onEvent,
-            canUndo = state.pendingUndo != null,
-            focus = state.rowFocus,
         )
     }
 }

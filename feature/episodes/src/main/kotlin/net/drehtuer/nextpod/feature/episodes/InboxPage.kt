@@ -44,13 +44,16 @@ internal fun InboxRows(
         episodeRows(
             items = episodes.items,
             headers = months,
-            selection = state.selection,
-            mapping = state.swipeMapping,
+            state =
+            RowsState(
+                selection = state.selection,
+                mapping = state.swipeMapping,
+                canUndo = state.canUndo,
+                focus = state.rowFocus,
+                namePodcast = true,
+            ),
             dates = dates,
             onEvent = onEvent,
-            canUndo = state.canUndo,
-            focus = state.rowFocus,
-            namePodcast = true,
         )
     }
 }

@@ -36,43 +36,47 @@ internal fun rememberMonthHeaders(sections: List<MonthSection>): Map<Int, MonthS
     remember(sections) { sections.associateBy { it.firstIndex } }
 
 /**
- * The rows of the inbox and of a podcast, with their headings (`UI.adoc` §5).
+ * What is the same for all rows of a list.
  *
- * @param canUndo a swiped decision is still held.
- * @param focus the row it names is where a screen reader goes on, see [FollowRowFocus].
- * @param namePodcast for a list with several podcasts.
+ * @property canUndo a swiped decision is still held.
+ * @property focus the row it names is where a screen reader goes on, see [FollowRowFocus].
+ * @property namePodcast for a list with several podcasts.
  */
-@Suppress("LongParameterList")
+internal data class RowsState(
+    val selection: Selection?,
+    val mapping: SwipeMapping,
+    val canUndo: Boolean,
+    val focus: RowFocus?,
+    val namePodcast: Boolean = false,
+)
+
+/** The rows of the inbox and of a podcast, with their headings (`UI.adoc` §5). */
 internal fun LazyListScope.episodeRows(
     items: List<EpisodeUi>,
     headers: Map<Int, MonthSection>,
-    selection: Selection?,
-    mapping: SwipeMapping,
+    state: RowsState,
     dates: DateContext,
     onEvent: (EpisodeEvent) -> Unit,
-    canUndo: Boolean,
-    focus: RowFocus?,
-    namePodcast: Boolean = false,
 ) {
-    val selecting = selection != null
+    val selecting = state.selection != null
     itemsIndexed(items, key = { _, episode -> episode.episodeKey }) { index, episode ->
         headers[index]?.let { MonthHeader(it, inset = selecting) }
         SwipeableEpisodeRow(
             episode = episode,
-            mapping = mapping,
+            mapping = state.mapping,
             // The selection owns the gestures while it is active.
             enabled = !selecting,
             onEvent = onEvent,
         ) {
             EpisodeRow(
                 episode = episode,
-                selected = selection?.keys?.contains(episode.episodeKey) == true,
+                selected = state.selection?.keys?.contains(episode.episodeKey) == true,
                 inSelectionMode = selecting,
                 onEvent = onEvent,
                 dates = dates,
-                spokenActions = spokenActions(episode, selecting, mapping, canUndo, onEvent),
-                namePodcast = namePodcast,
-                goesOnHere = focus?.episodeKey == episode.episodeKey,
+                spokenActions = spokenActions(episode, selecting, state.mapping, state.canUndo, onEvent),
+                namePodcast = state.namePodcast,
+                goesOnHere = state.focus?.episodeKey == episode.episodeKey,
             )
         }
         if (!selecting) RowDivider()
