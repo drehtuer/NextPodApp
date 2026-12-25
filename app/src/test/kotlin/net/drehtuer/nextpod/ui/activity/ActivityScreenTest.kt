@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import java.time.Instant
 import net.drehtuer.nextpod.core.model.ErrorCause
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.feature.episodes.DownloadProgress
 import net.drehtuer.nextpod.feature.episodes.EpisodeUi
@@ -161,7 +162,7 @@ class ActivityScreenTest {
 
     @Test
     fun `the sync line distinguishes nothing-to-do from things-stuck`() {
-        val synced = SyncUi(lastSyncAt = now.minusSeconds(600))
+        val synced = SyncUi(lastSync = LastSync(now.minusSeconds(600)))
 
         assertEquals(SyncSummary("Synced 10 min ago", "Everything has been sent"), synced.summary(now))
         assertEquals(
@@ -373,7 +374,7 @@ class ActivityScreenTest {
 
     @Test
     fun `the sync line puts a blocking reason first and counts one action in the singular`() {
-        val synced = SyncUi(lastSyncAt = now.minusSeconds(600))
+        val synced = SyncUi(lastSync = LastSync(now.minusSeconds(600)))
 
         assertEquals(
             SyncSummary("No Nextcloud connected", "Never synced"),

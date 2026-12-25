@@ -128,7 +128,7 @@ private fun NextcloudGroup(
         return
     }
     SettingsRow(nextcloud.instanceUrl.orEmpty().withoutScheme(), nextcloud.accountLine(), onClick = null)
-    val sync = syncSummary(nextcloud.lastSyncAt, nextcloud.outboxDepth, now)
+    val sync = syncSummary(nextcloud.lastSync, nextcloud.outboxDepth, now)
     SettingsRow(sync.title, sync.detail, onClick = { onEvent(SettingsEvent.LastSyncClicked) }) {
         SyncIcon(nextcloud)
     }
@@ -155,9 +155,11 @@ private val ButtonPlace = Modifier.padding(horizontal = RowPadding).padding(bott
 
 @Composable
 private fun SyncIcon(nextcloud: NextcloudUi) {
-    if (nextcloud.outboxDepth > 0) {
+    if (nextcloud.lastSync.problem != null) {
+        NextPodIcon(NextPodIcons.SyncFailed, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+    } else if (nextcloud.outboxDepth > 0) {
         NextPodIcon(NextPodIcons.Waiting, contentDescription = null, tint = LocalSyncColors.current.offline)
-    } else if (nextcloud.lastSyncAt != null) {
+    } else if (nextcloud.lastSync.succeededAt != null) {
         NextPodIcon(NextPodIcons.HandledRemotely, contentDescription = null, tint = LocalSyncColors.current.ok)
     }
 }

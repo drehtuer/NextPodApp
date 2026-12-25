@@ -16,6 +16,7 @@ import net.drehtuer.nextpod.core.datastore.DataStoreSettingsRepository
 import net.drehtuer.nextpod.core.datastore.KeystoreAppPasswordCipher
 import net.drehtuer.nextpod.core.datastore.createSettingsDataStore
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncRecordRepository
 
 /**
  * Settings storage. The `@Singleton` on the [DataStore] is load-bearing, not decorative: DataStore
@@ -36,6 +37,14 @@ object SettingsModule {
 
     @Provides
     @Singleton
-    fun provideSettingsRepository(dataStore: DataStore<Preferences>, cipher: AppPasswordCipher): SettingsRepository =
-        DataStoreSettingsRepository(dataStore, cipher)
+    fun provideDataStoreSettings(
+        dataStore: DataStore<Preferences>,
+        cipher: AppPasswordCipher,
+    ): DataStoreSettingsRepository = DataStoreSettingsRepository(dataStore, cipher)
+
+    @Provides
+    fun provideSettingsRepository(settings: DataStoreSettingsRepository): SettingsRepository = settings
+
+    @Provides
+    fun provideSyncRecordRepository(settings: DataStoreSettingsRepository): SyncRecordRepository = settings
 }

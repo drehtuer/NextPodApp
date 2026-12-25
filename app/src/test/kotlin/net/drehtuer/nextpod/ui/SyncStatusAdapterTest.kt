@@ -4,8 +4,12 @@ package net.drehtuer.nextpod.ui
 
 import java.time.Instant
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import net.drehtuer.nextpod.core.model.LastSync
+import net.drehtuer.nextpod.core.model.SyncProblem
 import net.drehtuer.nextpod.core.model.SyncState
+import net.drehtuer.nextpod.core.model.port.SyncRecordRepository
 import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -30,19 +34,35 @@ class SyncStatusAdapterTest {
         override suspend fun save(state: SyncState) = Unit
     }
 
+    private class FakeRecord(private val last: LastSync = LastSync()) : SyncRecordRepository {
+        override fun observeLastSync() = flowOf(last)
+
+        override suspend fun recordSyncSucceeded(at: Instant) = Unit
+
+        override suspend fun recordSyncProblem(problem: SyncProblem) = Unit
+    }
+
     private fun adapterFor(seconds: Long) =
-        SyncStatusAdapter(FakeSyncState(SyncState(lastEpisodeActionSyncTs = seconds, deviceId = "d")))
+        SyncStatusAdapter(FakeRecord(), FakeSyncState(SyncState(lastEpisodeActionSyncTs = seconds, deviceId = "d")))
 
     @Test
     fun `the server cursor is read as seconds, not milliseconds`() = runTest {
         // The real value observed on the device, which must land in 2026 and not in 1970.
-        val lastSync = adapterFor(1_785_703_652).observeLastSyncAt().first()
+        val lastSync = adapterFor(1_785_703_652).observe().first().succeededAt
 
         assertEquals(Instant.parse("2026-08-02T20:47:32Z"), lastSync)
     }
 
     @Test
+    fun `a recorded sync counts more than the time of the server`() = runTest {
+        val recorded = LastSync(Instant.parse("2026-12-25T08:00:00Z"), SyncProblem.FAILED)
+        val state = FakeSyncState(SyncState(lastEpisodeActionSyncTs = 1_785_703_652, deviceId = "d"))
+
+        assertEquals(recorded, SyncStatusAdapter(FakeRecord(recorded), state).observe().first())
+    }
+
+    @Test
     fun `a pass that has never run reports never, rather than the epoch`() = runTest {
-        assertNull(adapterFor(0).observeLastSyncAt().first())
+        assertNull(adapterFor(0).observe().first().succeededAt)
     }
 }

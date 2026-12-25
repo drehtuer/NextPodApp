@@ -14,7 +14,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.SyncProblem
 import net.drehtuer.nextpod.core.model.port.ArchiveContents
 import net.drehtuer.nextpod.core.model.port.ArchiveFailure
 import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
@@ -47,7 +49,7 @@ class SettingsViewModelTest {
     private val list = FakeListRepository()
     private val feeds = FakeFeedRepository()
     private val folder = MutableStateFlow(FolderUi())
-    private val lastSync = MutableStateFlow<Instant?>(null)
+    private val lastSync = MutableStateFlow(LastSync())
     private val now = Instant.parse("2026-08-02T12:00:00Z")
     private val clock = Clock.fixed(now, ZoneOffset.UTC)
     private val archive = FakeDatabaseArchive()
@@ -250,11 +252,12 @@ class SettingsViewModelTest {
         }
     }
 
-    private fun NextcloudUi.summary() = syncSummary(lastSyncAt, outboxDepth, now)
+    private fun NextcloudUi.summary() = syncSummary(lastSync, outboxDepth, now)
 
     @Test
     fun `the last sync line distinguishes nothing-to-do from things-stuck`() {
-        val connected = NextcloudUi(instanceUrl = "https://cloud.example.org", lastSyncAt = now.minusSeconds(600))
+        val connected =
+            NextcloudUi(instanceUrl = "https://cloud.example.org", lastSync = LastSync(now.minusSeconds(600)))
 
         assertEquals(SyncSummary("Synced 10 min ago", "Everything has been sent"), connected.summary())
         assertEquals(
@@ -263,7 +266,27 @@ class SettingsViewModelTest {
         )
         assertEquals("3 decisions still to send", connected.copy(outboxDepth = 3).summary().title)
         assertEquals(SyncSummary("Never synced", null), NextcloudUi().summary())
+        assertEquals(
+            SyncSummary("Nextcloud rejected the login", "1 decision still to send · Last synced 10 min ago"),
+            connected
+                .copy(lastSync = connected.lastSync.copy(problem = SyncProblem.LOGIN_REJECTED), outboxDepth = 1)
+                .summary(),
+        )
+        assertEquals(
+            SyncSummary("The last sync failed", "Never synced"),
+            NextcloudUi(lastSync = LastSync(problem = SyncProblem.FAILED)).summary(),
+        )
         assertEquals("Never synced", NextcloudUi(outboxDepth = 2).summary().detail)
+    }
+
+    @Test
+    fun `an open screen follows a sync that finishes meanwhile`() = runTest {
+        viewModel().state.test {
+            assertEquals(LastSync(), awaitItem().nextcloud.lastSync)
+
+            lastSync.value = LastSync(succeededAt = now)
+            assertEquals(now, awaitItem().nextcloud.lastSync.succeededAt)
+        }
     }
 
     @Test

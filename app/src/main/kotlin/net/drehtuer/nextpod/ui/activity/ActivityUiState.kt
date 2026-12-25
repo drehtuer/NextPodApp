@@ -3,6 +3,7 @@
 package net.drehtuer.nextpod.ui.activity
 
 import java.time.Instant
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.feature.episodes.EpisodeUi
 import net.drehtuer.nextpod.feature.episodes.QueueStatus
@@ -60,7 +61,7 @@ data class ActionUi(
  *   tap should say so instead of timing out (`UI.adoc` §12.10).
  */
 data class SyncUi(
-    val lastSyncAt: Instant? = null,
+    val lastSync: LastSync = LastSync(),
     val outboxDepth: Int = 0,
     val canSyncNow: Boolean = true,
     val blockedReason: BlockedReason? = null,

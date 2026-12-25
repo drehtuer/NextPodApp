@@ -117,6 +117,8 @@ private fun GpodderFailure.reason(): String = when (this) {
 /** The [reason] of a failure that may not be a [GpodderException] at all — `null` when it is not one. */
 private fun Throwable.reasonOrNull(): String? = (this as? GpodderException)?.failure?.reason()
 
+private fun Throwable.loginRejected(): Boolean = (this as? GpodderException)?.failure == GpodderFailure.UNAUTHORIZED
+
 /** An untyped failure is assumed transient, which is what this class assumed about everything before. */
 private fun Throwable.retryable(): Boolean = (this as? GpodderException)?.failure?.retryable ?: true
 
@@ -225,7 +227,7 @@ class SyncOrchestrator(
     } catch (gpodder: GpodderException) {
         record(message = gpodder.plainMessage(), failure = gpodder)
         val why = gpodder.message ?: "GPodder request failed"
-        if (gpodder.failure.retryable) SyncOutcome.Retry(why) else SyncOutcome.Failure(why)
+        if (gpodder.failure.retryable) SyncOutcome.Retry(why) else SyncOutcome.Failure(why, gpodder.loginRejected())
     } catch (network: IOException) {
         record(
             message = "Sync with Nextcloud failed: the server could not be reached.",
@@ -265,7 +267,7 @@ class SyncOrchestrator(
         logRepository.record(
             NewLogEntry(
                 category =
-                if ((failure as? GpodderException)?.failure == GpodderFailure.UNAUTHORIZED) {
+                if (failure.loginRejected()) {
                     LogCategory.AUTH
                 } else {
                     LogCategory.SYNC
@@ -358,7 +360,7 @@ class SyncOrchestrator(
                 // The rows survive either way -- `syncedToServer` is still false. What differs is
                 // whether WorkManager should keep asking: a revoked app password will keep being
                 // revoked, and backing off against it just delays the log entry that explains it.
-                if (it.retryable()) SyncOutcome.Retry(why) else SyncOutcome.Failure(why)
+                if (it.retryable()) SyncOutcome.Retry(why) else SyncOutcome.Failure(why, it.loginRejected())
             }
         return PushResult(failure = outcome, accepted = accepted)
     }

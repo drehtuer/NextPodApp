@@ -8,12 +8,16 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.File
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import net.drehtuer.nextpod.core.model.LastSync
+import net.drehtuer.nextpod.core.model.SyncProblem
 import net.drehtuer.nextpod.core.model.port.DEFAULT_SYNC_INTERVAL_MINUTES
 import net.drehtuer.nextpod.core.model.port.NamingSettings
 import net.drehtuer.nextpod.core.model.port.NextcloudAccount
@@ -243,5 +247,46 @@ class DataStoreSettingsRepositoryTest {
         // The non-secret account is still observable — only the secret is unreadable.
         val account = NextcloudAccount("https://cloud.example.net", "author")
         assertEquals(account, repo.observeNextcloudAccount().first())
+    }
+
+    @Test
+    fun `a success clears a rejected login, even if it seems to be from the day before`() = runTest {
+        val repo = repository()
+        assertEquals(LastSync(), repo.observeLastSync().first())
+        repo.recordSyncSucceeded(MORNING)
+        repo.recordSyncProblem(SyncProblem.LOGIN_REJECTED)
+        assertEquals(LastSync(MORNING, SyncProblem.LOGIN_REJECTED), repo.observeLastSync().first())
+
+        val dayBefore = MORNING.minus(Duration.ofDays(1))
+        repo.recordSyncSucceeded(dayBefore)
+
+        assertEquals(LastSync(dayBefore, problem = null), repo.observeLastSync().first())
+    }
+
+    @Test
+    fun `another failure does not hide a rejected login`() = runTest {
+        val repo = repository()
+        repo.recordSyncProblem(SyncProblem.FAILED)
+        assertEquals(SyncProblem.FAILED, repo.observeLastSync().first().problem)
+
+        repo.recordSyncProblem(SyncProblem.LOGIN_REJECTED)
+        repo.recordSyncProblem(SyncProblem.FAILED)
+
+        assertEquals(SyncProblem.LOGIN_REJECTED, repo.observeLastSync().first().problem)
+    }
+
+    @Test
+    fun `another login starts without a record`() = runTest {
+        val repo = repository()
+        repo.recordSyncSucceeded(MORNING)
+        repo.recordSyncProblem(SyncProblem.LOGIN_REJECTED)
+
+        repo.setNextcloudCredentials(NextcloudCredentials("https://cloud.example.org", "robin", "app-password"))
+
+        assertEquals(LastSync(), repo.observeLastSync().first())
+    }
+
+    private companion object {
+        val MORNING: Instant = Instant.parse("2026-12-25T08:00:00Z")
     }
 }

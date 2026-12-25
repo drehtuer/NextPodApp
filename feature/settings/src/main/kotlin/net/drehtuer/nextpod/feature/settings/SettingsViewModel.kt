@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
-import net.drehtuer.nextpod.core.model.EpochTime
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.core.model.port.ArchiveFailure
 import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
@@ -78,7 +78,7 @@ class SettingsViewModel(
         combine(
             combine(
                 settingsRepository.observeNextcloudAccount(),
-                syncStatus.observeLastSyncAt(),
+                syncStatus.observe(),
                 counts.observeOutboxDepth(),
             ) { account, lastSync, depth ->
                 NextcloudUi(
@@ -87,7 +87,7 @@ class SettingsViewModel(
                     // The account carries no connection date; the last sync is the honest
                     // "this worked" signal, and the row says so rather than inventing one.
                     connectedAt = null,
-                    lastSyncAt = lastSync,
+                    lastSync = lastSync,
                     outboxDepth = depth,
                 )
             },
@@ -373,14 +373,10 @@ fun interface NamingSummary {
     fun render(settings: NamingSettings): String
 }
 
-/** When the last sync pass finished, for the *Last sync* row. `null` means "never". */
+/** How the last sync went. A flow, so that an open screen follows a sync that finishes meanwhile. */
 fun interface SyncStatus {
-    fun observeLastSyncAt(): Flow<java.time.Instant?>
+    fun observe(): Flow<LastSync>
 }
-
-/** Kept next to [SyncStatus] because it is the same conversion, done once. */
-internal fun lastSyncInstant(epochMillis: Long): java.time.Instant? =
-    EpochTime.ofMillisOrNull(epochMillis.takeIf { it > 0 })
 
 /** The three states a force push can actually send (`decisions/0023`, `0024`). */
 private val PUSHABLE_STATES =

@@ -4,6 +4,7 @@ package net.drehtuer.nextpod.feature.settings
 
 import java.time.Instant
 import kotlinx.coroutines.flow.Flow
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.port.BulkScope
 import net.drehtuer.nextpod.core.model.port.OlderThan
 import net.drehtuer.nextpod.core.model.port.SwipeAction
@@ -76,7 +77,7 @@ data class NextcloudUi(
     val instanceUrl: String? = null,
     val loginName: String? = null,
     val connectedAt: Instant? = null,
-    val lastSyncAt: Instant? = null,
+    val lastSync: LastSync = LastSync(),
     val outboxDepth: Int = 0,
 ) {
     val isConnected: Boolean get() = instanceUrl != null

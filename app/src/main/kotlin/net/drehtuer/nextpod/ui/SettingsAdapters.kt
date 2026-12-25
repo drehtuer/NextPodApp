@@ -7,17 +7,18 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import net.drehtuer.nextpod.core.download.DownloadFolderAccess
 import net.drehtuer.nextpod.core.download.DownloadFolderState
 import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.EpochTime
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.port.EpisodeLedgerRepository
 import net.drehtuer.nextpod.core.model.port.FeedRepository
 import net.drehtuer.nextpod.core.model.port.LedgerFilter
 import net.drehtuer.nextpod.core.model.port.LedgerFilterState
 import net.drehtuer.nextpod.core.model.port.LogRepository
+import net.drehtuer.nextpod.core.model.port.SyncRecordRepository
 import net.drehtuer.nextpod.core.model.port.SyncStateRepository
 import net.drehtuer.nextpod.feature.settings.FolderState
 import net.drehtuer.nextpod.feature.settings.FolderUi
@@ -73,27 +74,26 @@ constructor(
 }
 
 /**
- * When the last sync pass finished.
+ * How the last sync went.
  *
- * Reads the **server's** timestamp, which is what `SyncState` persists (CLAUDE.md §11: never compute
- * it from local device time). `0` means no pass has ever completed, and renders as *never* rather
- * than as 1970.
- *
- * **`ofServerSeconds`, not `ofMillis`.** `lastEpisodeActionSyncTs` is Unix **seconds** verbatim from
- * the server — the one value in the whole app that is not epoch millis (architecture §4). Reading it
- * as millis put the last sync 20,647 days in the past, and S4 duly reported *"20647 d ago"* on the
- * Pixel 5 while the pass had in fact just succeeded. That is precisely the mix-up `docs/decisions/
- * 0016` gave `EpochTime` two differently-named functions to prevent, and it still shipped, so the
- * unit is now pinned by a test rather than by the reader noticing.
+ * Versions before 0.9.0 did not record it. Until the first sync after the update, the time comes from
+ * [SyncState][net.drehtuer.nextpod.core.model.SyncState] instead, which is Nextcloud's clock, so that the app
+ * does not claim that it never synced. That value is Unix **seconds**, unlike every other one in the app; read
+ * as milliseconds it once showed "20647 d ago" on a phone (`decisions/0016`).
  */
 @Singleton
 class SyncStatusAdapter
 @Inject
-constructor(private val syncStateRepository: SyncStateRepository) : SyncStatus {
-    override fun observeLastSyncAt(): Flow<Instant?> = flow {
-        val seconds = syncStateRepository.get().lastEpisodeActionSyncTs
-        emit(seconds.takeIf { it > 0 }?.let(EpochTime::ofServerSeconds))
+constructor(
+    private val syncRecord: SyncRecordRepository,
+    private val syncStateRepository: SyncStateRepository,
+) : SyncStatus {
+    override fun observe(): Flow<LastSync> = syncRecord.observeLastSync().map { last ->
+        if (last.succeededAt != null) last else last.copy(succeededAt = serverTime())
     }
+
+    private suspend fun serverTime(): Instant? =
+        syncStateRepository.get().lastEpisodeActionSyncTs.takeIf { it > 0 }?.let(EpochTime::ofServerSeconds)
 }
 
 /**

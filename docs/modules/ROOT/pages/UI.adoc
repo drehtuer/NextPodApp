@@ -554,7 +554,9 @@ credentials. The _ledger is kept_, so nothing will be re-downloaded after reconn
 configured.
 * *The last sync* -- _Synced 10 min ago / Everything has been sent_ with a green cloud, or _3 decisions still to
 send / Last synced 10 min ago_ with a clock (`syncedToServer = false` count); tapping opens S7, which says the
-same.
+same. After a failed sync the first line is _Nextcloud rejected the login_ or _The last sync failed_ with a red icon, and
+the time below it is that of the last success. Both come from the outcome that each sync stores with the phone's clock
+(`SyncRecordRepository`), so an open screen follows a sync that finishes meanwhile.
 * *Apply Nextcloud's state here* / *Send this device's state to Nextcloud* (`decisions/0025`)
 -- the two directional passes, under the last sync because that row already answers "when did this
 happen". Both are absent until an account is connected, both go dead while either runs, and both
@@ -2013,7 +2015,7 @@ data class SettingsUiState(
     val archiveBusy: Boolean,               // a zip is being written or read; both backup rows dead
 )
 
-data class NextcloudUi(val instanceUrl: String?, val loginName: String?, val connectedAt: Instant?, val lastSyncAt: Instant?, val outboxDepth: Int)
+data class NextcloudUi(val instanceUrl: String?, val loginName: String?, val connectedAt: Instant?, val lastSync: LastSync, val outboxDepth: Int)
 data class FolderUi(val label: String?, val state: FolderState)   // DownloadFolderAccess.State
 
 sealed interface SettingsEvent {
@@ -2152,7 +2154,7 @@ data class ActivityUiState(
     val history: List<ActionUi>,            // last ~50 decisions, newest first (issue #90)
 )
 
-data class SyncUi(val lastSyncAt: Instant?, val outboxDepth: Int, val canSyncNow: Boolean, val blockedReason: BlockedReason?)
+data class SyncUi(val lastSync: LastSync, val outboxDepth: Int, val canSyncNow: Boolean, val blockedReason: BlockedReason?)
 data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)  // from DownloadWork.waiting
 data class DeliveredUi(                                 // title and artwork are null once the podcast is unfollowed
     val fileName: String, val feedTitle: String?, val episodeKey: String, val feedUrl: String,

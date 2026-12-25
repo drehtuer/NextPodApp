@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
 import net.drehtuer.nextpod.core.model.EpochTime
 import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
 import net.drehtuer.nextpod.core.model.port.EpisodeListItem
@@ -103,7 +104,7 @@ class ActivityViewModel(
             folderStatus.observe(),
             connectivityMonitor.observe(),
             combine(
-                syncStatus.observeLastSyncAt(),
+                syncStatus.observe(),
                 listRepository.observeUnsyncedCount(),
                 settingsRepository.observeNextcloudAccount(),
                 ::Triple,
@@ -146,7 +147,7 @@ class ActivityViewModel(
             queueStatus = queueStatusFor(folder, rows),
             sync =
             SyncUi(
-                lastSyncAt = lastSyncAt,
+                lastSync = lastSync,
                 outboxDepth = outboxDepth,
                 canSyncNow = online && configured,
                 blockedReason =
@@ -248,7 +249,7 @@ class ActivityViewModel(
         val work: DownloadWork,
         val folder: FolderState,
         val online: Boolean,
-        val lastSyncAt: java.time.Instant?,
+        val lastSync: LastSync,
         val outboxDepth: Int,
         val configured: Boolean,
     )

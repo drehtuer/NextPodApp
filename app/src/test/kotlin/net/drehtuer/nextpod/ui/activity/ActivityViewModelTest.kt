@@ -21,6 +21,7 @@ import kotlinx.coroutines.test.setMain
 import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
 import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.core.model.port.BulkScope
 import net.drehtuer.nextpod.core.model.port.Connectivity
@@ -86,6 +87,7 @@ class ActivityViewModelTest {
     private val scheduler = RecordingActivityScheduler()
     private val clock = Clock.fixed(Instant.parse("2026-08-09T12:00:00Z"), ZoneOffset.UTC)
     private val connectivity = MutableStateFlow(Connectivity(online = true, metered = false))
+    private val lastSync = MutableStateFlow(LastSync())
     private var syncRequests = 0
 
     /** Held rather than built inline, so a decision withdrawn on this screen is observable (#90). */
@@ -105,7 +107,7 @@ class ActivityViewModelTest {
                 },
                 folderStatus = { folder },
                 workMonitor = { work },
-                syncStatus = { MutableStateFlow(null) },
+                syncStatus = { lastSync },
                 scheduler = scheduler,
                 triageWriter = TriageWriter(triageLedger, clock, {}),
                 syncNow = { syncRequests++ },
@@ -116,6 +118,18 @@ class ActivityViewModelTest {
             )
         backgroundScope.launch { vm.state.collect { } }
         return vm
+    }
+
+    @Test
+    fun `an open screen follows a sync that finishes meanwhile`() = runTest {
+        val viewModel = viewModel()
+        runCurrent()
+        assertEquals(LastSync(), viewModel.state.value.sync.lastSync)
+
+        lastSync.value = LastSync(succeededAt = clock.instant())
+        runCurrent()
+
+        assertEquals(clock.instant(), viewModel.state.value.sync.lastSync.succeededAt)
     }
 
     private fun episode(key: String) = Episode(

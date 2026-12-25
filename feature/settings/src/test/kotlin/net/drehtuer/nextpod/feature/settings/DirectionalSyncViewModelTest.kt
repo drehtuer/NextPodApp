@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.core.model.port.NextcloudCredentials
 import org.junit.After
@@ -60,7 +61,7 @@ class DirectionalSyncViewModelTest {
         folderStatus = { MutableStateFlow(FolderUi()) },
         counts = FakeCounts(),
         namingSummary = { "" },
-        syncStatus = { MutableStateFlow(null) },
+        syncStatus = { MutableStateFlow(LastSync()) },
         archive = FakeDatabaseArchive(),
         syncTrigger = RecordingSyncTrigger(),
         directionalSync = directionalSync,

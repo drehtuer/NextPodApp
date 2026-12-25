@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import java.time.Instant
+import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.port.BulkScope
 import net.drehtuer.nextpod.core.model.port.BulkScopeKind
 import net.drehtuer.nextpod.core.model.port.OlderThan
@@ -79,7 +80,7 @@ class SettingsScreensTest {
                 NextcloudUi(
                     instanceUrl = "https://cloud.example.org",
                     loginName = "author",
-                    lastSyncAt = now.minusSeconds(600),
+                    lastSync = LastSync(now.minusSeconds(600)),
                     outboxDepth = 3,
                 ),
                 version = "0.1.0",

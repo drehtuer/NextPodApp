@@ -31,8 +31,8 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 ## 5. State of sync
 
-- [ ] 5.1 Store the outcome of each sync with the phone's time in the settings, and let it be observed; verify with tests for success, rejected login and other failures, and that a success clears a rejected login even if the phone's clock and Nextcloud's differ by a day
-- [ ] 5.2 Show the time of the last sync from it in the settings and the activity screen; verify with a test that an open screen updates after a sync
+- [x] 5.1 Store the outcome of each sync with the phone's time in the settings, and let it be observed; verify with tests for success, rejected login and other failures, and that a success clears a rejected login even if the phone's clock and Nextcloud's differ by a day
+- [x] 5.2 Show the time of the last sync from it in the settings and the activity screen; verify with a test that an open screen updates after a sync
 
 ## 6. Inbox
 

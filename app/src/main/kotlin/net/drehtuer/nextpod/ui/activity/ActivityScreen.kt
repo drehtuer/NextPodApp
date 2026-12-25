@@ -108,9 +108,11 @@ private fun SyncCard(sync: SyncUi, now: Instant, onEvent: (ActivityEvent) -> Uni
 @Composable
 private fun SyncIcon(sync: SyncUi) {
     val colors = LocalSyncColors.current
-    val allSent = sync.lastSyncAt != null && sync.outboxDepth == 0
+    val allSent = sync.lastSync.succeededAt != null && sync.outboxDepth == 0
     when {
         sync.blockedReason != null -> NextPodIcon(NextPodIcons.Offline, null, tint = colors.offline)
+        sync.lastSync.problem != null ->
+            NextPodIcon(NextPodIcons.SyncFailed, null, tint = MaterialTheme.colorScheme.error)
         allSent -> NextPodIcon(NextPodIcons.HandledRemotely, null, tint = colors.ok)
         else -> NextPodIcon(NextPodIcons.Waiting, null, tint = colors.offline)
     }
@@ -118,7 +120,7 @@ private fun SyncIcon(sync: SyncUi) {
 
 /** The settings say the same. Here the reason comes first when a sync is not possible at all. */
 internal fun SyncUi.summary(now: Instant): SyncSummary {
-    val summary = syncSummary(lastSyncAt, outboxDepth, now)
+    val summary = syncSummary(lastSync, outboxDepth, now)
     val blocked =
         when (blockedReason) {
             BlockedReason.OFFLINE -> "No network connection"
