@@ -74,6 +74,10 @@ that downloads without being asked is still forbidden, and there is still no glo
 everything" anywhere. The original instinct -- that a "download all visible" button usually looks
 more helpful than it is -- is still worth applying to anything new; the author has weighed it for
 these two cases specifically.
+ ** *Amended 2026-12-24 (`decisions/0034`): a selection in the inbox may span podcasts.* Episodes
+ticked there can be downloaded together, after a confirmation naming the count. The inbox (0.9.0)
+has no _Select all_ and no _Download all_, because either would be the global download that stays
+forbidden. Do not add one.
 
 === Context you should know
 
@@ -170,8 +174,9 @@ don't quietly hand-roll one.
 | own bitmap cache, own async image loading
 
 | Icons
-| Lucide's Compose artifact; `UI.adoc` §18 is the allow-list
-| hand-converted ``VectorDrawable``s kept in step by hand
+| Material Symbols Rounded, as Google's own vector drawables in `:core:ui` (`decisions/0035`). Lucide's
+artifact until the redesign has replaced it; `UI.adoc` §18 is the allow-list
+| drawables converted or redrawn by hand, `material-icons-extended`
 
 | Date/time
 | `java.time` (free at `minSdk 33`), `Long` epoch millis in storage, converted only via `EpochTime` (`architecture.adoc` §5)

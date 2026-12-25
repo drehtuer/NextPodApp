@@ -1,0 +1,41 @@
+= 0034 -- Ticked episodes can be downloaded from the inbox
+// SPDX-License-Identifier: GPL-3.0-or-later
+:idprefix:
+:idseparator: -
+
+*Status:* Accepted (2026-12-24). Amends 0014, which limited a bulk download to one podcast. Takes effect
+with the inbox in version 0.9.0.
+
+== Context
+
+The redesign adds an inbox: one list of the undecided episodes of all podcasts, which becomes the start
+screen. Its episodes can be ticked, as in a podcast. Decision 0014 allows downloading a selection, but only
+within one podcast, because it wanted no way to download everything at once.
+
+In the inbox, that limit would leave a selection that can only be marked as played. Someone who ticks three
+episodes of three podcasts would have to open each podcast to download them.
+
+== Decision
+
+The rule of 0014 stays: nothing is downloaded that the author did not ask for. What changes is the scope of a
+selection.
+
+* Episodes ticked in the inbox can be downloaded together, also when they belong to different podcasts.
+* The app asks first. The dialog names the number of episodes, their podcasts and, if every length is known,
+the estimated size. It warns when that exceeds the free space, but does not block.
+* Episodes that were handled elsewhere while the dialog was open are left out.
+* *The inbox has neither "Select all" nor "Download all".* Either would be the global download that 0014 rules
+out: every episode has to be ticked by hand.
+* Inside a podcast nothing changes. Both actions stay there.
+
+Rejected: allowing only "Mark as played" for a selection in the inbox. It is the safer choice, but makes the
+main screen worse at the app's main job. Also rejected: "Select all" with a confirmation, because one tap too
+many could then queue thousands of episodes.
+
+== Consequences
+
+* CLAUDE.md §1 and the README name the inbox as the second place for a selection.
+* A sync, a feed refresh or opening the inbox still downloads nothing. `NoAutoDownloadInvariantTest` stays as
+strict as it is.
+* Each download is still queued, shown and cancelled on its own.
+* A later "Select all" in the inbox, however it is worded, needs a new decision.

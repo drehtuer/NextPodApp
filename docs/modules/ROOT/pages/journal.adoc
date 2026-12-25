@@ -7226,3 +7226,13 @@ stopped it. A step marked "Author" needs a question first, not a start.
 * The approved release notes were in the session's scratch folder, which was empty after a restart. They were recovered from
 the transcript. A text that waits for approval belongs in a place that survives.
 * `rename-to-nextpod` is archived. Its specs `app-identity` and `database-backup` are the first main specs of the project.
+
+== 2026-12-25 (later still) — Redesign, group 1: the rules
+
+The two decisions behind the redesign (OpenSpec change `redesign-ui`) are recorded before any code changes: `decisions/0034`
+on downloading ticked episodes from the inbox, `decisions/0035` on Cloudsync and Material Symbols. CLAUDE.md §1 and §3 and
+the README follow them.
+
+* CLAUDE.md §3 ruled out hand-converted drawables, which the plan seemed to contradict. Google publishes the symbols as
+Android drawables, so nothing is converted; the row now says what is really unwanted.
+* `UI.adoc` still describes the old look on purpose. Each part changes together with its code.

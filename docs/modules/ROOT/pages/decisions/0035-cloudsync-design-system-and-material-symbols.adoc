@@ -1,0 +1,43 @@
+= 0035 -- The look follows Cloudsync, with Material Symbols
+// SPDX-License-Identifier: GPL-3.0-or-later
+:idprefix:
+:idseparator: -
+
+*Status:* Accepted (2026-12-24). Replaces the look and the icons of `UI.adoc` §§16--18, step by step until
+version 0.9.0.
+
+== Context
+
+The author's Next apps share a design system called Cloudsync. NextPod still has the look of Podsilo: red on
+warm paper, square corners and Lucide icons, which come from the artifact `com.composables:icons-lucide-android`.
+Cloudsync uses Material Symbols Rounded.
+
+== Decision
+
+* *Colours, type, shapes and spacing come from Cloudsync*, with one fixed set for light and one for dark.
+Colours are not taken from the wallpaper. Every Material colour role is set, so that none falls back to
+Material's default.
+* *Icons are Material Symbols Rounded*, weight 400, 24 dp, by Google
+(https://github.com/google/material-design-icons), under the *Apache License 2.0*, which is compatible with
+GPL-3.0-or-later.
+* The icons are vector drawables in `:core:ui`, behind the existing icon object. Screens name a meaning, not a
+glyph. The files are Google's own Android versions and are not converted or redrawn. Only the icons in use are
+added.
+* The Lucide artifact and `assets/icons` go. No dependency is added.
+
+Rejected:
+
+* *`material-icons-extended`.* It would be a library, as CLAUDE.md §3 prefers, but Google no longer recommends
+it, and it has the older Material Icons, not the Symbols.
+* *Keeping Lucide.* NextPod would be the only Next app with other icons.
+* *Wallpaper colours.* The colours for sync and downloads have a meaning, and their contrast could no longer be
+tested.
+
+== Consequences
+
+* CLAUDE.md §3 names Material Symbols. It used to rule out drawables that are converted by hand and kept in step
+by hand. These are neither: a file is copied once and changes only when the author wants another icon.
+* `third-party.adoc` names the icons and their licence as soon as they are in the app, and Lucide until it is
+gone.
+* `UI.adoc` describes the old look until the change to each part lands.
+* The mark is NextPod's own and not part of Cloudsync or of Material Symbols.
