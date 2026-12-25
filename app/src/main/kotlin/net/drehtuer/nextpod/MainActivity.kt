@@ -6,14 +6,19 @@ import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +36,7 @@ import net.drehtuer.nextpod.ui.EpisodeViewModelFactory
 import net.drehtuer.nextpod.ui.HostActions
 import net.drehtuer.nextpod.ui.NextPodNavHost
 import net.drehtuer.nextpod.ui.theme.NextPodTheme
+import net.drehtuer.nextpod.ui.theme.isDark
 
 /** What the export is written as, and the first filter the restore picker offers. */
 private const val ZIP_MIME = "application/zip"
@@ -96,6 +102,7 @@ class MainActivity : ComponentActivity() {
                 .observeTheme()
                 .collectAsState(initial = ThemePreference.SYSTEM)
             val scope = rememberCoroutineScope()
+            MatchSystemBars(dark = preference.isDark())
 
             // OpenDocumentTree, and the grant is taken immediately: a persistable permission not
             // taken at the moment of the result is simply lost (CLAUDE.md §11).
@@ -142,6 +149,18 @@ class MainActivity : ComponentActivity() {
                     ),
                 )
             }
+        }
+    }
+
+    /**
+     * The icons of the status bar follow the app's theme and not the phone's, because the setting can
+     * differ from it. Without this they are white in the light theme too, and cannot be seen.
+     */
+    @Composable
+    private fun MatchSystemBars(dark: Boolean) {
+        LaunchedEffect(dark) {
+            val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+            enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
         }
     }
 

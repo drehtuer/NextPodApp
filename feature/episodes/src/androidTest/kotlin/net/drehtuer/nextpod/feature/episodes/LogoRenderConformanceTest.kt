@@ -35,7 +35,7 @@ import org.junit.runner.RunWith
  * be invisible here. This asserts against real pixels.
  *
  * It also writes each render to the test app's external files dir, so the results can be looked at
- * rather than only asserted — the "does 24 dp read?" question is a judgement no assertion makes.
+ * rather than only asserted.
  */
 @RunWith(AndroidJUnit4::class)
 class LogoRenderConformanceTest {
@@ -81,16 +81,13 @@ class LogoRenderConformanceTest {
                 colours += bitmap.getPixel(x, y)
             }
         }
-        // Bars, vessel and ground — three at the very least, and antialiasing adds more. A blank
+        // Tile, headphones and arrow — three at the very least, and antialiasing adds more. A blank
         // box has one.
         assertTrue("the mark drew $colours distinct colours; it is not a figure", colours.size >= 3)
     }
 
     @Test
-    fun theAppBarMarkIsActuallyDrawnAtTwentyFourDp() {
-        // `UI.adoc` §C1's 16 dp floor exists because below it the bars stop separating. 24 dp is
-        // the app-bar size (§4.1) and the smallest the mark is ever drawn in this app, so it is the
-        // one worth photographing on real hardware.
+    fun theAppBarMarkIsActuallyDrawn() {
         s1(PodcastListUiState(content = PodcastListUiState.Content.Feeds(emptyList())))
 
         assertMarkActuallyDrew("s1-appbar-mark-light")
@@ -98,9 +95,6 @@ class LogoRenderConformanceTest {
 
     @Test
     fun theAppBarMarkIsDrawnOnADarkSurfaceToo() {
-        // §1: on ink the whole mark is white. The two-colour build's vessel would be invisible here,
-        // so this is the assertion that the luminance switch in `NextPodMark` picked the other
-        // drawable — on a real canvas, where "invisible" is a pixel fact rather than a code path.
         s1(PodcastListUiState(content = PodcastListUiState.Content.Feeds(emptyList())), dark = true)
 
         assertMarkActuallyDrew("s1-appbar-mark-dark")

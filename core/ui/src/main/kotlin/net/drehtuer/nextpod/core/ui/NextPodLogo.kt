@@ -12,14 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 // The brand mark and its lockups (`UI.adoc` Part C).
@@ -30,8 +28,8 @@ import androidx.compose.ui.unit.sp
 // the allow-list would invite call sites to use the logo as a glyph, which is how a brand becomes
 // noise. Beside it, not inside it — that is the whole reason this is a separate file.
 
-/** S1's app bar (`UI.adoc` §C4.1). 24 dp beside the title, which stays live type. */
-val MarkSizeAppBar = 24.dp
+/** S1's app bar (`UI.adoc` §C4.1), beside the title, which stays live type. */
+val MarkSizeAppBar = 28.dp
 
 /** The About row's horizontal lockup (`UI.adoc` §C4.3). */
 val MarkSizeLockupHorizontal = 36.dp
@@ -39,8 +37,8 @@ val MarkSizeLockupHorizontal = 36.dp
 /** S1's not-configured empty state (`UI.adoc` §C4.2) — the one large, unhurried appearance. */
 val MarkSizeLockupStacked = 56.dp
 
-/** Mark to wordmark — 8 dp in both lockups and in S1's app bar (`UI.adoc` §C4.1). */
-val LogoGap = 8.dp
+/** Mark to wordmark — 12 dp in both lockups and in S1's app bar (`UI.adoc` §C4.1). */
+val LogoGap = 12.dp
 
 /**
  * How a test finds the mark.
@@ -61,7 +59,7 @@ const val NEXTPOD_MARK_TEST_TAG = "nextpod-mark"
  */
 private const val WORDMARK_RATIO = 0.58f
 
-/** Below this the three bars stop separating (`UI.adoc` §C1) — use nothing rather than less. */
+/** Below this the arrow and the headphones run together (`UI.adoc` §C1) — use nothing rather than less. */
 private const val MIN_MARK_DP = 16
 
 /**
@@ -73,22 +71,15 @@ private const val MIN_MARK_DP = 16
  */
 internal fun requireLegibleMarkSize(size: Dp) {
     require(size.value >= MIN_MARK_DP) {
-        "The mark has a ${MIN_MARK_DP}dp floor (UI.adoc §C1); below it the bars stop separating. Got $size"
+        "The mark has a ${MIN_MARK_DP}dp floor (UI.adoc §C1); below it the figure runs together. Got $size"
     }
 }
 
 /**
  * The mark alone, at [size].
  *
- * **Which of the two drawables is right depends on the ground, not on the system.** The two-colour
- * mark's vessel is ink `#201E1D`, invisible against the dark scheme's `#14110F` surface; on ink and
- * on the accent field `UI.adoc` §C1 says the whole mark is white. So this picks by the *theme's*
- * surface luminance rather than by a `drawable-night` qualifier: the theme is a user preference in
- * DataStore (`UI.adoc` §12.7) and can disagree with the device's night mode, and a qualifier
- * would then paint a white mark onto a light surface.
- *
- * Neither drawable is tinted — tinting the two-colour one flattens the bars into the vessel and
- * destroys the figure (`UI.adoc` §C6).
+ * The mark is a tile with its own ground, so one drawable serves both themes, and it is never tinted
+ * (`UI.adoc` §C6).
  *
  * @param contentDescription `null` at every placement in this app, because the wordmark is beside it
  *   in all of them — in the app bar as the title, in a lockup as live type. Announcing both makes
@@ -97,15 +88,12 @@ internal fun requireLegibleMarkSize(size: Dp) {
 @Composable
 fun NextPodMark(modifier: Modifier = Modifier, size: Dp = MarkSizeAppBar, contentDescription: String? = null) {
     requireLegibleMarkSize(size)
-    val onDarkGround = MaterialTheme.colorScheme.surface.luminance() < DARK_GROUND_LUMINANCE
     Image(
-        painter = painterResource(if (onDarkGround) R.drawable.ic_nextpod_mark_inverse else R.drawable.ic_nextpod_mark),
+        painter = painterResource(R.drawable.ic_nextpod_mark),
         contentDescription = contentDescription,
         modifier = modifier.size(size).testTag(NEXTPOD_MARK_TEST_TAG),
     )
 }
-
-private const val DARK_GROUND_LUMINANCE = 0.5f
 
 /** Which way a [NextPodLockup] stacks. Both are flush left; neither is ever centred. */
 enum class LockupOrientation {
@@ -121,14 +109,8 @@ enum class LockupOrientation {
  *
  * **The wordmark is set as type, never imported as art.** `UI.adoc` §C4.1 already requires this
  * of the app bar, for a reason that applies just as well to both lockups: a title has to scale with
- * the user's font setting, and a drawable will not. Two further reasons decided it here — a
- * `VectorDrawable` cannot hold text at all, so the exported lockup SVGs could only ship as art if
- * their `<text>` were outlined first, which needs the Archivo font this repo does not carry; and
- * type follows the theme's `onSurface`, where baked-in ink would go invisible in the dark scheme.
- *
- * Consequence to be honest about: **in-app the wordmark is the platform font, not Archivo.** The
- * exported SVGs remain the reference for anything leaving the app — a store listing, the README —
- * where §2's "outline the wordmark first" still applies.
+ * the user's font setting, and a drawable will not. A `VectorDrawable` cannot hold text either, and
+ * type follows the theme's `onSurface`.
  */
 @Composable
 fun NextPodLockup(
@@ -168,11 +150,10 @@ fun NextPodLockup(
 }
 
 /**
- * `NextPod` — heavy, tight, flush left (`UI.adoc` §C2), and never centred.
+ * The name, in the weight of a title (`UI.adoc` §C2).
  *
- * Written like the name everywhere else, as in the other Next apps. The size is in `sp` and
- * therefore grows with the user's font setting, which is the point: this is the product's name being
- * said, not a picture of it.
+ * The size is in `sp` and therefore grows with the user's font setting, which is the point: this is
+ * the product's name being said, not a picture of it.
  */
 @Composable
 private fun Wordmark(markSize: Dp) {
@@ -185,8 +166,7 @@ private fun Wordmark(markSize: Dp) {
             // while the size varies with the mark, it either clips the descender or leaves a
             // gap the lockup did not ask for. Unspecified defers to the font's natural metrics.
             lineHeight = TextUnit.Unspecified,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.04).em,
+            fontWeight = FontWeight.Medium,
         ),
         color = MaterialTheme.colorScheme.onSurface,
     )

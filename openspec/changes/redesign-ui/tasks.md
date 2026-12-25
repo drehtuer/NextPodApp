@@ -16,9 +16,9 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 ## 3. Mark
 
-- [ ] 3.1 Draw mark A as SVG sources in `assets/logos`: icon, one colour, notification and the two lockups; verify by looking at them at 24, 48 and 108 px on light and dark
-- [ ] 3.2 Replace the launcher icon with its themed layer, the notification icon and the marks in `:core:ui`; verify that the foreground stays within the central 66 dp, and that the legibility and notification tests pass on the emulator
-- [ ] 3.3 Rewrite part C of `UI.adoc` for the new mark and check the logo in the README; verify that `git grep -i silo` finds no description of the old mark outside the journal and older records
+- [x] 3.1 Draw mark A as SVG sources in `assets/logos`: icon, one colour, notification and the two lockups; verify by looking at them at 24, 48 and 108 px on light and dark
+- [x] 3.2 Replace the launcher icon with its themed layer, the notification icon and the marks in `:core:ui`; verify that the foreground stays within the central 66 dp, and that the legibility and notification tests pass on the emulator
+- [x] 3.3 Rewrite part C of `UI.adoc` for the new mark and check the logo in the README; verify that `git grep -i silo` finds no description of the old mark outside the journal and older records
 
 ## 4. Shared components and existing screens
 

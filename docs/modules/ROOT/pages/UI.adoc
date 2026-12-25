@@ -1490,9 +1490,17 @@ row here first.
 | `done_all`
 | the action, the swipe, and the state
 
+| `Downloaded`
+| `check_circle`
+| the state after a download
+
+| `DownloadAgain` / `Retry`
+| `replay` / `refresh`
+| once more after a success, or after a failure
+
 | `Check`
 | `check`
-| something done
+| the selected chip, a finished step
 
 | `AllDone`
 | `task_alt`
@@ -1510,6 +1518,10 @@ row here first.
 | `check_box` / `check_box_outline_blank`
 | selecting
 
+| `SelectAll`
+| `select_all`
+| everything the filter of a podcast shows
+
 | `Warning`
 | `warning`
 | downloads are paused, or will not fit
@@ -1517,6 +1529,10 @@ row here first.
 | `InputError`
 | `error`
 | something failed, or input that has to be corrected
+
+| `SyncFailed`
+| `sync_problem`
+| a feed that did not respond, a login that was refused
 
 | `Syncing`
 | `sync`
@@ -1546,9 +1562,17 @@ row here first.
 | `open_in_browser`
 | the episode's page
 
-| `NoEnclosure`
-| `music_off`
-| an episode without audio
+| `LeavesApp`
+| `open_in_new`
+| at the end of a row that opens another app
+
+| `Feed`
+| `rss_feed`
+| entries of the error log about a feed
+
+| `Audio` / `NoEnclosure`
+| `headphones` / `music_off`
+| an episode with audio in the preview of file names, and one without
 |===
 
 Distinctions that make the UI lie if they are mixed up:
@@ -2591,253 +2615,156 @@ no drawable, because a `VectorDrawable` cannot hold text. Where the mark appears
 
 = Part C -- the brand mark
 
-Part A §18 governs *icons*. This part governs the *brand mark*, which
-is not an icon: it is never used to mean an action, never appears in a row, and has exactly the
-placements listed in §C4.
+Part A §18 governs *icons*. This part governs the *brand mark*, which is not an icon: it never means an action, never
+appears in a row, and has only the placements listed in §C4.
 
 Sections in this part are numbered *§C1--§C6*; a bare `§n` without the letter refers to Part A.
-
-The mark has been seen on a device (Pixel 10a, Android 17), and the two questions that could only be
-answered by eye are now regression tests rather than a memory of having looked.
-`MarkLegibilityConformanceTest` (`:core:ui`, instrumented) rasterises each build on the device's real
-canvas and counts opaque/transparent alternations down the mark's centre line -- separation _is_ the
-figure -- and it holds at 24 dp and at §C1's 16 dp floor.
-`NotificationIconConformanceTest` (`:core:download`, instrumented) reduces the icon to what the
-system keeps, alpha only, and asserts both that the figure still alternates and that the outer margin
-is empty. The luminance switch in §C6 was verified live in exactly the case a resource qualifier gets
-wrong: phone in dark mode with the app's own theme set to Light, S1 and S4 correctly showed the
-_two-colour_ mark.
 
 '''
 
 == C1. The mark
 
-Red bars falling into an open black vessel. It reads as a signal being caught and stored -- the app's
-whole job in one figure.
+Headphones with a download arrow between the ear cups. That is what the app does: it fetches what another app plays.
 
-*Settled 2026-08-08: the mark is the _silo_ build* -- a tall, silo-proportioned vessel with two bars
-still falling and one band already stored. It was chosen over the _catch_ build (a wide tray with
-three falling bars, emphasising the catching) because the app was called Podsilo and the name
-paid off in the figure: a silo is where things are kept, which is the half of the app the user actually
-lives with. The mark outlived the name (`decisions/0033`).
-
-The catch set has been deleted and the `-silo` suffix dropped from every filename, per the rule this
-section used to state -- no build should ever have to choose at a call site.
+It was chosen from several drafts in December 2026, together with the design system (`decisions/0035`), and follows the
+icons of the other Next apps: a white figure on the blue ground, with the part that moves in orange. It replaced a
+figure that belonged to the app's first name.
 
 === Construction
 
-A 100-unit square, 10-unit stroke, no curve and no radius anywhere. Everything sits on the same grid
-as the Modernist rules used throughout the UI, so a 2 dp app-bar rule and the mark's stroke are
-optically the same weight. Colours are the two brand constants only:
+The canvas is that of Android's launcher icon, 108 units wide, with the figure inside the central 66.
 
-* Bars -- accent `#ec3013`
-* Vessel -- ink `#201e1d`
-* On the accent field or on ink, the whole mark is `#ffffff`
+|===
+| Part | Geometry | Colour
 
-Never a third colour, never a gradient, never a tint. The mark is either two-colour, all-white, or
-all-`currentColor` (mono).
+| Ground
+| the whole canvas; on screens a tile of 66 units with a radius of 16
+| `#00639B`, `primary` of the light theme
 
-=== Clearance and minimum size
+| Headband
+| half a circle with a radius of 21 around 54, 54, and 4 units straight down on both sides, stroke 5.5
+| white
 
-* *Clearance* -- one grid unit (10 % of the mark's height) clear on all four sides. Nothing crosses
-it, including the app bar's own rule.
-* *Minimum size* -- mark 16 dp; horizontal lockup 96 dp wide; stacked lockup 64 dp wide. Below 16 dp
-the three bars stop separating; use nothing rather than a smaller mark.
+| Ear cups
+| 11 by 18 units, radius 5
+| white
+
+| Arrow
+| 23 units long, head 17 units wide, stroke 5.5, round ends
+| `#FFB870`, `secondary` of the dark theme
+|===
+
+The mark has these three colours or, where the system wants a silhouette, one. It looks the same in the light and in
+the dark theme.
+
+=== Minimum size
+
+16 dp. Below it the arrow and the headphones run together; use nothing rather than a smaller mark.
+`MarkLegibilityConformanceTest` counts the separate shapes on a device's own canvas, at 16 dp and in the size of the
+top bar.
 
 '''
 
 == C2. Files
 
-All under `assets/logos/`. *These are source material, not shipped assets* -- Android renders no SVG
-at runtime (§B17), so each one that the app actually uses has a `VectorDrawable`
-counterpart listed in §C6.
+All under `assets/logos/`. *These are the sources and not what the app ships*, because Android draws no SVG (§B17).
 
 |===
 | File | Use
 
-| `nextpod-mark.svg`
-| two-colour mark on a light ground
-
-| `nextpod-mark-inverse.svg`
-| all-white, for the accent field and dark surfaces
+| `nextpod-icon.svg`
+| the tile; README, store listing, and the source of the launcher icon and of the mark on screens
 
 | `nextpod-mark-mono.svg`
-| `currentColor` -- takes the theme's `onSurface`; the themed-icon source
+| the figure in one colour, taken from the text around it
 
 | `nextpod-notification.svg`
-| the mono mark at 18 units inside a 24-unit canvas -- the notification small icon (§C3)
-
-| `nextpod-icon.svg`
-| white mark on the accent field, 144 pt, square
+| the figure in white with the margin that a notification icon needs
 
 | `nextpod-lockup-horizontal.svg`
-| mark + wordmark, one line -- *reference only*, see §C6
+| mark and name on one line, for use outside the app
 
 | `nextpod-lockup-stacked.svg`
-| mark over wordmark, both flush left -- *reference only*, see §C6
-
-| `ic_launcher_foreground.xml`
-| Android adaptive-icon foreground layer, 108 dp, mark inside the 66 dp safe zone
+| mark above the name, for use outside the app
 |===
 
-*Wordmark* -- Archivo 700, written "NextPod" as everywhere else, letter-spacing −0.04 em, always flush
-left and never centred. The lockup SVGs carry live `<text>`; convert to outlines before shipping any
-asset that leaves the app (store listing, README, press), so the file does not depend on Archivo being
-installed.
-
-*Inside the app the wordmark is set as type, not imported as art* -- §C4.1 already required this of
-the app bar, and §C6 extends it to both lockups for a reason that turned out to be structural rather
-than stylistic: a `VectorDrawable` cannot hold text at all, so the two lockup SVGs could only ship as
-drawables if their `<text>` were outlined first, and Archivo is not in this repo. Setting the wordmark
-as type also makes it scale with the user's font setting and follow the theme's `onSurface`, neither
-of which baked-in art does. *Consequence, stated plainly: in-app the wordmark is the platform font,
-not Archivo.* The SVGs remain the reference for everything that leaves the app.
+The name is written "NextPod", in the system font and in medium weight. Convert it to outlines before a lockup leaves
+the repository, so that it does not depend on the fonts of the reader.
 
 '''
 
 == C3. Android launcher and system surfaces
 
 |===
-| Surface | Asset | Status
+| Surface | Asset
 
-| Adaptive icon, foreground
-| `app/src/main/res/drawable/ic_launcher_foreground.xml`
-| *shipped.* Already scaled to the 66 dp safe zone; do not re-scale
+| Launcher icon, foreground
+| `app/src/main/res/drawable/ic_launcher_foreground.xml`. Launchers cut the icon to a circle or another shape, so
+nothing is drawn outside the central circle of 66 dp. `LauncherIconTest` checks that
 
-| Adaptive icon, background
-| `@color/ic_launcher_background` = `#EC3013`
-| *shipped.* A colour resource, not a drawable -- no texture, no rule, no bleed
+| Launcher icon, ground
+| `@color/ic_launcher_background`, `#00639B`
 
-| Themed icon (Android 13+)
-| `android:monochrome` in `mipmap-anydpi-v26/ic_launcher.xml`, pointing at the same foreground
-| *shipped.* The system tints it, so the mark must read as a single-colour silhouette -- the bars and the vessel both become the tint colour and stay legible by their gaps alone
+| Themed icon (Android 13 and later)
+| the foreground again. The launcher drops its colours and paints the shape in those of the wallpaper
 
-| Notification small icon
-| `core/download/src/main/res/drawable/ic_nextpod_notification.xml`
-| *shipped.* Android renders it as an alpha mask; the mark is held at 18 of 24 units, or the system's own padding clips the top bar
+| Notification icon
+| `core/download/src/main/res/drawable/ic_nextpod_notification.xml`. Android keeps only the transparency and cuts off
+what is at the edge, so the figure takes 17 of 24 units. `NotificationIconConformanceTest` checks both on a device
 |===
 
-*There is no splash screen, by decision (2026-08-08).* This section originally specified one -- the
-mono mark on `#ec3013`, via `core-splashscreen`. The author declined it: the app opens to S1 well
-inside the splash's own minimum, so it would have been a delay dressed as a brand moment, and it cost
-a dependency to add. Do not reintroduce it as a "polish" item.
-
-The notification small icon is the one place the mark carries a functional load. That is acceptable
-because Android gives no alternative -- every notification the download service posts (§12.9) is
-stamped with it.
+*There is no splash screen of our own, by decision (2026-08-08).* The app opens faster than a splash screen would be
+shown, so it would only be a delay. Do not add one as polish.
 
 '''
 
-== C4. Where the logo appears inside the app
+== C4. Where the mark appears inside the app
 
-Four places. *That is the complete list.* A logo repeated on every screen stops being a brand and
-starts being noise; the screens are already carrying a lot of state.
+Three places, and no others. `LogoPlacementTest` counts them in each module.
 
-=== C4.1 S1 app bar -- mark + wordmark
+=== C4.1 The top bar of the start screen
 
-S1 is the launcher screen and the only screen whose app-bar title is the product name (§4). Put
-the *24 dp mark* as the leading element and keep `NextPod` as live type beside it, at the app bar's
-own title style. Do not import the horizontal lockup as an image here: the title has to scale with the
-user's font setting, and an SVG will not.
+The mark in 28 dp, 12 dp before the title. The title stays text, because it has to grow with the user's font size.
 
-____
-*Consequence for §17 -- done.* That section recorded one intentional asymmetry: S2--S8 inset
-their leading icon at 14 dp so its optical edge lands on the 16 dp grid, while S1 inset at 16 dp
-because its leading element was the title itself. The leading mark removes that exception -- S1 now
-insets at 14 dp like every other screen, and §17 (Part A) has been amended to say so.
-____
+=== C4.2 The start screen before Nextcloud is connected
 
-Gap between mark and wordmark: 8 dp.
+The stacked lockup with a mark of 56 dp, above the explanation and _Connect Nextcloud_. It is the user's first screen
+and the only one with room for an introduction. Other empty states have an icon, because they are momentary.
 
-*Correction (2026-08-08): the selection-mode rule this paragraph carried does not apply.* It said
-that when the app bar becomes `n selected` the mark is dropped along with the title, because a count
-is not a brand moment. That reasoning is sound and there is nowhere to apply it: selection mode is an
-*S2* affordance (§5), and S2 never carries the mark in the first place (§5 below). S1 has
-filter chips and no selection mode. Kept as a rule to apply _if_ selection mode ever reaches S1 --
-not as a description of anything that exists.
+=== C4.3 Settings
 
-=== C4.2 S1 not-configured empty state -- stacked lockup
+The horizontal lockup with a mark of 36 dp, above the version and the licence.
 
-The one large, unhurried appearance. Before any feed exists, S1's empty state led with a `server`
-glyph; it now leads with the *stacked lockup*, above the existing explanatory copy and the _Connect
-Nextcloud_ action. This is the user's first screen and the only moment in the app with room to
-introduce itself. `server` has been struck from §18 -- that was its only call site.
+=== C4.4 Outside the app
 
-Sized by its *mark at 56 dp* rather than by a total width. This section originally said "96 dp
-wide", which a composed lockup cannot honour directly: the wordmark is live type, so the total width
-depends on the font and the user's font scale. Fixing the mark and deriving the type from it (§C6)
-keeps the proportion at any scale, and 56 dp clears the 96 dp intent comfortably.
-
-Once even one feed is subscribed the state never returns, so this costs nothing in the steady state.
-The other empty states (filter-empty, `inbox`) keep their glyphs -- they are momentary and local, not
-introductions.
-
-=== C4.3 S4 → About -- horizontal lockup
-
-The ABOUT group leads with the *horizontal lockup*, above the version string and the licence
-notices. Flush left, on the surface ground, no card and no frame.
-
-Sized by its *mark at 36 dp*, for the same reason as §C4.2 -- the "120 dp wide" this originally
-specified is not a dimension a live-type lockup has.
-
-=== C4.4 Store listing and README -- outside the app
-
-Icon asset for the listing; horizontal lockup, outlined, for the README and any press use. The 1024 pt
-store icon is `+nextpod-icon-{v}.svg+` re-exported at size -- the geometry does not change with scale.
+The tile in the README and as the icon of a store listing.
 
 '''
 
-== C5. What the logo never does
+== C5. What the mark never does
 
-* Never in the app bar of S2--S8. Those bars carry a back arrow and a context title; a mark there
-competes with the one thing the user is looking for.
-* Never as an episode-row or feed-row element, and never as the artwork placeholder -- a feed with no
-image gets its *monogram tile* (§18), not the brand mark. Repeating the logo down a list
-makes every podcast look like it is ours.
-* Never as an affordance. It is not tappable, and it never means _home_, _refresh_ or _sync_.
-* Never recoloured, tinted, outlined, rounded, given a shadow, set on a photograph, or placed on any
-ground other than the light surface, ink, or the accent field.
-* Never in a container with a corner radius. `--radius-md` is 0 across the system and the mark's own
-geometry assumes it.
-* Never stretched -- always uniform scale, always the exported viewBox.
+* It is never in the top bar of another screen. Those have a back arrow and a title, and the title is what the user
+looks for.
+* It is never part of a row and never stands in for missing artwork. A podcast without a picture gets its first letter
+(§18), because every podcast would look like ours otherwise.
+* It is never a button.
+* It is never tinted, outlined, stretched, or given a shadow.
 
 '''
 
 == C6. Compose integration
 
-The mark ships as ``VectorDrawable``s and reaches the screen through *`+core/ui/.../NextPodLogo.kt+`* --
-`NextPodMark` and `NextPodLockup`. It does not belong in the allow-list of icons (§18); that table
-is an allow-list of _functional_ glyphs, and adding a brand asset to it invites call sites to use the
-logo as an icon. `NextPodLogo.kt` deliberately sits beside `NextPodIcons` rather than inside it.
+`NextPodMark` and `NextPodLockup` in `NextPodLogo.kt` in `:core:ui`. The mark is not in `NextPodIcons`, because that would
+invite its use as an icon.
 
 ----
-core/ui/src/main/res/drawable/
-  ic_nextpod_mark.xml            // two-colour, light grounds
-  ic_nextpod_mark_inverse.xml    // all-white, ink and accent grounds
-  ic_nextpod_mark_mono.xml       // tintable silhouette
-core/download/src/main/res/drawable/
-  ic_nextpod_notification.xml    // 18-in-24 canvas, alpha-masked by the system
-app/src/main/res/
-  drawable/ic_launcher_foreground.xml
-  values/ic_launcher_background.xml   // #EC3013
+core/ui/src/main/res/drawable/ic_nextpod_mark.xml                     // the tile
+core/download/src/main/res/drawable/ic_nextpod_notification.xml      // silhouette with a margin
+app/src/main/res/drawable/ic_launcher_foreground.xml                 // foreground and themed layer
+app/src/main/res/values/ic_launcher_background.xml                   // #00639B
 ----
 
-*Two drawables, chosen by the ground rather than by the system.* The two-colour mark's vessel is ink
-`#201E1D`, invisible against the dark scheme's `#14110F` surface, and §C1 says the whole mark is white
-on ink. `NextPodMark` therefore picks the inverse build from the _theme's_ surface luminance -- not
-from a `drawable-night` qualifier, because the theme is a user preference in DataStore (§12.7)
-and can disagree with the device's night mode; a qualifier would then paint a white mark onto a light
-surface.
-
-*No lockup drawables.* The two lockups are composed -- mark drawable plus live type -- for the reasons
-in §C2. `ic_nextpod_lockup.xml` and `ic_nextpod_lockup_stacked.xml` were specified here and are not
-buildable as written.
-
-*Content description: `null` at every placement*, including the empty-state lockup. This section
-previously asked for `"NextPod"` there because it expected a text-free image; a lockup built from live
-type is not text-free, and the wordmark is the announcement. A description on top of it produces
-exactly the doubled reading the rule was written to avoid.
-
-Neither mark drawable is tinted at the call site. If a surface needs a single-colour mark, use the
-mono drawable and tint that -- tinting the two-colour one flattens the bars into the vessel and
-destroys the figure.
+* *One drawable for both themes.* The tile brings its own ground.
+* *Lockups are composed* from the drawable and text. A `VectorDrawable` cannot hold text, and text grows with the font
+size and follows the theme.
+* *The mark has no spoken label* wherever the name stands next to it, or TalkBack would read the name twice.

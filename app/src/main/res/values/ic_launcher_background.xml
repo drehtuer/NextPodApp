@@ -2,9 +2,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <!--
-      The app's own accent (`AccentLight` in ui/theme/Theme.kt), so the launcher icon and the
-      screens behind it are recognisably the same app. Fixed rather than theme-derived: an adaptive
-      icon background is baked at build time and cannot follow the device's dynamic colour.
+      The primary colour of the light theme (`CloudsyncTheme.kt`), as in the other Next apps. Fixed,
+      because the launcher draws the icon and knows nothing of the app's theme.
     -->
-    <color name="ic_launcher_background">#EC3013</color>
+    <color name="ic_launcher_background">#00639B</color>
 </resources>
