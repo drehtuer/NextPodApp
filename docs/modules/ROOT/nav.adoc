@@ -27,3 +27,5 @@
 ** xref:decisions/0031-jdk-21-and-the-shared-build-container.adoc[0031 — JDK 21 and the shared build container]
 ** xref:decisions/0032-android-lint-warnings-are-errors.adoc[0032 — Android lint warnings are errors]
 ** xref:decisions/0033-podsilo-becomes-nextpod.adoc[0033 — Podsilo becomes NextPod]
+** xref:decisions/0034-ticked-episodes-can-be-downloaded-from-the-inbox.adoc[0034 — Downloads from the inbox]
+** xref:decisions/0035-cloudsync-design-system-and-material-symbols.adoc[0035 — Cloudsync and Material Symbols]

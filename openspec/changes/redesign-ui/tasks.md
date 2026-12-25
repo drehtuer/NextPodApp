@@ -4,8 +4,8 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 ## 1. Rules and decisions
 
-- [ ] 1.1 Add a decision record that amends 0014: ticked episodes can be downloaded from the inbox, across podcasts, after a confirmation, and without "Select all" or "Download all"; change `CLAUDE.adoc` §1 and the README to match; verify that both link the record and that the site builds without warnings
-- [ ] 1.2 Add a decision record on the shared design system and on Material Symbols instead of Lucide, and change the icon row in `CLAUDE.adoc` §3; verify that the record names the licence and the alternative that was rejected
+- [x] 1.1 Add a decision record that amends 0014: ticked episodes can be downloaded from the inbox, across podcasts, after a confirmation, and without "Select all" or "Download all"; change `CLAUDE.adoc` §1 and the README to match; verify that both link the record and that the site builds without warnings
+- [x] 1.2 Add a decision record on the shared design system and on Material Symbols instead of Lucide, and change the icon row in `CLAUDE.adoc` §3; verify that the record names the licence and the alternative that was rejected
 
 ## 2. Theme and icons
 

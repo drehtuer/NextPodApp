@@ -7,6 +7,8 @@
 *Accepted 2026-08-01.* Resolves the ADR `UI.adoc` §14.3 asks for. Amends the wording of
 *README* and *CLAUDE.md §1*, both of which said "no download all" without qualification.
 
+*Amended 2026-12-24 by 0034:* a selection made in the inbox may span podcasts.
+
 == Context
 
 CLAUDE.md §1's non-goals and README both state plainly:
