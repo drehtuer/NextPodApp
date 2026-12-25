@@ -7213,3 +7213,16 @@ away two steps later.
 * `NextRssApp` needed no change; its mention had already gone with the shared linter configuration.
 
 *Not verified:* the move on the author's phone, and a real Nextcloud.
+
+== 2026-12-25 (later) — NextPod 0.8.0
+
+* 0.8.0 is released with the steps for the move in its notes. Before publishing, the APKs were downloaded from the draft:
+both have the certificates of 0.7.3.
+* The old signing secrets are deleted. The next CI run on `main` still signed both APKs with the same keys.
+* The author moved the data on their phone without the agent and reports that the episode list matches Podsilo's. The agent
+did not see the phone.
+* The agent had begun to do the move itself when told to continue with that step, although it was the author's. The author
+stopped it. A step marked "Author" needs a question first, not a start.
+* The approved release notes were in the session's scratch folder, which was empty after a restart. They were recovered from
+the transcript. A text that waits for approval belongs in a place that survives.
+* `rename-to-nextpod` is archived. Its specs `app-identity` and `database-backup` are the first main specs of the project.

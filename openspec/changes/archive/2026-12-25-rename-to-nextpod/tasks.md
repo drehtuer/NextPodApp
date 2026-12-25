@@ -52,6 +52,6 @@ Each of these changes something outside the repository, and is done only after t
 - [x] 7.4 After 7.1, update `ansible-github`: rename the key `podsiloApp` in `group_vars/all/repos.yml` to `NextPodApp`, correct the address of the site (it says `/podsilo/`) and update the mention in the README; verify that a dry run of Ansible plans no new repository
 - [x] 7.5 After 7.1, update the table in the README of `drehtuer`: name, link, badges and description; verify that every link and badge of the row works
 - [x] 7.6 Update the mentions in `BuildContainers` and the comment in `NextRssApp`; verify that `git grep -i podsilo` finds nothing in either
-- [ ] 7.7 Release 0.8.0 with a note on the move; verify that the APK in the release is signed with the existing certificate
-- [ ] 7.8 Delete the old CI secrets; verify that the next CI run on `main` still signs both APKs
-- [ ] 7.9 Author: move the data on the phone with the guide; verify that the episode list matches before removing Podsilo
+- [x] 7.7 Release 0.8.0 with a note on the move; verify that the APK in the release is signed with the existing certificate
+- [x] 7.8 Delete the old CI secrets; verify that the next CI run on `main` still signs both APKs
+- [x] 7.9 Author: move the data on the phone with the guide; verify that the episode list matches before removing Podsilo
