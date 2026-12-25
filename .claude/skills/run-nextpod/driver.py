@@ -469,6 +469,7 @@ def cmd_smoke(args) -> None:
         cmd_grant_folder(args)
 
     # S2 → S3: triage one episode as played.
+    tap_label("Podcasts", exact=True)
     tap_label(SEED_FEEDS[0][1])
     tap_label("Actions for Folge 1")
     tap_label("Mark as played")

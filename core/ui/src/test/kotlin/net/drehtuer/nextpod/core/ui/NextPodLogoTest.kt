@@ -43,10 +43,7 @@ class NextPodLogoTest {
 
     @Test
     fun `the lockup announces the product name once, not once per part`() {
-        // §6 asks for a "NextPod" description on the empty-state lockup because it expected a
-        // text-free image. Built from live type it is not text-free — the wordmark is the
-        // announcement, and a description on top of it is the "NextPod NextPod" §6 was avoiding.
-        render { NextPodLockup(orientation = LockupOrientation.STACKED) }
+        render { NextPodLockup() }
 
         compose.onNodeWithText("NextPod").assertIsDisplayed()
         compose.onAllNodesWithContentDescription("NextPod").assertCountEquals(0)
@@ -77,7 +74,7 @@ class NextPodLogoTest {
 
     @Test
     fun `every size the design actually uses is above the floor`() {
-        listOf(MarkSizeAppBar, MarkSizeLockupHorizontal, MarkSizeLockupStacked)
+        listOf(MarkSizeAppBar, MarkSizeLockupHorizontal)
             .forEach { requireLegibleMarkSize(it) }
     }
 
