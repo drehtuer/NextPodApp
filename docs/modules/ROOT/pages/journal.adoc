@@ -7195,3 +7195,21 @@ causes this or it happens in `device-test.sh` too was not examined.
 
 *Not verified:* CI with the renamed secrets, the move on the author's phone, a real Nextcloud, and the links to the new
 addresses, which do not exist until the repository is renamed.
+
+== 2026-12-25 — The names outside the repository
+
+The rename reached GitHub, SonarQube Cloud, the documentation site, `ansible-github`, the profile README and
+`BuildContainers`. The author agreed to each step on its own.
+
+* The agent expected the SonarQube check of the pull request to fail, because no project with the new key existed. Instead
+the scan created one. The author deleted it and gave the old project the new key; history and markings survived.
+* The pull request was merged before the signing secrets had their new names. CI only warned, so `main` built an unsigned
+release APK until the secrets were added and the run was repeated. Both APKs then had the certificates of 0.7.3.
+* After that run the agent reported success without looking at the quality gate, which had failed: 78.2% coverage on new
+code, 80% required. The renamed lines count as new, and many are in code with few tests. The "failing" build badge gave it
+away two steps later.
+* The site had been built before the repository was renamed, so its edit links had the old name. The Docs workflow ran again.
+* Checking every link of the site found a jump link in `dev-environment.adoc` whose heading had been changed. It is fixed.
+* `NextRssApp` needed no change; its mention had already gone with the shared linter configuration.
+
+*Not verified:* the move on the author's phone, and a real Nextcloud.

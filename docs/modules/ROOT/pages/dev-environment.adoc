@@ -1469,7 +1469,7 @@ certificate is the app's identity (`decisions/0033`). With a new key, any alias 
 === Creating the debug keystore
 
 AGP's default debug keystore is *generated per machine*, which is the entire cause of
-<<a-ci-built-debug-apk-is-a-one-way-door,the one-way door below>>: two debug APKs of the same commit,
+<<a-ci-built-debug-apk-was-a-one-way-door-and-no-longer-is,the one-way door below>>: two debug APKs of the same commit,
 built on two machines, cannot replace one another. A debug key kept with the project fixes that
 between any two machines that have it.
 
