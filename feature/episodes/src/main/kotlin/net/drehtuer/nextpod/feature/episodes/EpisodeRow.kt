@@ -53,7 +53,7 @@ internal fun EpisodeRow(
     episode: EpisodeUi,
     selected: Boolean,
     inSelectionMode: Boolean,
-    onEvent: (EpisodeListEvent) -> Unit,
+    onEvent: (EpisodeEvent) -> Unit,
     dates: DateContext,
 ) {
     val select =

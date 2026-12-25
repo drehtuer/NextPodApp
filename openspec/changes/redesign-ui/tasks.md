@@ -36,11 +36,11 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 ## 6. Inbox
 
-- [ ] 6.1 Move undo and selection out of `EpisodeListViewModel` into parts that both lists use; verify that `EpisodeListUndoTest` and the selection tests pass unchanged
-- [ ] 6.2 Add the query for undecided episodes of all podcasts without their descriptions, ordered as the specs say; verify with a Room test that covers several podcasts, episodes without a date, and handled episodes
-- [ ] 6.3 Add the inbox's view model: the list taken on opening and after a refresh, rows that stay in place, single decisions, undo and refresh; verify with one test for each scenario under "Rows stay in place", "Decide on one episode" and "Refresh"
-- [ ] 6.4 Add selecting with the confirmation: number, podcasts, size, warning, and leaving out what was handled in the meantime; verify with one test for each scenario under "Confirm a selection"
-- [ ] 6.5 Extend the test for the rule "nothing downloads by itself": 500 new episodes, opening and refreshing the inbox; verify that no ledger row is written, no work is queued and no action is sent
+- [x] 6.1 Move undo and selection out of `EpisodeListViewModel` into parts that both lists use; verify that `EpisodeListUndoTest` and the selection tests pass unchanged
+- [x] 6.2 Add the query for undecided episodes of all podcasts without their descriptions, ordered as the specs say; verify with a Room test that covers several podcasts, episodes without a date, and handled episodes
+- [x] 6.3 Add the inbox's view model: the list taken on opening and after a refresh, rows that stay in place, single decisions, undo and refresh; verify with one test for each scenario under "Rows stay in place", "Decide on one episode" and "Refresh"
+- [x] 6.4 Add selecting with the confirmation: number, podcasts, size, warning, and leaving out what was handled in the meantime; verify with one test for each scenario under "Confirm a selection"
+- [x] 6.5 Extend the test for the rule "nothing downloads by itself": 500 new episodes, opening and refreshing the inbox; verify that no ledger row is written, no work is queued and no action is sent
 - [ ] 6.6 Build the inbox screen with all states from IN-1 to IN-12; verify with Compose tests for each state, for selecting without a long press, and that neither "Select all" nor "Download all" exists
 
 ## 7. Start screen

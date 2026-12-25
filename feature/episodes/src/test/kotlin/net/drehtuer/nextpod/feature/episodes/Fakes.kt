@@ -5,6 +5,7 @@ package net.drehtuer.nextpod.feature.episodes
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.yield
@@ -23,6 +24,7 @@ import net.drehtuer.nextpod.core.model.port.EpisodeRepository
 import net.drehtuer.nextpod.core.model.port.FeedRefreshMetadata
 import net.drehtuer.nextpod.core.model.port.FeedRepository
 import net.drehtuer.nextpod.core.model.port.FeedUndecidedCount
+import net.drehtuer.nextpod.core.model.port.InboxRepository
 import net.drehtuer.nextpod.core.model.port.LedgerFilter
 import net.drehtuer.nextpod.core.model.port.LedgerFilterState
 import net.drehtuer.nextpod.core.model.port.NamingSettings
@@ -91,14 +93,28 @@ fun ledgerRow(
  */
 class FakeLedgerRepository(private val episodes: MutableList<Episode> = mutableListOf()) :
     EpisodeLedgerRepository,
-    EpisodeListRepository {
+    EpisodeListRepository,
+    InboxRepository {
     private val rows = MutableStateFlow<Map<String, EpisodeLedgerRow>>(emptyMap())
 
     /** Every write in order — bulk behaviour is about *how many* writes, not just the end state. */
     val writes = mutableListOf<List<EpisodeLedgerRow>>()
 
+    /** New episodes are a change of the database like any other, so [observeDecisions] reports them. */
+    private val seeded = MutableStateFlow(0)
+
     fun seed(vararg items: Episode) {
         episodes += items
+        seeded.value++
+    }
+
+    override suspend fun undecided(): List<Episode> = episodes
+        .filter { rows.value[it.episodeKey]?.state.isUndecided }
+        .sortedWith(compareByDescending<Episode> { it.pubDate ?: Long.MIN_VALUE }.thenBy { it.episodeKey })
+        .map { it.copy(description = null) }
+
+    override fun observeDecisions(): Flow<Map<String, LedgerState?>> = combine(rows, seeded) { current, _ ->
+        episodes.associate { it.episodeKey to current[it.episodeKey]?.state }
     }
 
     fun seedRow(row: EpisodeLedgerRow) {

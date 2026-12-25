@@ -101,10 +101,18 @@ enum class EpisodeFilter(val ledgerState: LedgerFilterState) {
     ALL(LedgerFilterState.ALL),
 }
 
+/** What a row and the selection can ask for, in the inbox and in a podcast alike. */
+sealed interface EpisodeEvent :
+    EpisodeListEvent,
+    InboxEvent
+
+/** What both lists ask of the host. */
+sealed interface EpisodeEffect : EpisodeListEffect
+
 /** Everything S2 can emit upward. Composables never call a repository or `WorkManager` themselves. */
 sealed interface EpisodeListEvent {
     /** Opens S3. **Never triages** — a mis-tap must not queue a download (`UI.adoc` §5). */
-    data class RowClicked(val episodeKey: String) : EpisodeListEvent
+    data class RowClicked(val episodeKey: String) : EpisodeEvent
 
     /** Up navigation. Back from S2 returns to S1 with its scroll position intact (`UI.adoc` §3). */
     data object BackClicked : EpisodeListEvent
@@ -112,15 +120,15 @@ sealed interface EpisodeListEvent {
     /** S2's app bar → S7, one of the two routes into Activity the navigation map draws. */
     data object ActivityClicked : EpisodeListEvent
 
-    data class Triage(val episodeKey: String, val action: EpisodeUiAction) : EpisodeListEvent
+    data class Triage(val episodeKey: String, val action: EpisodeUiAction) : EpisodeEvent
 
-    data class SwipeCommitted(val episodeKey: String, val direction: SwipeDirection) : EpisodeListEvent
+    data class SwipeCommitted(val episodeKey: String, val direction: SwipeDirection) : EpisodeEvent
 
     data class FilterChanged(val filter: EpisodeFilter) : EpisodeListEvent
 
-    data class SelectionToggled(val episodeKey: String) : EpisodeListEvent
+    data class SelectionToggled(val episodeKey: String) : EpisodeEvent
 
-    data class SelectionStarted(val episodeKey: String) : EpisodeListEvent
+    data class SelectionStarted(val episodeKey: String) : EpisodeEvent
 
     /**
      * *Select episodes* in the menu: the way into the selection without a long press. It starts empty,
@@ -128,7 +136,7 @@ sealed interface EpisodeListEvent {
      */
     data object SelectionOpened : EpisodeListEvent
 
-    data object SelectionCleared : EpisodeListEvent
+    data object SelectionCleared : EpisodeEvent
 
     data object SelectAllInFilter : EpisodeListEvent
 
@@ -137,11 +145,11 @@ sealed interface EpisodeListEvent {
      * [BulkConfirmed] does, which is the same "name the count before you write" rule
      * *Download all* and *Mark all as played* already follow (`UI.adoc` §5).
      */
-    data class SelectionActionRequested(val action: EpisodeUiAction) : EpisodeListEvent
+    data class SelectionActionRequested(val action: EpisodeUiAction) : EpisodeEvent
 
-    data object SelectionActionDismissed : EpisodeListEvent
+    data object SelectionActionDismissed : EpisodeEvent
 
-    data class BulkConfirmed(val action: EpisodeUiAction, val keys: Set<String>) : EpisodeListEvent
+    data class BulkConfirmed(val action: EpisodeUiAction, val keys: Set<String>) : EpisodeEvent
 
     /** Opens the confirmation for marking every episode in the current filter as played. */
     data object MarkAllRequested : EpisodeListEvent
@@ -158,7 +166,7 @@ sealed interface EpisodeListEvent {
     data object DownloadAllDismissed : EpisodeListEvent
 
     /** *Undo* on the swipe snackbar. Discards the pending decision; nothing was ever written. */
-    data object UndoRequested : EpisodeListEvent
+    data object UndoRequested : EpisodeEvent
 
     data object PullToRefresh : EpisodeListEvent
 
@@ -177,7 +185,7 @@ sealed interface EpisodeListEvent {
  * navigation cannot replay on rotation (`UI.adoc` §B0.7).
  */
 sealed interface EpisodeListEffect {
-    data class OpenDetail(val episodeKey: String) : EpisodeListEffect
+    data class OpenDetail(val episodeKey: String) : EpisodeEffect
 
     /** Pops back to S1. An effect rather than a screen-local `popBackStack`: the screen owns no navigation. */
     data object NavigateUp : EpisodeListEffect
@@ -186,16 +194,16 @@ sealed interface EpisodeListEffect {
 
     data object OpenErrorLog : EpisodeListEffect
 
-    data class OpenUrl(val url: String) : EpisodeListEffect
+    data class OpenUrl(val url: String) : EpisodeEffect
 
     /**
      * *Copy episode link*. Its own effect because copying is not opening — both actions existed and
      * both emitted `OpenUrl`, so "copy" launched a browser and `SnackbarText.LinkCopied` had no
      * producer at all. Found when the row overflow gave the action its first call site.
      */
-    data class CopyLink(val url: String) : EpisodeListEffect
+    data class CopyLink(val url: String) : EpisodeEffect
 
-    data class ShowMessage(val text: SnackbarText) : EpisodeListEffect
+    data class ShowMessage(val text: SnackbarText) : EpisodeEffect
 
     /**
      * The snackbar that carries *Undo* (`UI.adoc` §12.3).
@@ -204,8 +212,10 @@ sealed interface EpisodeListEffect {
      * reply — the host turns a tap into [EpisodeListEvent.UndoRequested]. The **view model** owns the
      * window, not the snackbar's own duration: an undo that arrives after the write must be ignored,
      * and only one of the two can be the authority on when that is.
+     *
+     * @property episodeTitle for a list that the row has left, so that the message says which one it was.
      */
-    data class ShowUndo(val action: EpisodeUiAction) : EpisodeListEffect
+    data class ShowUndo(val action: EpisodeUiAction, val episodeTitle: String? = null) : EpisodeEffect
 
     /** Ask the host to fix whatever is holding the queue — in practice, the folder picker. */
     data object ResolvePausedQueue : EpisodeListEffect
@@ -231,6 +241,9 @@ sealed interface SnackbarText {
     data object LinkCopied : SnackbarText
 
     data object Offline : SnackbarText
+
+    /** Everything that was ticked had been handled in another app before the user confirmed. */
+    data object AlreadyHandled : SnackbarText
 
     data object AlreadyUpToDate : SnackbarText
 }

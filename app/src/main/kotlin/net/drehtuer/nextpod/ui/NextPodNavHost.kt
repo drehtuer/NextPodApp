@@ -241,6 +241,7 @@ private fun SnackbarText.render(): String = when (this) {
     is SnackbarText.AlreadyInFolder -> "Already in your folder: $fileName"
     is SnackbarText.DownloadFailed -> "Download failed: ${cause.name.lowercase().replace('_', ' ')}"
     SnackbarText.LinkCopied -> "Link copied"
+    SnackbarText.AlreadyHandled -> "Already handled in another app"
     SnackbarText.Offline -> "No network connection"
     SnackbarText.AlreadyUpToDate -> "Already up to date"
 }
