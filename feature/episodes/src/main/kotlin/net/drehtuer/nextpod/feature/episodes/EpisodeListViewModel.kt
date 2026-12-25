@@ -82,6 +82,7 @@ class EpisodeListViewModel(
      * test can supply its own dispatcher and assert where the work happened.
      */
     private val projectionContext: CoroutineContext = Dispatchers.Default,
+    private val undoWindowMs: () -> Long = { UNDO_WINDOW_MS },
 ) : ViewModel() {
     private val filter = MutableStateFlow(EpisodeFilter.TO_DECIDE)
     private val refreshing = MutableStateFlow(false)
@@ -93,6 +94,7 @@ class EpisodeListViewModel(
 
     private val actions = EpisodeActions(episodeRepository, triageWriter, scheduler, ::emit)
     private val selecting = SelectionHolder()
+    private val focus = RowFocusHolder()
     private val undo =
         UndoWindow(viewModelScope, commitScope) {
             actions.perform(listOf(it.episodeKey), it.action, notify = false)
@@ -135,8 +137,8 @@ class EpisodeListViewModel(
     val state: StateFlow<EpisodeListUiState> =
         combine(
             filter,
-            // Both describe "which rows are special right now", and combine tops out at five sources.
-            combine(selecting.selection, undo.pending, ::Pair),
+            // All describe "which rows are special right now", and combine tops out at five sources.
+            combine(selecting.selection, undo.pending, focus.current, ::Triple),
             // Nested because `combine` tops out at five sources; these three are the screen's
             // chrome — the indicator, the dialog and the paused banner — rather than its content.
             combine(
@@ -149,11 +151,12 @@ class EpisodeListViewModel(
             ),
             settingsRepository.observeSwipeMapping(),
             connectivityMonitor.observe(),
-        ) { current, selectionAndUndo, chrome, mapping, connectivity ->
+        ) { current, (selection, pendingUndo, rowFocus), chrome, mapping, connectivity ->
             Snapshot(
                 filter = current,
-                selection = selectionAndUndo.first,
-                pendingUndo = selectionAndUndo.second,
+                selection = selection,
+                pendingUndo = pendingUndo,
+                rowFocus = rowFocus,
                 refreshing = chrome.refreshing,
                 pendingBulk = chrome.pendingBulk,
                 folder = chrome.folder,
@@ -247,6 +250,7 @@ class EpisodeListViewModel(
             pendingMarkAll = pendingMarkAll,
             pendingSelectionAction = pendingSelectionAction,
             pendingUndo = pendingUndo,
+            rowFocus = rowFocus,
             feedError = feedError,
             isOffline = !online,
             swipeMapping = mapping,
@@ -281,16 +285,19 @@ class EpisodeListViewModel(
             // Opens the confirmation and writes nothing; only BulkConfirmed writes.
             is EpisodeListEvent.SelectionActionRequested -> selecting.ask(event.action)
             EpisodeListEvent.SelectionActionDismissed -> selecting.stopAsking()
-            is EpisodeListEvent.Triage -> viewModelScope.launch {
-                actions.perform(listOf(event.episodeKey), event.action)
+            is EpisodeListEvent.Triage -> {
+                if (event.action.changesState) goOnAfter(setOf(event.episodeKey))
+                viewModelScope.launch { actions.perform(listOf(event.episodeKey), event.action) }
             }
             is EpisodeListEvent.SwipeCommitted -> onSwipe(event.episodeKey, event.direction)
-            is EpisodeListEvent.BulkConfirmed ->
+            is EpisodeListEvent.BulkConfirmed -> {
+                goOnAfter(event.keys)
                 viewModelScope.launch {
                     selecting.stopAsking()
                     actions.perform(event.keys.toList(), event.action)
                     selecting.clear()
                 }
+            }
             EpisodeListEvent.DownloadAllRequested -> viewModelScope.launch { emitDownloadAllPreview() }
             is EpisodeListEvent.DownloadAllConfirmed ->
                 viewModelScope.launch {
@@ -314,7 +321,7 @@ class EpisodeListViewModel(
                 }
             EpisodeListEvent.MarkAllDismissed -> pendingMarkAll.value = null
             // Nothing was written, so the row simply returns to undecided (`UI.adoc` §12.3).
-            EpisodeListEvent.UndoRequested -> undo.undo()
+            EpisodeListEvent.UndoRequested -> undo.undo()?.let(::cameBack)
             // Both mean "fetch this feed again"; the banner is simply the affordance a user who is
             // looking at the failure will reach for first.
             EpisodeListEvent.PullToRefresh, EpisodeListEvent.RetryFeedClicked -> refresh()
@@ -330,9 +337,21 @@ class EpisodeListViewModel(
             // renders from the same setting, so the gesture and its label cannot disagree
             // (UI.adoc §12.1) — and this stays correct even before anything collects `state`.
             val action = settingsRepository.observeSwipeMapping().first().triageFor(direction) ?: return@launch
-            undo.hold(PendingUndo(episodeKey, action))
-            emit(EpisodeListEffect.ShowUndo(action))
+            val windowMs = undoWindowMs()
+            goOnAfter(setOf(episodeKey))
+            undo.hold(PendingUndo(episodeKey, action), windowMs)
+            emit(EpisodeListEffect.ShowUndo(action, windowMs = windowMs))
         }
+    }
+
+    /** A decided episode stays only in *All*. Everywhere else, a screen reader needs another row to go on with. */
+    private fun goOnAfter(decided: Set<String>) {
+        if (filter.value != EpisodeFilter.ALL) focus.moveTo(currentRows().rowAfter(decided))
+    }
+
+    private fun cameBack(undone: PendingUndo) {
+        focus.moveTo(undone.episodeKey)
+        emit(EpisodeListEffect.HideUndo)
     }
 
     override fun onCleared() {
@@ -380,12 +399,15 @@ class EpisodeListViewModel(
     }
 
     private fun selectAll() {
-        val rows = (state.value.content as? EpisodeListUiState.Content.Episodes)?.items.orEmpty()
+        val rows = currentRows()
         if (rows.isEmpty()) return
         selecting.start(rows.map { it.episodeKey }.toSet(), rows.size)
     }
 
-    private fun currentRowCount(): Int = (state.value.content as? EpisodeListUiState.Content.Episodes)?.items?.size ?: 0
+    private fun currentRows(): List<EpisodeUi> =
+        (state.value.content as? EpisodeListUiState.Content.Episodes)?.items.orEmpty()
+
+    private fun currentRowCount(): Int = currentRows().size
 
     private fun emit(effect: EpisodeListEffect) {
         effects.trySend(effect)
@@ -402,6 +424,7 @@ class EpisodeListViewModel(
         val pendingMarkAll: List<String>?,
         val pendingSelectionAction: EpisodeUiAction?,
         val pendingUndo: PendingUndo?,
+        val rowFocus: RowFocus?,
     )
 
     /** `combine` tops out at five sources; these four are all "transient chrome". */

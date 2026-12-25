@@ -55,14 +55,10 @@ internal fun EpisodeRow(
     inSelectionMode: Boolean,
     onEvent: (EpisodeEvent) -> Unit,
     dates: DateContext,
+    spokenActions: List<CustomAccessibilityAction>,
     namePodcast: Boolean = false,
+    goesOnHere: Boolean = false,
 ) {
-    val select =
-        if (inSelectionMode) {
-            EpisodeListEvent.SelectionToggled(episode.episodeKey)
-        } else {
-            EpisodeListEvent.SelectionStarted(episode.episodeKey)
-        }
     val shape = MaterialTheme.shapes.medium
     Row(
         modifier =
@@ -70,23 +66,22 @@ internal fun EpisodeRow(
             .fillMaxWidth()
             .heightIn(min = MinRowHeight)
             .then(if (inSelectionMode) Modifier.clip(shape) else Modifier)
+            .rowFocus(goesOnHere)
             // Tapping the row opens the episode and never decides: a mis-tap must not queue a
             // download (UI.adoc §5).
             .combinedClickable(
                 onLongClick = { onEvent(EpisodeListEvent.SelectionStarted(episode.episodeKey)) },
                 onClick = {
-                    onEvent(if (inSelectionMode) select else EpisodeListEvent.RowClicked(episode.episodeKey))
-                },
-            ).semantics {
-                // A long press alone is out of reach with a screen reader (UI.adoc §12.12), so the
-                // same event is also a spoken action.
-                customActions =
-                    listOf(
-                        CustomAccessibilityAction(if (inSelectionMode) "Toggle selection" else "Select") {
-                            onEvent(select)
-                            true
+                    onEvent(
+                        if (inSelectionMode) {
+                            EpisodeListEvent.SelectionToggled(episode.episodeKey)
+                        } else {
+                            EpisodeListEvent.RowClicked(episode.episodeKey)
                         },
                     )
+                },
+            ).semantics {
+                customActions = spokenActions
                 if (inSelectionMode) this.selected = selected
             }.background(
                 if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,

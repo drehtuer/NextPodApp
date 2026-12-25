@@ -15,12 +15,12 @@ import kotlinx.coroutines.withContext
 
 /**
  * How long a decision made by a swipe is held before it is written (`UI.adoc` §12.3). The message with
- * *Undo* stays exactly as long.
+ * *Undo* stays exactly as long. With a screen reader it is longer; the app says how long.
  */
 const val UNDO_WINDOW_MS = 5_000L
 
 /**
- * Holds one decision for [UNDO_WINDOW_MS] before [write] makes it durable (`UI.adoc` §12.3).
+ * Holds one decision for a moment, usually [UNDO_WINDOW_MS], before [write] makes it durable (`UI.adoc` §12.3).
  *
  * The wait is the whole design. *Mark as played* becomes a `PLAY` action in a log that other apps act on
  * and that cannot be taken back, so the only state that can reliably be undone is one that was never
@@ -44,12 +44,12 @@ internal class UndoWindow(
     private var timer: Job? = null
 
     /** Holds [decision] and then writes the one before it, so that two quick swipes cannot lose each other. */
-    suspend fun hold(decision: PendingUndo) {
+    suspend fun hold(decision: PendingUndo, windowMs: Long = UNDO_WINDOW_MS) {
         timer?.cancel()
         val previous = held.getAndUpdate { decision }
         timer =
             scope.launch {
-                delay(UNDO_WINDOW_MS)
+                delay(windowMs)
                 commit()
             }
         previous?.let { finish(it) }

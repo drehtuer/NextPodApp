@@ -38,6 +38,8 @@ internal fun rememberMonthHeaders(sections: List<MonthSection>): Map<Int, MonthS
 /**
  * The rows of the inbox and of a podcast, with their headings (`UI.adoc` §5).
  *
+ * @param canUndo a swiped decision is still held.
+ * @param focus the row it names is where a screen reader goes on, see [FollowRowFocus].
  * @param namePodcast for a list with several podcasts.
  */
 @Suppress("LongParameterList")
@@ -48,6 +50,8 @@ internal fun LazyListScope.episodeRows(
     mapping: SwipeMapping,
     dates: DateContext,
     onEvent: (EpisodeEvent) -> Unit,
+    canUndo: Boolean,
+    focus: RowFocus?,
     namePodcast: Boolean = false,
 ) {
     val selecting = selection != null
@@ -66,7 +70,9 @@ internal fun LazyListScope.episodeRows(
                 inSelectionMode = selecting,
                 onEvent = onEvent,
                 dates = dates,
+                spokenActions = spokenActions(episode, selecting, mapping, canUndo, onEvent),
                 namePodcast = namePodcast,
+                goesOnHere = focus?.episodeKey == episode.episodeKey,
             )
         }
         if (!selecting) RowDivider()

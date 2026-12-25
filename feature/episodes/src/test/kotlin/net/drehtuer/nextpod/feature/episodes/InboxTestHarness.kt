@@ -56,7 +56,7 @@ abstract class InboxTestHarness {
     }
 
     /** Collected in the background, as the screen does it. */
-    protected fun TestScope.inbox(): InboxViewModel {
+    protected fun TestScope.inbox(undoWindowMs: Long = UNDO_WINDOW_MS): InboxViewModel {
         val viewModel =
             InboxViewModel(
                 inboxRepository = ledger,
@@ -72,6 +72,7 @@ abstract class InboxTestHarness {
                 zone = ZoneOffset.UTC,
                 commitScope = backgroundScope,
                 projectionContext = UnconfinedTestDispatcher(testScheduler),
+                undoWindowMs = { undoWindowMs },
             )
         backgroundScope.launch { viewModel.state.collect { } }
         backgroundScope.launch { viewModel.effect.collect { messages += it } }

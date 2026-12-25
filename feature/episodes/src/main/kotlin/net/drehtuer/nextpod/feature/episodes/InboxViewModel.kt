@@ -58,6 +58,7 @@ class InboxViewModel(
     commitScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     /** Never the main thread: this goes through the whole library (issue #91). */
     private val projectionContext: CoroutineContext = Dispatchers.Default,
+    private val undoWindowMs: () -> Long = { UNDO_WINDOW_MS },
 ) : ViewModel() {
     private val list = MutableStateFlow(InboxList())
     private val confirmation = MutableStateFlow<InboxConfirmation?>(null)
@@ -67,6 +68,7 @@ class InboxViewModel(
 
     private val actions = EpisodeActions(episodeRepository, triageWriter, scheduler) { effects.trySend(it) }
     private val selecting = SelectionHolder()
+    private val focus = RowFocusHolder()
     private val undo =
         UndoWindow(viewModelScope, commitScope) {
             actions.perform(listOf(it.episodeKey), it.action, notify = false)
@@ -99,8 +101,9 @@ class InboxViewModel(
             selecting.selection,
             confirmation,
             settingsRepository.observeSwipeMapping(),
-        ) { (content, count), selection, confirmation, mapping ->
-            InboxUiState(content, count, selection, confirmation, mapping)
+            combine(undo.pending, focus.current, ::Pair),
+        ) { (content, count), selection, confirmation, mapping, (pendingUndo, rowFocus) ->
+            InboxUiState(content, count, selection, confirmation, mapping, pendingUndo != null, rowFocus)
         }.flowOn(projectionContext)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_TIMEOUT_MS), InboxUiState())
 
@@ -119,7 +122,11 @@ class InboxViewModel(
             is EpisodeListEvent.Triage -> perform(event.episodeKey, event.action)
             is EpisodeListEvent.SwipeCommitted -> onSwipe(event.episodeKey, event.direction)
             EpisodeListEvent.UndoRequested ->
-                undo.undo()?.let { undone -> list.update { it.stay(undone.episodeKey) } }
+                undo.undo()?.let { undone ->
+                    list.update { it.stay(undone.episodeKey) }
+                    focus.moveTo(undone.episodeKey)
+                    effects.trySend(EpisodeListEffect.HideUndo)
+                }
             is EpisodeListEvent.SelectionStarted -> selecting.start(setOf(event.episodeKey), rowCount())
             is EpisodeListEvent.SelectionToggled -> selecting.toggle(event.episodeKey, rowCount())
             EpisodeListEvent.SelectionCleared -> {
@@ -134,7 +141,7 @@ class InboxViewModel(
 
     private fun perform(episodeKey: String, action: EpisodeUiAction) {
         // At once, instead of when the ledger says so: the row must not stay to be tapped a second time.
-        if (action.decides) list.update { it.leave(listOf(episodeKey)) }
+        if (action.decides) leave(listOf(episodeKey))
         viewModelScope.launch { actions.perform(listOf(episodeKey), action) }
     }
 
@@ -142,11 +149,18 @@ class InboxViewModel(
         viewModelScope.launch {
             val action = settingsRepository.observeSwipeMapping().first().triageFor(direction) ?: return@launch
             val title = list.value.rows?.firstOrNull { it.episodeKey == episodeKey }?.title
-            list.update { it.leave(listOf(episodeKey)) }
+            val windowMs = undoWindowMs()
+            leave(listOf(episodeKey))
             // Before holding, which first writes the decision before it.
-            effects.trySend(EpisodeListEffect.ShowUndo(action, title))
-            undo.hold(PendingUndo(episodeKey, action))
+            effects.trySend(EpisodeListEffect.ShowUndo(action, title, windowMs))
+            undo.hold(PendingUndo(episodeKey, action), windowMs)
         }
+    }
+
+    private fun leave(keys: List<String>) {
+        val next = list.value.listed.rowAfter(keys)
+        list.update { it.leave(keys) }
+        focus.moveTo(next)
     }
 
     /** Asks and writes nothing. Naming the number first is the safeguard (`decisions/0034`). */
@@ -173,7 +187,7 @@ class InboxViewModel(
             effects.trySend(EpisodeListEffect.ShowMessage(SnackbarText.AlreadyHandled))
             return
         }
-        list.update { it.leave(open) }
+        leave(open)
         actions.perform(open, event.action)
     }
 
@@ -193,18 +207,3 @@ private fun EpisodeListItem.toInboxRow(feed: Feed?): EpisodeUi = toUi(
 
 /** The address until the first fetch brings a title, like everywhere else. */
 private val Feed.displayTitle: String get() = title.ifBlank { url }
-
-private val EpisodeUiAction.decides: Boolean
-    get() =
-        when (this) {
-            EpisodeUiAction.DOWNLOAD,
-            EpisodeUiAction.DOWNLOAD_AGAIN,
-            EpisodeUiAction.MARK_AS_PLAYED,
-            EpisodeUiAction.RETRY,
-            -> true
-            EpisodeUiAction.CANCEL,
-            EpisodeUiAction.OPEN_IN_BROWSER,
-            EpisodeUiAction.COPY_LINK,
-            EpisodeUiAction.MARK_AS_UNPLAYED,
-            -> false
-        }

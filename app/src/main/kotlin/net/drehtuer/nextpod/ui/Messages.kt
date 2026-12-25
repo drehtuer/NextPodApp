@@ -9,7 +9,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import net.drehtuer.nextpod.feature.episodes.UNDO_WINDOW_MS
 
 /**
  * The messages at the bottom of the screen. A new one replaces the one before it.
@@ -24,16 +23,20 @@ internal class Messages(private val snackbar: SnackbarHostState, private val sco
     fun show(text: String) = replace { snackbar.showSnackbar(text) }
 
     /** Stays exactly as long as the decision can be undone. */
-    fun offerUndo(text: String, onUndo: () -> Unit) = replace {
+    fun offerUndo(text: String, windowMs: Long, onUndo: () -> Unit) = replace {
         val answer =
-            withTimeoutOrNull(UNDO_WINDOW_MS) {
+            withTimeoutOrNull(windowMs) {
                 snackbar.showSnackbar(text, actionLabel = "Undo", duration = SnackbarDuration.Indefinite)
             }
         if (answer == SnackbarResult.ActionPerformed) onUndo()
     }
 
-    private fun replace(show: suspend () -> Unit) {
+    fun hide() {
         current?.cancel()
+    }
+
+    private fun replace(show: suspend () -> Unit) {
+        hide()
         current = scope.launch { show() }
     }
 }

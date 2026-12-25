@@ -76,3 +76,22 @@ internal class EpisodeActions(
         }
     }
 }
+
+/** The user is done with the episode. */
+internal val EpisodeUiAction.decides: Boolean
+    get() =
+        when (this) {
+            EpisodeUiAction.DOWNLOAD,
+            EpisodeUiAction.DOWNLOAD_AGAIN,
+            EpisodeUiAction.MARK_AS_PLAYED,
+            EpisodeUiAction.RETRY,
+            -> true
+            EpisodeUiAction.CANCEL,
+            EpisodeUiAction.OPEN_IN_BROWSER,
+            EpisodeUiAction.COPY_LINK,
+            EpisodeUiAction.MARK_AS_UNPLAYED,
+            -> false
+        }
+
+/** The episode moves to another filter. */
+internal val EpisodeUiAction.changesState: Boolean get() = decides || this == EpisodeUiAction.MARK_AS_UNPLAYED

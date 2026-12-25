@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -164,11 +165,23 @@ private fun EpisodeRows(
     dates: DateContext,
 ) {
     val headers = rememberMonthHeaders(state.sections)
+    val listState = rememberLazyListState()
+    FollowRowFocus(state.rowFocus, items, listState)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = listState,
         contentPadding = if (state.inSelectionMode) selectionPadding() else listGutterPadding(),
     ) {
-        episodeRows(items, headers, state.selection, state.swipeMapping, dates, onEvent)
+        episodeRows(
+            items = items,
+            headers = headers,
+            selection = state.selection,
+            mapping = state.swipeMapping,
+            dates = dates,
+            onEvent = onEvent,
+            canUndo = state.pendingUndo != null,
+            focus = state.rowFocus,
+        )
     }
 }
 

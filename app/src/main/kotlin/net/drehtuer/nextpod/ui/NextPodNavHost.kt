@@ -222,7 +222,8 @@ private fun Host.handle(effect: EpisodeEffect, onUndo: () -> Unit) = when (effec
     is EpisodeListEffect.ShowMessage -> messages.show(effect.text.render())
     // The view model still owns the window (UI.adoc §12.3). This only reports a tap, and a tap that
     // arrives after the write finds nothing to undo.
-    is EpisodeListEffect.ShowUndo -> messages.offerUndo(effect.undoMessage(), onUndo)
+    is EpisodeListEffect.ShowUndo -> messages.offerUndo(effect.undoMessage(), effect.windowMs, onUndo)
+    EpisodeListEffect.HideUndo -> messages.hide()
 }
 
 @Composable

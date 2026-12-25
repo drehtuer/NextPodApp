@@ -24,7 +24,7 @@ class MessagesTest {
     fun `a new message replaces the one before it instead of waiting for it`() = runTest {
         val messages = Messages(snackbar, backgroundScope)
 
-        messages.offerUndo("first") { undone += "first" }
+        messages.offerUndo("first", UNDO_WINDOW_MS) { undone += "first" }
         runCurrent()
         messages.show("second")
         runCurrent()
@@ -39,7 +39,7 @@ class MessagesTest {
         val messages = Messages(snackbar, backgroundScope)
 
         listOf("first", "second", "third").forEach { name ->
-            messages.offerUndo(name) { undone += name }
+            messages.offerUndo(name, UNDO_WINDOW_MS) { undone += name }
             runCurrent()
         }
         snackbar.currentSnackbarData?.performAction()
@@ -53,7 +53,7 @@ class MessagesTest {
     fun `undo is offered exactly as long as the decision is held`() = runTest {
         val messages = Messages(snackbar, backgroundScope)
 
-        messages.offerUndo("swiped") { undone += "swiped" }
+        messages.offerUndo("swiped", UNDO_WINDOW_MS) { undone += "swiped" }
         advanceTimeBy(UNDO_WINDOW_MS - 1)
         runCurrent()
         assertEquals("swiped", shown())
@@ -65,10 +65,23 @@ class MessagesTest {
     }
 
     @Test
+    fun `the message goes when the decision was undone elsewhere`() = runTest {
+        val messages = Messages(snackbar, backgroundScope)
+
+        messages.offerUndo("swiped", UNDO_WINDOW_MS) { undone += "swiped" }
+        runCurrent()
+        messages.hide()
+        runCurrent()
+
+        assertNull(shown())
+        assertEquals(emptyList<String>(), undone)
+    }
+
+    @Test
     fun `dismissing the message does not undo`() = runTest {
         val messages = Messages(snackbar, backgroundScope)
 
-        messages.offerUndo("swiped") { undone += "swiped" }
+        messages.offerUndo("swiped", UNDO_WINDOW_MS) { undone += "swiped" }
         runCurrent()
         snackbar.currentSnackbarData?.dismiss()
         runCurrent()
