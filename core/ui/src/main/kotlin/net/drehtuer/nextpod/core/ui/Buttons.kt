@@ -31,10 +31,17 @@ import androidx.compose.ui.unit.dp
 
 /** The one main action of a screen. */
 @Composable
-fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, @DrawableRes icon: Int? = null) {
+fun MainButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    enabled: Boolean = true,
+) {
     Button(
         onClick = onClick,
         modifier = modifier.heightIn(min = MinTouchTarget),
+        enabled = enabled,
         contentPadding = ButtonPadding,
     ) { ButtonLabel(text, icon) }
 }

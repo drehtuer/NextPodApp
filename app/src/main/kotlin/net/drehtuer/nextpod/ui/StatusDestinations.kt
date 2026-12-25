@@ -48,6 +48,7 @@ internal fun ErrorLogDestination(factory: EpisodeViewModelFactory, host: Host) {
             }
             is ErrorLogEffect.Share -> host.actions.share(effect.text)
             is ErrorLogEffect.OpenEpisode -> host.navController.navigate(Routes.episodes(effect.feedUrl))
+            ErrorLogEffect.OpenSettings -> host.navController.navigate(Routes.SETTINGS)
             is ErrorLogEffect.ShowMessage -> host.snackbar.showSnackbar(effect.text)
         }
     }

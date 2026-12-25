@@ -139,6 +139,9 @@ class ActivityViewModel(
                 item.toUi(feedTitle = feed?.title ?: item.episode.feedUrl, feedArtworkUrl = feed?.imageUrl, work = work)
             }
 
+        // A delivered file is a recent decision as well, so its title is already here and needs no query.
+        val titles = history.associate { it.episode.episodeKey to it.episode.title }
+
         return ActivityUiState(
             queueStatus = queueStatusFor(folder, rows),
             sync =
@@ -157,19 +160,11 @@ class ActivityViewModel(
             queued =
             rows
                 .filter { it.ledgerState == LedgerState.QUEUED }
-                .map { QueuedUi(it, waitReason(folder, online)) },
+                .map { QueuedUi(it, work.waiting) },
             failed = rows.filter { it.ledgerState == LedgerState.ERROR },
             // Already limited, ordered and cursor-filtered by SQL. The cursor hides rows and deletes
             // nothing: those rows are what stop an episode being downloaded twice (CLAUDE.md §11).
-            recent =
-            delivered.map {
-                DeliveredUi(
-                    fileName = it.writtenFileName.orEmpty(),
-                    folderLabel = feeds[it.feedUrl]?.title,
-                    episodeKey = it.episodeKey,
-                    feedUrl = it.feedUrl,
-                )
-            },
+            recent = delivered.map { it.toDelivered(feeds[it.feedUrl], titles[it.episodeKey]) },
             history =
             history.mapNotNull { item ->
                 val ledger = item.ledger ?: return@mapNotNull null
@@ -183,6 +178,7 @@ class ActivityViewModel(
                     // `UNPLAYED` is a decision already withdrawn; offering the same button again
                     // would be a no-op dressed as an affordance.
                     canMarkAsUnplayed = ledger.state != LedgerState.UNPLAYED,
+                    artworkUrl = feeds[item.episode.feedUrl]?.imageUrl,
                 )
             },
         )
@@ -258,14 +254,11 @@ class ActivityViewModel(
     )
 }
 
-/**
- * Why a queued download has not started.
- *
- * Folder first: it is the only one the user can act on from here, and reporting "waiting for Wi-Fi"
- * while the real blocker is a missing folder sends them to the wrong place.
- */
-internal fun waitReason(folder: FolderState, online: Boolean): WaitReason = when {
-    folder != FolderState.GRANTED -> WaitReason.FOLDER
-    !online -> WaitReason.NETWORK
-    else -> WaitReason.WIFI
-}
+private fun EpisodeLedgerRow.toDelivered(feed: Feed?, episodeTitle: String?) = DeliveredUi(
+    fileName = writtenFileName.orEmpty(),
+    feedTitle = feed?.title,
+    episodeKey = episodeKey,
+    feedUrl = feedUrl,
+    episodeTitle = episodeTitle,
+    artworkUrl = feed?.imageUrl,
+)

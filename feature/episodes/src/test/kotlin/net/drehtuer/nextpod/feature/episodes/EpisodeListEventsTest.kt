@@ -369,4 +369,32 @@ class EpisodeListEventsTest : EpisodeListTestHarness() {
         assertTrue(!preview.exceedsFreeSpace)
         assertTrue(!preview.copy(freeBytes = null).exceedsFreeSpace)
     }
+
+    // ---- The way into the selection without a long press ----
+
+    @Test
+    fun `Select episodes starts an empty selection that the first tap fills`() = runTest {
+        seed(episode("a"), episode("b"))
+        val vm = viewModel(EpisodeFilter.TO_DECIDE)
+        runCurrent()
+
+        vm.onEvent(EpisodeListEvent.SelectionOpened)
+        runCurrent()
+        assertEquals(Selection(emptySet(), allInFilter = 2), vm.state.value.selection)
+
+        vm.onEvent(EpisodeListEvent.SelectionToggled("a"))
+        runCurrent()
+        assertEquals(setOf("a"), vm.state.value.selection?.keys)
+        assertTrue("selecting must not write", ledger.writes.isEmpty())
+    }
+
+    @Test
+    fun `the details of a feed failure are in the error log`() = runTest {
+        val vm = viewModel(EpisodeFilter.TO_DECIDE)
+
+        vm.effect.test {
+            vm.onEvent(EpisodeListEvent.FeedErrorDetailsClicked)
+            assertEquals(EpisodeListEffect.OpenErrorLog, awaitItem())
+        }
+    }
 }

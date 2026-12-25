@@ -3,7 +3,6 @@
 package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,19 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,15 +27,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
-import net.drehtuer.nextpod.core.ui.ArtworkSize
-import net.drehtuer.nextpod.core.ui.ChipRowPadding
+import net.drehtuer.nextpod.core.ui.EmptyState
+import net.drehtuer.nextpod.core.ui.FilterRow
 import net.drehtuer.nextpod.core.ui.LogoGap
 import net.drehtuer.nextpod.core.ui.MaxContentWidth
-import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.MinRowHeight
 import net.drehtuer.nextpod.core.ui.NextPodArtwork
 import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIconButton
 import net.drehtuer.nextpod.core.ui.NextPodIcons
 import net.drehtuer.nextpod.core.ui.NextPodMark
+import net.drehtuer.nextpod.core.ui.NextPodTopBar
+import net.drehtuer.nextpod.core.ui.PlaceholderRows
+import net.drehtuer.nextpod.core.ui.PlainButton
+import net.drehtuer.nextpod.core.ui.RowDivider
 import net.drehtuer.nextpod.core.ui.RowPadding
 import net.drehtuer.nextpod.core.ui.chromeGutterPadding
 import net.drehtuer.nextpod.core.ui.listGutterPadding
@@ -65,28 +63,18 @@ fun PodcastListScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { PodcastListTitle() },
-                actions = {
-                    // The app bar is the one place an icon-only control exists — the target is
-                    // conventional there and nowhere else (UI.adoc §18).
-                    IconButton(
-                        onClick = { onEvent(PodcastListEvent.ActivityClicked) },
-                        modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-                    ) {
-                        NextPodIcon(
-                            icon = NextPodIcons.Activity,
-                            contentDescription = if (state.activityBadge) "Activity, running" else "Activity",
-                        )
-                    }
-                    IconButton(
-                        onClick = { onEvent(PodcastListEvent.SettingsClicked) },
-                        modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-                    ) {
-                        NextPodIcon(NextPodIcons.Settings, contentDescription = "Settings")
-                    }
-                },
-            )
+            NextPodTopBar(title = { PodcastListTitle() }) {
+                NextPodIconButton(
+                    NextPodIcons.Activity,
+                    if (state.activityBadge) "Activity, running" else "Activity",
+                    onClick = { onEvent(PodcastListEvent.ActivityClicked) },
+                )
+                NextPodIconButton(
+                    NextPodIcons.Settings,
+                    "Settings",
+                    onClick = { onEvent(PodcastListEvent.SettingsClicked) },
+                )
+            }
         },
     ) { padding ->
         // The ONLY way to refresh feeds once subscriptions exist. `PodcastListEvent.PullToRefresh`
@@ -109,11 +97,13 @@ fun PodcastListScreen(
 
                     when (val content = state.content) {
                         PodcastListUiState.Content.NotConfigured -> NotConfiguredState(onEvent)
-                        PodcastListUiState.Content.Loading -> PodcastLoadingState()
+                        PodcastListUiState.Content.Loading -> PlaceholderRows("Loading podcasts")
                         PodcastListUiState.Content.NoSubscriptions -> NoSubscriptionsState(onEvent)
                         is PodcastListUiState.Content.Feeds -> {
                             Column(modifier = Modifier.padding(chromeGutterPadding())) {
-                                PodcastFilterChips(state.filter, onEvent)
+                                FilterRow(PodcastFilter.entries, state.filter, { it.label }) {
+                                    onEvent(PodcastListEvent.FilterChanged(it))
+                                }
                             }
                             FeedRows(content.feeds, state.totalUndecided, state.filter, now, onEvent)
                         }
@@ -157,40 +147,12 @@ private fun PodcastChrome(state: PodcastListUiState, onEvent: (PodcastListEvent)
         // checklist says it better — with the step it belongs to. Seen on the first device run,
         // where the two stacked.
         if (state.setup == null) {
-            (state.queueStatus as? QueueStatus.Paused)?.let { PodcastPausedBanner(it, onEvent) }
+            (state.queueStatus as? QueueStatus.Paused)?.let {
+                PausedBanner(it, onFix = { onEvent(PodcastListEvent.PausedBannerActionClicked) })
+            }
         }
-        if (state.isOffline) PodcastOfflineBanner()
+        if (state.isOffline) OfflineBanner()
         state.setup?.let { SetupCard(it, onEvent) }
-    }
-}
-
-/**
- * S1's filter chips — the same row shape issue #48 reported on S2, fixed the same way.
- *
- * It was never reported here because there are only two chips and they fit a 360 dp screen at the
- * default font scale. *With new episodes* and *All podcasts* are long labels, though, and a large
- * system font scale is all it takes to push the second one off the edge with no way to reach it.
- * One horizontally scrollable line (decision D3) keeps the header height fixed; the vertical padding
- * stops `sizeIn(minHeight = MinTouchTarget)` handing the grown chip height to the row beneath.
- */
-@Composable
-private fun PodcastFilterChips(selected: PodcastFilter, onEvent: (PodcastListEvent) -> Unit) {
-    Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = RowPadding, vertical = ChipRowPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        PodcastFilter.entries.forEach { filter ->
-            FilterChip(
-                selected = filter == selected,
-                onClick = { onEvent(PodcastListEvent.FilterChanged(filter)) },
-                label = { Text(filter.label, maxLines = 1, softWrap = false) },
-                modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-            )
-        }
     }
 }
 
@@ -210,11 +172,9 @@ private fun FeedRows(
     onEvent: (PodcastListEvent) -> Unit,
 ) {
     if (feeds.isEmpty()) {
-        CentredEmptyState(
-            message = "Nothing new. All caught up.",
-            actionLabel = "Show all podcasts",
-            onAction = { onEvent(PodcastListEvent.FilterChanged(PodcastFilter.ALL)) },
-        )
+        EmptyState(NextPodIcons.AllDone, "Nothing new. All caught up.") {
+            PlainButton("Show all podcasts", { onEvent(PodcastListEvent.FilterChanged(PodcastFilter.ALL)) })
+        }
         return
     }
     // Same gutter as S2, for the same reason and for consistency between the two lists (issue #92).
@@ -224,12 +184,12 @@ private fun FeedRows(
     ) {
         items(feeds, key = { it.url }) { feed ->
             PodcastRow(feed, now, onEvent)
-            HorizontalDivider()
+            RowDivider()
         }
         item {
             Text(
                 text = summaryLine(totalUndecided, feeds.size, filter),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 // Inside the gutter already — vertical only (issue #92).
                 modifier = Modifier.fillMaxWidth().padding(vertical = RowPadding),
@@ -249,9 +209,9 @@ private fun PodcastRow(feed: FeedUi, now: Instant, onEvent: (PodcastListEvent) -
         modifier =
         Modifier
             .fillMaxWidth()
-            .heightIn(min = ArtworkSize + RowPadding)
+            .heightIn(min = MinRowHeight)
             .clickable { onEvent(PodcastListEvent.FeedClicked(feed.url)) }
-            .padding(vertical = RowPadding),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(RowPadding),
     ) {
@@ -262,13 +222,13 @@ private fun PodcastRow(feed: FeedUi, now: Instant, onEvent: (PodcastListEvent) -
             Text(
                 // The URL until the first fetch supplies a title — never "Unknown podcast".
                 text = feed.displayTitle,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = feed.secondaryLine(now),
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

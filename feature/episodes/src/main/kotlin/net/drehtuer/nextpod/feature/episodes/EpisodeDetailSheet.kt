@@ -2,22 +2,21 @@
 
 package net.drehtuer.nextpod.feature.episodes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -25,24 +24,36 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.ZoneId
 import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.ui.Banner
+import net.drehtuer.nextpod.core.ui.DownloadBar
+import net.drehtuer.nextpod.core.ui.MainButton
+import net.drehtuer.nextpod.core.ui.MaxContentWidth
 import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodArtwork
+import net.drehtuer.nextpod.core.ui.NextPodBottomBar
 import net.drehtuer.nextpod.core.ui.NextPodIcon
 import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.NextPodTopBar
+import net.drehtuer.nextpod.core.ui.PlainButton
+import net.drehtuer.nextpod.core.ui.RowDivider
 import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.SideButton
+import net.drehtuer.nextpod.core.ui.Tone
 
 /**
- * S3 — the episode detail sheet (`UI.adoc` §6).
+ * S3 — one episode (`UI.adoc` §6), open for every episode in every state.
  *
- * A **full screen**, open for every episode regardless of state including the
- * de-emphasised ones. Its buttons come from [EpisodeUi.actions] and its labels from the same
- * [labelFor] the row uses, so the sheet and the row it opened from cannot offer different actions
- * (`UI.adoc` §12.6) — which is also why *Choose folder* replaces *Retry* here too.
+ * A full screen, not a sheet: a sheet inside a destination of its own left an empty white page behind
+ * when it was dragged down.
+ *
+ * Its actions are those of [EpisodeUi.actions] with the labels of the row, so that the two cannot offer
+ * different things (`UI.adoc` §12.6). [barActions] decides which are buttons; the menu has the rest.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EpisodeDetailSheet(
     state: EpisodeDetailUiState,
@@ -50,89 +61,95 @@ fun EpisodeDetailSheet(
     modifier: Modifier = Modifier,
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
-    // A FULL SCREEN, NOT A BOTTOM SHEET.
-    //
-    // It was a `ModalBottomSheet` rendered inside a full-screen `composable` navigation destination,
-    // which is a contradiction: the destination owns the whole window and had nothing in it, so the
-    // sheet floated over an empty page. Dragging the sheet down dismissed it and revealed that empty
-    // page — the "pull down leads to a white screen" the author reported. Nothing had navigated
-    // away, so `Dismissed` never popped the backstack either; the screen was simply blank.
-    //
-    // Made a real screen rather than teaching the sheet to survive a drag: show notes run to
-    // paragraphs and the sheet was already `skipPartiallyExpanded`, i.e. always full height. It was
-    // a full screen wearing a sheet's clothes. `UI.adoc` §6 amended to match.
+    val episode = state.episode
+    val decide: (EpisodeUiAction) -> Unit = { onEvent(EpisodeDetailEvent.Triage(it)) }
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                // No title: the header immediately below already names the podcast, the date and the
-                // duration, and repeating the feed title in the bar just spends the one line a long
-                // episode title needs. The bar is here for the back affordance.
-                title = {},
-                navigationIcon = {
-                    IconButton(
-                        onClick = { onEvent(EpisodeDetailEvent.Dismissed) },
-                        modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-                    ) {
-                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
-                    }
-                },
-            )
+            // No title: the header right below has it, in full.
+            NextPodTopBar(title = "", onBack = { onEvent(EpisodeDetailEvent.Dismissed) }) {
+                EpisodeMenu(episode, episode.actions - episode.barActions().toSet(), "More actions", decide)
+            }
         },
+        bottomBar = { DecisionBar(episode, decide) },
     ) { padding ->
-        Column(
-            modifier =
-            Modifier
-                .padding(padding)
-                .padding(horizontal = RowPadding)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(SheetSpacing),
+        Box(
+            modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            SheetHeader(state.episode, zone)
-            StatusSection(state, onEvent)
-            Description(state.descriptionHtml, onEvent)
-            state.episodePageUrl?.let { EpisodePageRow(onEvent) }
-            DetailActions(state.episode, onEvent)
+            Column(
+                modifier = Modifier.widthIn(max = MaxContentWidth).padding(horizontal = RowPadding),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Header(episode, zone)
+                StateCard(state, onEvent)
+                Description(state.descriptionHtml, onEvent)
+                state.episodePageUrl?.let { EpisodePageRow(onEvent) }
+            }
         }
     }
 }
 
-private val SheetSpacing = 12.dp
-
 @Composable
-private fun SheetHeader(episode: EpisodeUi, zone: ZoneId) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(episode.title, style = MaterialTheme.typography.titleMedium)
-        Text(
-            // The feed's own title, then date and duration — each part omitted when absent rather
-            // than filled in with a placeholder (UI.adoc §5).
-            text =
-            listOfNotNull(episode.feedTitle, episode.metaLine(zone).takeIf { it.isNotEmpty() })
-                .joinToString(" · "),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+private fun Header(episode: EpisodeUi, zone: ZoneId) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(RowPadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        NextPodArtwork(url = episode.artworkUrl, title = episode.title, size = HeaderArtwork)
+        Column {
+            Text(
+                episode.feedTitle,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            // Date, length and size, each left out when the feed does not have it (UI.adoc §5).
+            val meta = episode.metaLine(zone)
+            if (meta.isNotEmpty()) {
+                Text(
+                    meta,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
+    Text(episode.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
 }
 
+private val HeaderArtwork = 72.dp
+
+/** What happened to the episode so far. Nothing at all while it is undecided. */
 @Composable
-private fun StatusSection(state: EpisodeDetailUiState, onEvent: (EpisodeDetailEvent) -> Unit) {
+private fun StateCard(state: EpisodeDetailUiState, onEvent: (EpisodeDetailEvent) -> Unit) {
     val episode = state.episode
-    if (episode.ledgerState == LedgerState.DOWNLOADING) DownloadProgressBar(episode.progress)
-
-    // Where the file went. Reported from what we wrote, never from looking in the folder: the
-    // player owns that file and may already have deleted it (CLAUDE.md §11).
-    state.deliveredTo?.let {
-        Text(it, style = MaterialTheme.typography.bodyMedium)
-    } ?: episode.statusLine()?.let {
-        Text(it, style = MaterialTheme.typography.bodyMedium)
-    }
-
-    if (episode.ledgerState == LedgerState.ERROR) {
-        TextButton(
-            onClick = { onEvent(EpisodeDetailEvent.ErrorDetailsClicked) },
-            modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-        ) { Text("Error details") }
+    when (episode.ledgerState) {
+        LedgerState.DOWNLOADING ->
+            Banner(
+                Tone.NEUTRAL,
+                NextPodIcons.Download,
+                "Downloading",
+                detail = progressLine(episode.progress),
+                extra = { DownloadBar(episode.progress?.percent, Modifier.padding(vertical = 4.dp)) },
+            )
+        // What was written, never a look into the folder: the player owns the file and may have
+        // deleted it (CLAUDE.md §11).
+        LedgerState.DOWNLOADED ->
+            Banner(Tone.OK, NextPodIcons.Downloaded, "Downloaded", detail = state.deliveredTo)
+        LedgerState.ERROR ->
+            Banner(
+                Tone.ERROR,
+                NextPodIcons.InputError,
+                episode.lastError?.message ?: "The download failed",
+                detail = episode.lastError?.let { "${triedLine(it.attempts)}." },
+            ) { ink ->
+                PlainButton("Open error log", { onEvent(EpisodeDetailEvent.ErrorDetailsClicked) }, color = ink)
+            }
+        else -> {
+            val icon = episode.statusIcon() ?: return
+            val waiting = episode.ledgerState == LedgerState.QUEUED
+            Banner(if (waiting) Tone.OFFLINE else Tone.NEUTRAL, icon, episode.statusLine().orEmpty())
+        }
     }
 }
 
@@ -155,7 +172,7 @@ private fun Description(raw: String, onEvent: (EpisodeDetailEvent) -> Unit) {
     CompositionLocalProvider(LocalUriHandler provides handler) {
         Text(
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -163,33 +180,56 @@ private fun Description(raw: String, onEvent: (EpisodeDetailEvent) -> Unit) {
 
 @Composable
 private fun EpisodePageRow(onEvent: (EpisodeDetailEvent) -> Unit) {
-    HorizontalDivider()
-    TextButton(
-        onClick = { onEvent(EpisodeDetailEvent.OpenInBrowserClicked) },
-        modifier = Modifier.fillMaxWidth().sizeIn(minHeight = MinTouchTarget),
-    ) {
-        Text(
-            text = "Open episode page in browser",
-            modifier = Modifier.fillMaxWidth(),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    Column {
+        RowDivider()
+        Row(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = MinTouchTarget)
+                .clickable { onEvent(EpisodeDetailEvent.OpenInBrowserClicked) }
+                .padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(RowPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NextPodIcon(NextPodIcons.OpenInBrowser, contentDescription = null)
+            Text(
+                "Open episode page in browser",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            NextPodIcon(NextPodIcons.LeavesApp, contentDescription = null)
+        }
     }
 }
 
+/** At most two, the main one last and therefore at the right, where the thumb is. */
+internal fun EpisodeUi.barActions(): List<EpisodeUiAction> {
+    val main = MAIN_ACTIONS.firstOrNull { it in actions }
+    val side = SIDE_ACTIONS.firstOrNull { it in actions }
+    return listOfNotNull(side, main)
+}
+
+private val MAIN_ACTIONS =
+    listOf(EpisodeUiAction.DOWNLOAD, EpisodeUiAction.RETRY, EpisodeUiAction.DOWNLOAD_AGAIN, EpisodeUiAction.CANCEL)
+private val SIDE_ACTIONS = listOf(EpisodeUiAction.MARK_AS_PLAYED, EpisodeUiAction.MARK_AS_UNPLAYED)
+
+/** Filled only for what the screen suggests. A second download and a cancel are not suggestions. */
+private val FILLED = setOf(EpisodeUiAction.DOWNLOAD, EpisodeUiAction.RETRY)
+
 @Composable
-private fun DetailActions(episode: EpisodeUi, onEvent: (EpisodeDetailEvent) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = RowPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        episode.actions.forEach { action ->
-            val label = action.labelFor(episode) ?: return@forEach
-            TextButton(
-                onClick = { onEvent(EpisodeDetailEvent.Triage(action)) },
-                modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-            ) { Text(label) }
+private fun DecisionBar(episode: EpisodeUi, onAction: (EpisodeUiAction) -> Unit) {
+    val actions = episode.barActions()
+    if (actions.isEmpty()) return
+    NextPodBottomBar {
+        actions.forEach { action ->
+            val label = if (action == EpisodeUiAction.CANCEL) "Cancel download" else action.menuLabelFor(episode)
+            val place = Modifier.weight(1f)
+            if (action in FILLED) {
+                MainButton(label, { onAction(action) }, place, action.icon)
+            } else {
+                SideButton(label, { onAction(action) }, place, action.icon)
+            }
         }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import java.time.Instant
 import java.time.ZoneOffset
 import net.drehtuer.nextpod.core.model.port.LogCategory
@@ -32,6 +33,7 @@ class ErrorLogScreenTest {
     val compose = createComposeRule()
 
     private val events = mutableListOf<ErrorLogEvent>()
+    private val now = Instant.parse("2026-08-01T08:00:00Z")
 
     private fun entry(
         id: Long = 1,
@@ -53,7 +55,7 @@ class ErrorLogScreenTest {
 
     private fun render(state: ErrorLogUiState) {
         compose.setContent {
-            ErrorLogScreen(state = state, onEvent = { events += it }, onBack = {}, zone = ZoneOffset.UTC)
+            ErrorLogScreen(state = state, onEvent = { events += it }, onBack = {}, zone = ZoneOffset.UTC, now = now)
         }
     }
 
@@ -63,7 +65,7 @@ class ErrorLogScreenTest {
 
         compose.onNodeWithText("No space left on device").assertIsDisplayed()
         compose.onAllNodes(hasText("ENOSPC", substring = true)).assertCountEquals(0)
-        compose.onNodeWithText("Show technical detail").assertIsDisplayed()
+        compose.onNodeWithText("Details").assertIsDisplayed()
     }
 
     @Test
@@ -78,7 +80,7 @@ class ErrorLogScreenTest {
         // Without this, one feed failing hourly evicts every one-off error within a day.
         render(ErrorLogUiState(entries = listOf(entry(occurrences = 14))))
 
-        compose.onNode(hasText("× 14", substring = true)).assertIsDisplayed()
+        compose.onNodeWithText("14 times since 30 Jul 04:12").assertIsDisplayed()
     }
 
     @Test
@@ -103,7 +105,7 @@ class ErrorLogScreenTest {
         render(ErrorLogUiState(entries = listOf(entry(1), entry(2)), pendingClear = true))
 
         compose.onNode(hasText("Clear all 2 log entries?", substring = true)).assertIsDisplayed()
-        compose.onNode(hasText("only on this device", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("only on this phone", substring = true)).assertIsDisplayed()
 
         compose.onNodeWithText("Cancel").performClick()
         assertTrue(events.contains(ErrorLogEvent.ClearCancelled))
@@ -116,6 +118,48 @@ class ErrorLogScreenTest {
         compose.onNodeWithText("Sync").performClick()
 
         assertEquals(listOf(ErrorLogEvent.FilterChanged(LogCategory.SYNC)), events)
+    }
+
+    /** Account problems are the ones only the user can solve, so they keep a filter of their own. */
+    @Test
+    fun `account problems have a filter and lead to the settings`() {
+        render(ErrorLogUiState(entries = listOf(entry(category = LogCategory.AUTH, detail = null))))
+
+        compose.onNodeWithText("Account").performScrollTo().performClick()
+        compose.onAllNodes(hasText("Details")).assertCountEquals(0)
+        compose.onNodeWithText("Open settings").performClick()
+
+        assertEquals(
+            listOf(ErrorLogEvent.FilterChanged(LogCategory.AUTH), ErrorLogEvent.SettingsClicked),
+            events,
+        )
+    }
+
+    @Test
+    fun `every category has a filter, and only account problems offer the settings`() {
+        render(ErrorLogUiState(entries = listOf(entry())))
+
+        listOf("All", "Sync", "Feed", "Download", "Storage", "Account").forEach {
+            compose.onNodeWithText(it).performScrollTo().assertIsDisplayed()
+        }
+        compose.onAllNodes(hasText("Open settings")).assertCountEquals(0)
+    }
+
+    @Test
+    fun `an entry says when and what it is about`() {
+        render(ErrorLogUiState(entries = listOf(entry(1), entry(2)), sources = mapOf(1L to "Brühe in zehn Minuten")))
+
+        compose.onNodeWithText("31 Jul 21:14 · Brühe in zehn Minuten").assertIsDisplayed()
+        compose.onNodeWithText("31 Jul 21:14").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the day is left out for today only`() {
+        val today = EntryTime(ZoneOffset.UTC, Instant.parse("2026-07-31T23:00:00Z"))
+
+        assertEquals("21:14", today.last(entry()))
+        assertEquals("31 Jul 21:14", EntryTime(ZoneOffset.UTC, now).last(entry()))
+        assertEquals(null, today.repeated(entry()))
     }
 
     @Test

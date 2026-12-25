@@ -5,6 +5,7 @@ package net.drehtuer.nextpod.ui
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -15,12 +16,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
@@ -78,9 +82,21 @@ fun NextPodNavHost(
                 DetailDestination(key, factory, host)
             }
         }
-        SnackbarHost(hostState = snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+        SnackbarHost(
+            hostState = snackbar,
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = navController.bottomBarHeight()),
+        )
     }
 }
+
+/** A message must not cover the two decisions of the episode screen, the one screen with a permanent bar. */
+@Composable
+private fun NavHostController.bottomBarHeight(): Dp {
+    val entry by currentBackStackEntryAsState()
+    return if (entry?.destination?.route == Routes.EPISODE_DETAIL) BOTTOM_BAR_HEIGHT else 0.dp
+}
+
+private val BOTTOM_BAR_HEIGHT = 72.dp
 
 /**
  * What a destination needs from the activity around it: where to go, where to say things, and the
@@ -146,6 +162,7 @@ private fun EpisodesDestination(feedUrl: String, factory: EpisodeViewModelFactor
             is EpisodeListEffect.OpenDetail -> host.navController.navigate(Routes.episodeDetail(effect.episodeKey))
             EpisodeListEffect.NavigateUp -> host.navController.popBackStack()
             EpisodeListEffect.OpenActivity -> host.navController.navigate(Routes.ACTIVITY)
+            EpisodeListEffect.OpenErrorLog -> host.navController.navigate(Routes.ERROR_LOG)
             is EpisodeListEffect.OpenUrl -> host.onOpenUrl(effect.url)
             is EpisodeListEffect.CopyLink -> host.actions.copy(effect.url)
             EpisodeListEffect.ResolvePausedQueue -> host.onChooseFolder()

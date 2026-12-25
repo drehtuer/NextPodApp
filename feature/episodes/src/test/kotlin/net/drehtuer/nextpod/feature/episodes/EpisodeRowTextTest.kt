@@ -3,9 +3,11 @@
 package net.drehtuer.nextpod.feature.episodes
 
 import java.time.Duration
+import java.time.Instant
 import java.time.ZoneOffset
 import net.drehtuer.nextpod.core.model.ErrorCause
 import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.model.port.Connectivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
@@ -126,11 +128,11 @@ class EpisodeRowTextTest {
                 LedgerState.UNPLAYED to null,
                 // Progress, not a word, carries a running download.
                 LedgerState.DOWNLOADING to null,
-                LedgerState.QUEUED to "queued",
-                LedgerState.DOWNLOADED to "downloaded",
-                LedgerState.SKIPPED to "played",
-                LedgerState.HANDLED_REMOTELY to "handled elsewhere",
-                LedgerState.ERROR to "failed",
+                LedgerState.QUEUED to "Waiting to start",
+                LedgerState.DOWNLOADED to "Downloaded",
+                LedgerState.SKIPPED to "Played",
+                LedgerState.HANDLED_REMOTELY to "Handled in another app",
+                LedgerState.ERROR to "Failed",
             )
         expected.forEach { (state, line) -> assertEquals("state=$state", line, ui(state).statusLine()) }
     }
@@ -140,7 +142,7 @@ class EpisodeRowTextTest {
         val failure = FailureUi(ErrorCause.NETWORK, "connection reset", attempts = 3, retryable = true)
         val failed = ui(LedgerState.ERROR, failure)
 
-        assertEquals("failed — connection reset (attempt 3)", failed.statusLine())
+        assertEquals("Failed: connection reset (tried 3 times)", failed.statusLine())
     }
 
     /** The badge sits *beside* the status line, so one without the other is a half-rendered state. */
@@ -156,6 +158,43 @@ class EpisodeRowTextTest {
     @Test
     fun `handled elsewhere does not wear the downloaded tick`() {
         assertNotEquals(ui(LedgerState.DOWNLOADED).statusIcon(), ui(LedgerState.HANDLED_REMOTELY).statusIcon())
+    }
+
+    /** The folder first, because it is the only reason the user has to act on. */
+    @Test
+    fun `a waiting download names what really holds it back`() {
+        val wifi = Connectivity(online = true, metered = false)
+        val mobile = Connectivity(online = true, metered = true)
+        val offline = Connectivity(online = false, metered = false)
+
+        assertEquals(WaitReason.FOLDER, waitReason(FolderState.NOT_CHOSEN, offline, allowMobileData = false))
+        assertEquals(WaitReason.FOLDER, waitReason(FolderState.REVOKED, wifi, allowMobileData = false))
+        assertEquals(WaitReason.NETWORK, waitReason(FolderState.GRANTED, offline, allowMobileData = true))
+        assertEquals(WaitReason.WIFI, waitReason(FolderState.GRANTED, mobile, allowMobileData = false))
+        assertEquals(WaitReason.START, waitReason(FolderState.GRANTED, mobile, allowMobileData = true))
+        // On Wi-Fi it must not claim to wait for Wi-Fi.
+        assertEquals(WaitReason.START, waitReason(FolderState.GRANTED, wifi, allowMobileData = false))
+    }
+
+    @Test
+    fun `an episode without audio says so`() {
+        assertEquals("No audio in this episode", ui().copy(hasEnclosure = false).statusLine())
+    }
+
+    @Test
+    fun `the date leaves out the current year only`() {
+        val episode = ui().copy(publishedAt = Instant.parse("2026-12-22T09:00:00Z"))
+
+        assertEquals("22 Dec", episode.metaLine(ZoneOffset.UTC, currentYear = 2026))
+        assertEquals("22 Dec 2026", episode.metaLine(ZoneOffset.UTC, currentYear = 2027))
+        assertEquals("22 Dec 2026", episode.metaLine(ZoneOffset.UTC))
+    }
+
+    @Test
+    fun `progress is told in the figures that are known`() {
+        assertEquals("Resuming", progressLine(null))
+        assertEquals("12 MB", progressLine(DownloadProgress(12_000_000, totalBytes = null)))
+        assertEquals("50 % · 12 of 24 MB", progressLine(DownloadProgress(12_000_000, totalBytes = 24_000_000)))
     }
 
     @Test

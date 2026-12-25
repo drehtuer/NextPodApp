@@ -36,6 +36,8 @@ data class EpisodeUi(
     val descriptionSnippet: String,
     val ledgerState: LedgerState?,
     val progress: DownloadProgress? = null,
+    /** Only meaningful while the download is queued. */
+    val waitReason: WaitReason = WaitReason.START,
     val writtenFileName: String? = null,
     /** The typed failure, so a row can tell *Retry* from *Choose folder* (`architecture.adoc` §11). */
     val lastError: FailureUi? = null,
@@ -162,6 +164,7 @@ fun EpisodeListItem.toUi(
     // still the durable record. This is what the *user* is told is happening.
     ledgerState = if (work.isStranded(this)) LedgerState.QUEUED else ledger?.state,
     progress = work.progress[episode.episodeKey],
+    waitReason = work.waiting,
     writtenFileName = ledger?.writtenFileName,
     lastError = ledger?.toFailureUi(),
     hasEnclosure = episode.enclosureUrl.isNotBlank(),

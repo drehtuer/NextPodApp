@@ -10,43 +10,47 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import net.drehtuer.nextpod.core.model.port.LogCategory
 import net.drehtuer.nextpod.core.model.port.LogEntry
+import net.drehtuer.nextpod.core.ui.DialogAction
+import net.drehtuer.nextpod.core.ui.DialogText
+import net.drehtuer.nextpod.core.ui.EmptyState
+import net.drehtuer.nextpod.core.ui.FilterRow
 import net.drehtuer.nextpod.core.ui.MaxContentWidth
-import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.NextPodDialog
 import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIconButton
 import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.NextPodTopBar
+import net.drehtuer.nextpod.core.ui.PlainButton
+import net.drehtuer.nextpod.core.ui.RowDivider
 import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.TextButtonInset
 
 /**
  * S8 — the error log (`UI.adoc` §11).
  *
  * Read-only and device-local. Every entry leads with a **plain-language sentence**; the technical
- * half is collapsed behind *show technical detail* and is what gets pasted into a bug report.
+ * half is collapsed behind *Details* and is what gets pasted into a bug report.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ErrorLogScreen(
     state: ErrorLogUiState,
@@ -54,34 +58,24 @@ fun ErrorLogScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     zone: ZoneId = ZoneId.systemDefault(),
+    now: Instant = Instant.now(),
 ) {
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text("Error log") },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    // Disabled, not hidden, when the log is empty — the affordance stays where the
-                    // user learned it (UI.adoc §11).
-                    IconButton(
-                        onClick = { onEvent(ErrorLogEvent.CopyAllClicked) },
-                        enabled = state.canClear,
-                    ) { NextPodIcon(NextPodIcons.Copy, contentDescription = "Copy all") }
-                    IconButton(
-                        onClick = { onEvent(ErrorLogEvent.ShareClicked) },
-                        enabled = state.canClear,
-                    ) { NextPodIcon(NextPodIcons.Share, contentDescription = "Share") }
-                    IconButton(
-                        onClick = { onEvent(ErrorLogEvent.ClearRequested) },
-                        enabled = state.canClear,
-                    ) { NextPodIcon(NextPodIcons.Clear, contentDescription = "Clear") }
-                },
-            )
+            NextPodTopBar(title = "Error log", onBack = onBack) {
+                // Disabled, not hidden, when the log is empty — the affordance stays where the
+                // user learned it (UI.adoc §11).
+                val any = state.canClear
+                NextPodIconButton(
+                    NextPodIcons.Copy,
+                    "Copy all",
+                    { onEvent(ErrorLogEvent.CopyAllClicked) },
+                    enabled = any,
+                )
+                NextPodIconButton(NextPodIcons.Share, "Share", { onEvent(ErrorLogEvent.ShareClicked) }, enabled = any)
+                NextPodIconButton(NextPodIcons.Clear, "Clear", { onEvent(ErrorLogEvent.ClearRequested) }, enabled = any)
+            }
         },
     ) { padding ->
         Column(
@@ -89,8 +83,12 @@ fun ErrorLogScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(modifier = Modifier.widthIn(max = MaxContentWidth)) {
-                CategoryChips(state.filter, onEvent)
-                if (state.entries.isEmpty()) NothingFailed() else Entries(state, onEvent, zone)
+                FilterRow(FILTERS, state.filter, { it?.label ?: "All" }) { onEvent(ErrorLogEvent.FilterChanged(it)) }
+                if (state.entries.isEmpty()) {
+                    EmptyState(NextPodIcons.AllDone, "Nothing has failed.", detail = KEPT)
+                } else {
+                    Entries(state, onEvent, EntryTime(zone, now))
+                }
             }
         }
     }
@@ -98,139 +96,129 @@ fun ErrorLogScreen(
     if (state.pendingClear) ClearConfirmationDialog(state.entries.size, onEvent)
 }
 
-@Composable
-private fun CategoryChips(selected: LogCategory?, onEvent: (ErrorLogEvent) -> Unit) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = RowPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        FilterChip(
-            selected = selected == null,
-            onClick = { onEvent(ErrorLogEvent.FilterChanged(null)) },
-            label = { Text("All") },
-            modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-        )
-        LogCategory.entries.forEach { category ->
-            FilterChip(
-                selected = category == selected,
-                onClick = { onEvent(ErrorLogEvent.FilterChanged(category)) },
-                label = { Text(category.label) },
-                modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-            )
-        }
-    }
-}
+/** `null` is *All*. */
+private val FILTERS: List<LogCategory?> = listOf<LogCategory?>(null) + LogCategory.entries
+
+private const val KEPT = "The last 200 entries. Nothing leaves this phone."
 
 internal val LogCategory.label: String
-    get() = name.lowercase().replaceFirstChar { it.uppercase() }
+    get() =
+        when (this) {
+            LogCategory.AUTH -> "Account"
+            else -> name.lowercase().replaceFirstChar { it.uppercase() }
+        }
 
 @Composable
-private fun NothingFailed() {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(RowPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        NextPodIcon(NextPodIcons.AllDone, contentDescription = null)
-        Text("Nothing has failed.", style = MaterialTheme.typography.bodyLarge)
-        Text(
-            "Keeps the last 200 entries · nothing leaves the device",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun Entries(state: ErrorLogUiState, onEvent: (ErrorLogEvent) -> Unit, zone: ZoneId) {
+private fun Entries(state: ErrorLogUiState, onEvent: (ErrorLogEvent) -> Unit, time: EntryTime) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(state.entries, key = { it.id }) { entry ->
-            EntryRow(entry, entry.id in state.expanded, onEvent, zone)
-            HorizontalDivider()
+            EntryRow(entry, state.sources[entry.id], entry.id in state.expanded, onEvent, time)
+            RowDivider(Modifier.padding(horizontal = RowPadding))
         }
         item {
             Text(
-                "Keeps the last 200 entries · nothing leaves the device",
-                style = MaterialTheme.typography.bodySmall,
+                KEPT,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(RowPadding),
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EntryRow(entry: LogEntry, isExpanded: Boolean, onEvent: (ErrorLogEvent) -> Unit, zone: ZoneId) {
-    Column(
+private fun EntryRow(
+    entry: LogEntry,
+    source: String?,
+    isExpanded: Boolean,
+    onEvent: (ErrorLogEvent) -> Unit,
+    time: EntryTime,
+) {
+    Row(
         modifier =
         Modifier
             .fillMaxWidth()
             .clickable { onEvent(ErrorLogEvent.EntryClicked(entry.id)) }
-            .padding(RowPadding),
+            .padding(horizontal = RowPadding, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(RowPadding),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // A user-fixable input problem, or a condition the app is in — never interchangeable
-            // (UI.adoc §18).
-            NextPodIcon(entry.category.icon, contentDescription = null)
-            Text(entry.header(zone), style = MaterialTheme.typography.labelMedium)
-        }
-        // The plain sentence first: it is what the user reads (UI.adoc §11).
-        Text(entry.message, style = MaterialTheme.typography.bodyMedium)
-        entry.subtitle()?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        entry.detail?.let { detail ->
-            TextButton(
-                onClick = { onEvent(ErrorLogEvent.DetailToggled(entry.id)) },
-                modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-            ) {
-                NextPodIcon(NextPodIcons.ChevronRight, contentDescription = null)
-                Text(if (isExpanded) "Hide technical detail" else "Show technical detail")
-            }
-            if (isExpanded) {
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        // The icon is the only place that names the category, so it needs its word for a screen reader.
+        NextPodIcon(entry.category.icon, contentDescription = entry.category.label)
+        Column(Modifier.weight(1f)) {
+            // The plain sentence first: it is what the user reads (UI.adoc §11).
+            Text(entry.message, style = MaterialTheme.typography.titleMedium)
+            Detail(listOfNotNull(time.last(entry), source).joinToString(" · "))
+            time.repeated(entry)?.let { Detail(it) }
+            if (isExpanded) entry.detail?.let { TechnicalDetail(it) }
+            FlowRow(Modifier.offset(x = -TextButtonInset)) {
+                if (entry.detail != null) {
+                    PlainButton(
+                        if (isExpanded) "Hide details" else "Details",
+                        { onEvent(ErrorLogEvent.DetailToggled(entry.id)) },
+                    )
+                }
+                if (entry.category == LogCategory.AUTH) {
+                    PlainButton("Open settings", { onEvent(ErrorLogEvent.SettingsClicked) })
+                }
             }
         }
     }
 }
 
-/** `STORAGE` and `DOWNLOAD` are conditions; `SYNC`, `FEED` and `AUTH` usually point at a setting. */
+@Composable
+private fun Detail(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun TechnicalDetail(text: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.small,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            fontFamily = FontFamily.Monospace,
+            modifier = Modifier.padding(12.dp),
+        )
+    }
+}
+
 internal val LogCategory.icon: Int
     get() =
         when (this) {
-            LogCategory.STORAGE, LogCategory.DOWNLOAD -> NextPodIcons.Warning
-            LogCategory.SYNC, LogCategory.FEED, LogCategory.AUTH -> NextPodIcons.InputError
+            LogCategory.DOWNLOAD -> NextPodIcons.Download
+            LogCategory.FEED -> NextPodIcons.Feed
+            LogCategory.SYNC, LogCategory.AUTH -> NextPodIcons.SyncFailed
+            LogCategory.STORAGE -> NextPodIcons.Warning
         }
 
 /** Absolute and local: a relative time is useless when correlating with a server log. */
-internal fun LogEntry.header(zone: ZoneId): String {
-    val stamp = ENTRY_FORMAT.withZone(zone).format(Instant.ofEpochMilli(at))
-    val repeat = if (occurrences > 1) "  × $occurrences" else ""
-    return "$stamp · ${category.name}$repeat"
-}
+internal class EntryTime(private val zone: ZoneId, now: Instant) {
+    private val today = now.atZone(zone).toLocalDate()
 
-/**
- * The collapse window, shown only when there *was* one — a single occurrence has no range worth
- * printing, and "first 21:14 · last 21:14" is noise.
- */
-internal fun LogEntry.subtitle(): String? = when {
-    occurrences > 1 -> "first ${SHORT_FORMAT.format(
-        Instant.ofEpochMilli(firstSeenAt).atZone(ZoneId.systemDefault()),
-    )}"
-    feedUrl != null -> feedUrl
-    else -> null
-}
+    /** When it happened last. The day is left out for today. */
+    fun last(entry: LogEntry): String {
+        val at = Instant.ofEpochMilli(entry.at).atZone(zone)
+        return (if (at.toLocalDate() == today) TIME else DAY_AND_TIME).format(at)
+    }
 
-private val ENTRY_FORMAT = DateTimeFormatter.ofPattern("dd MMM HH:mm")
-private val SHORT_FORMAT = DateTimeFormatter.ofPattern("dd MMM HH:mm")
+    /** Only when it did happen more than once — a single occurrence has no range worth printing. */
+    fun repeated(entry: LogEntry): String? {
+        if (entry.occurrences <= 1) return null
+        val first = Instant.ofEpochMilli(entry.firstSeenAt).atZone(zone)
+        return "${entry.occurrences} times since ${DAY_AND_TIME.format(first)}"
+    }
+
+    private companion object {
+        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        val DAY_AND_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM HH:mm")
+    }
+}
 
 /**
  * Clearing always confirms (`UI.adoc` §11): the dialog names the count and says the log is
@@ -238,17 +226,11 @@ private val SHORT_FORMAT = DateTimeFormatter.ofPattern("dd MMM HH:mm")
  */
 @Composable
 private fun ClearConfirmationDialog(count: Int, onEvent: (ErrorLogEvent) -> Unit) {
-    AlertDialog(
-        onDismissRequest = { onEvent(ErrorLogEvent.ClearCancelled) },
-        title = { Text(if (count == 1) "Clear 1 log entry?" else "Clear all $count log entries?") },
-        text = {
-            Text("The log is only on this device — there is no copy anywhere else, and this can't be undone.")
-        },
-        confirmButton = {
-            TextButton(onClick = { onEvent(ErrorLogEvent.ClearConfirmed) }) { Text("Clear") }
-        },
-        dismissButton = {
-            TextButton(onClick = { onEvent(ErrorLogEvent.ClearCancelled) }) { Text("Cancel") }
-        },
-    )
+    NextPodDialog(
+        title = if (count == 1) "Clear 1 log entry?" else "Clear all $count log entries?",
+        dismiss = DialogAction("Cancel") { onEvent(ErrorLogEvent.ClearCancelled) },
+        confirm = DialogAction("Clear", destructive = true) { onEvent(ErrorLogEvent.ClearConfirmed) },
+    ) {
+        DialogText("The log is only on this phone. There is no copy anywhere else, and this can't be undone.")
+    }
 }

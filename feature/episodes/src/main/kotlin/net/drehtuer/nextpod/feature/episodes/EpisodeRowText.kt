@@ -2,25 +2,25 @@
 
 package net.drehtuer.nextpod.feature.episodes
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.ui.LocalSyncColors
 import net.drehtuer.nextpod.core.ui.NextPodIcons
 
 internal const val MINUTES_PER_HOUR = 60
 
-// How an episode reads as words and badges, split from what the row draws.
-//
-// The seam detekt asked for when `EpisodeRow.kt` hit its function ceiling, and a real one: these are
-// pure functions of an `EpisodeUi` with no Compose in them, which is why the row, the detail sheet
-// and S7 can all share them — and why they are unit-testable without a Compose runtime.
+// How an episode reads as words and signs, split from what the row draws. The row, the episode screen
+// and the activity screen share these, so that one episode never has two descriptions.
 
 /**
- * A `FOLDER_UNAVAILABLE` or `DISK_FULL` failure replaces *Retry* with the action that can actually
- * clear it (`UI.adoc` §12.11, `architecture.adoc` §11) — a Retry there is a button that cannot work.
+ * A failure that needs the user replaces *Retry* with the action that can clear it (`UI.adoc` §12.11,
+ * `architecture.adoc` §11). A Retry there is a button that cannot work.
  */
 internal fun EpisodeUiAction.labelFor(episode: EpisodeUi): String? = when (this) {
     EpisodeUiAction.DOWNLOAD -> "Download"
@@ -34,49 +34,107 @@ internal fun EpisodeUiAction.labelFor(episode: EpisodeUi): String? = when (this)
             FailureRemedy.FREE_UP_SPACE -> "Free up space"
             null -> "Retry"
         }
-    // Reachable from the row overflow and the detail sheet, not as a primary button.
+    // Only in menus, never a button.
     EpisodeUiAction.OPEN_IN_BROWSER, EpisodeUiAction.COPY_LINK -> null
 }
 
-internal fun EpisodeUi.metaLine(zone: ZoneId): String =
-    listOfNotNull(publishedAt?.formatDate(zone), duration?.formatDuration(), sizeBytes?.formatSize())
+/**
+ * The label in a menu. Unlike [labelFor] it is never `null`, because a menu that drops an item
+ * silently is how *Copy episode link* once stayed out of reach.
+ */
+internal fun EpisodeUiAction.menuLabelFor(episode: EpisodeUi): String = when (this) {
+    EpisodeUiAction.OPEN_IN_BROWSER -> "Open in browser"
+    EpisodeUiAction.COPY_LINK -> "Copy episode link"
+    else -> labelFor(episode) ?: name
+}
+
+internal val EpisodeUiAction.icon: Int
+    get() =
+        when (this) {
+            EpisodeUiAction.DOWNLOAD -> NextPodIcons.Download
+            EpisodeUiAction.DOWNLOAD_AGAIN -> NextPodIcons.DownloadAgain
+            // Back to where undecided episodes are.
+            EpisodeUiAction.MARK_AS_UNPLAYED -> NextPodIcons.Empty
+            EpisodeUiAction.MARK_AS_PLAYED -> NextPodIcons.Played
+            EpisodeUiAction.RETRY -> NextPodIcons.Retry
+            EpisodeUiAction.CANCEL -> NextPodIcons.Close
+            EpisodeUiAction.OPEN_IN_BROWSER -> NextPodIcons.OpenInBrowser
+            EpisodeUiAction.COPY_LINK -> NextPodIcons.Copy
+        }
+
+/** @param currentYear left out of dates of that year. `null` always names the year. */
+internal fun EpisodeUi.metaLine(zone: ZoneId, currentYear: Int? = null): String =
+    listOfNotNull(publishedAt?.dayAndMonth(zone, currentYear), duration?.formatDuration(), sizeBytes?.formatSize())
         .joinToString(" · ")
 
+/** `null` for an episode that is still to be decided, and for one that shows its progress instead. */
 internal fun EpisodeUi.statusLine(): String? = when (ledgerState) {
-    // An UNPLAYED row is the user withdrawing a decision, so the row reads exactly as an
-    // undecided one: no status line, no badge, full emphasis. The row exists only so the ledger
-    // keeps its history and the state can reach other clients (`decisions/0024`).
-    null, LedgerState.UNPLAYED -> null
-    LedgerState.QUEUED -> "queued"
+    // UNPLAYED withdraws a decision, so the row reads exactly like an undecided one
+    // (`decisions/0024`).
+    null, LedgerState.UNPLAYED -> if (hasEnclosure) null else "No audio in this episode"
+    LedgerState.QUEUED -> waitReason.label
     LedgerState.DOWNLOADING -> null
-    LedgerState.DOWNLOADED -> "downloaded"
-    LedgerState.SKIPPED -> "played"
-    LedgerState.HANDLED_REMOTELY -> "handled elsewhere"
-    // The message is passed through verbatim: it is the one string the UI does not re-word.
-    LedgerState.ERROR -> lastError?.let { "failed — ${it.message} (attempt ${it.attempts})" } ?: "failed"
+    LedgerState.DOWNLOADED -> "Downloaded"
+    LedgerState.SKIPPED -> "Played"
+    // Not "Played": the decision was not made on this phone.
+    LedgerState.HANDLED_REMOTELY -> "Handled in another app"
+    // The message is passed through as it is. It is the one text the UI does not reword.
+    LedgerState.ERROR ->
+        lastError?.let { "Failed: ${it.message} (${triedLine(it.attempts).lowercase()})" } ?: "Failed"
 }
 
-/**
- * The badge beside [statusLine].
- *
- * `HANDLED_REMOTELY` gets `cloud-check`, **not** `check`: rendering it as the same tick as a download
- * this device performed would claim a decision the user did not make here, and the affordances differ
- * (`UI.adoc` §12.6, §18). `play` is the *played* marker and never playback — NextPod has no player
- * — which is why it only ever appears beside the word.
- */
+/** The icon beside [statusLine]. There is one exactly when there is a line. */
 internal fun EpisodeUi.statusIcon(): Int? = when (ledgerState) {
-    null, LedgerState.UNPLAYED, LedgerState.DOWNLOADING -> null
-    LedgerState.QUEUED -> NextPodIcons.Download
-    LedgerState.DOWNLOADED -> NextPodIcons.Check
+    null, LedgerState.UNPLAYED -> if (hasEnclosure) null else NextPodIcons.NoEnclosure
+    LedgerState.DOWNLOADING -> null
+    LedgerState.QUEUED -> NextPodIcons.Waiting
+    LedgerState.DOWNLOADED -> NextPodIcons.Downloaded
     LedgerState.SKIPPED -> NextPodIcons.Played
     LedgerState.HANDLED_REMOTELY -> NextPodIcons.HandledRemotely
-    LedgerState.ERROR -> NextPodIcons.Warning
+    LedgerState.ERROR -> NextPodIcons.InputError
 }
 
-private fun Instant.formatDate(zone: ZoneId): String =
-    DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withZone(zone).format(this)
+/** Colour of the icon only. The word carries the meaning (`UI.adoc` §12.7). */
+@Composable
+internal fun EpisodeUi.statusTint(): Color = when (ledgerState) {
+    LedgerState.DOWNLOADING -> MaterialTheme.colorScheme.primary
+    LedgerState.QUEUED -> LocalSyncColors.current.offline
+    LedgerState.DOWNLOADED -> LocalSyncColors.current.ok
+    LedgerState.ERROR -> MaterialTheme.colorScheme.error
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+}
 
-/** Never fabricated: an absent duration simply has no part in the meta line (`UI.adoc` §5). */
+/** Shared with the activity screen, so that one waiting download has one wording. */
+val WaitReason.label: String
+    get() =
+        when (this) {
+            WaitReason.WIFI -> "Waiting for Wi-Fi"
+            WaitReason.NETWORK -> "Waiting for a network"
+            WaitReason.FOLDER -> "Waiting for a download folder"
+            WaitReason.START -> "Waiting to start"
+        }
+
+fun triedLine(attempts: Int): String = if (attempts == 1) "Tried once" else "Tried $attempts times"
+
+/**
+ * How far a running download is. A percentage comes only from an update that this process has seen, so
+ * without one it says that it resumes (`UI.adoc` §B7).
+ */
+fun progressLine(progress: DownloadProgress?): String {
+    if (progress == null) return "Resuming"
+    val done = progress.bytesDownloaded.formatSize()
+    val percent = progress.percent ?: return done
+    return "$percent % · ${done.removeSuffix(" MB")} of ${progress.totalBytes?.formatSize()}"
+}
+
+/** "22 Dec", or "22 Dec 2025" outside [currentYear]. */
+internal fun Instant.dayAndMonth(zone: ZoneId, currentYear: Int?): String {
+    val date = atZone(zone)
+    val pattern = if (date.year == currentYear) "d MMM" else "d MMM yyyy"
+    return DateTimeFormatter.ofPattern(pattern).format(date)
+}
+
+/** Never made up: without a duration the line simply has no such part (`UI.adoc` §5). */
 private fun Duration.formatDuration(): String {
     val minutes = toMinutes()
     return if (minutes >= MINUTES_PER_HOUR) {
@@ -85,9 +143,3 @@ private fun Duration.formatDuration(): String {
         "$minutes min"
     }
 }
-
-/**
- * A percentage is only ever drawn from an update seen **in this process** (`UI.adoc` Part B
- * §7). After process death WorkManager's progress is gone, so a `DOWNLOADING` row with none reads
- * *resuming* rather than implying it knows how far along it is.
- */

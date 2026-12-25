@@ -20,6 +20,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * S3's rendering. The sheet reuses the row's action labels deliberately (`UI.adoc` §12.6), so
@@ -154,7 +155,7 @@ class EpisodeDetailSheetTest {
             ),
         )
 
-        compose.onNodeWithText("Error details").performClick()
+        compose.onNodeWithText("Open error log").performClick()
 
         assertTrue(events.contains(EpisodeDetailEvent.ErrorDetailsClicked))
     }
@@ -169,6 +170,45 @@ class EpisodeDetailSheetTest {
             listOf(EpisodeDetailEvent.Triage(EpisodeUiAction.MARK_AS_PLAYED)),
             events,
         )
+    }
+
+    /** Nothing an episode offers may get lost between the two buttons and the menu. */
+    @Test
+    fun `every action is a button or in the menu, with at most two buttons`() {
+        (LedgerState.entries + null).forEach { state ->
+            val episode = ui(ledgerState = state, pageUrl = "https://example.org/1")
+            val bar = episode.barActions()
+
+            assertTrue("state=$state", bar.size <= 2 && bar.all { it in episode.actions })
+        }
+        val downloaded = ui(ledgerState = LedgerState.DOWNLOADED)
+        assertEquals(listOf(EpisodeUiAction.MARK_AS_PLAYED, EpisodeUiAction.DOWNLOAD_AGAIN), downloaded.barActions())
+
+        render(episode = downloaded)
+        compose.onNodeWithContentDescription("More actions").performClick()
+        compose.onNodeWithText("Mark as unplayed").performClick()
+        assertEquals(listOf(EpisodeDetailEvent.Triage(EpisodeUiAction.MARK_AS_UNPLAYED)), events)
+    }
+
+    @Test
+    fun `a running download can be cancelled and nothing else`() {
+        render(episode = ui(ledgerState = LedgerState.DOWNLOADING))
+
+        compose.onNodeWithText("Downloading").assertIsDisplayed()
+        compose.onNodeWithContentDescription("resuming").assertIsDisplayed()
+        compose.onAllNodes(hasText("Mark as played")).assertCountEquals(0)
+        compose.onNodeWithText("Cancel download").performClick()
+        assertEquals(listOf(EpisodeDetailEvent.Triage(EpisodeUiAction.CANCEL)), events)
+    }
+
+    /** At a font size of 200 % the decision must still be on the screen, not below the text. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp", fontScale = 2f)
+    fun `the decision stays on the screen with a large font and a long description`() {
+        render(descriptionHtml = "<p>${"Sehr lange Notizen. ".repeat(200)}</p>")
+
+        compose.onNodeWithText("Mark as played").assertIsDisplayed()
+        compose.onNodeWithText("Download").assertIsDisplayed()
     }
 
     /**

@@ -10,6 +10,7 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import net.drehtuer.nextpod.core.download.DownloadFolderAccess
@@ -34,6 +35,7 @@ import net.drehtuer.nextpod.core.model.port.SettingsRepository
 import net.drehtuer.nextpod.core.model.port.SwipeMapping
 import net.drehtuer.nextpod.core.model.port.ThemePreference
 import net.drehtuer.nextpod.feature.episodes.FolderState as EpisodesFolderState
+import net.drehtuer.nextpod.feature.episodes.WaitReason
 import net.drehtuer.nextpod.feature.settings.FolderState as SettingsFolderState
 import net.drehtuer.nextpod.work.WorkScheduler
 import org.junit.Assert.assertEquals
@@ -157,11 +159,12 @@ class AdaptersTest {
 
         val work =
             withTimeout(TIMEOUT_MS) {
-                WorkManagerDownloadMonitor(scheduler).observe().first { it.live.isNotEmpty() }
+                WorkManagerDownloadMonitor(scheduler, flowOf(WaitReason.WIFI)).observe().first { it.live.isNotEmpty() }
             }
 
         assertEquals(setOf("e1"), work.live)
         assertEquals(emptyMap<String, Any>(), work.progress)
+        assertEquals(WaitReason.WIFI, work.waiting)
     }
 
     private fun row(key: String, synced: Boolean, feedUrl: String = FEED_A) = EpisodeLedgerRow(

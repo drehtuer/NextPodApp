@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -91,7 +90,7 @@ class EpisodeListScreenStatesTest {
             show(base.copy(queueStatus = QueueStatus.Paused(cause, queuedCount = 1)))
             events.clear()
 
-            compose.onNode(hasContentDescription(problem, substring = true)).assertIsDisplayed()
+            compose.onNode(hasText(problem, substring = true)).assertIsDisplayed()
             compose.onNodeWithText(fix).performClick()
 
             assertEquals("cause=$cause", listOf(EpisodeListEvent.PausedBannerActionClicked), events)

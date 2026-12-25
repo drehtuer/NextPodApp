@@ -11,6 +11,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import net.drehtuer.nextpod.core.download.DownloadFolderAccess
@@ -20,7 +21,9 @@ import net.drehtuer.nextpod.core.download.DownloadWorker
 import net.drehtuer.nextpod.core.feed.FeedRefreshWorker
 import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.Feed
+import net.drehtuer.nextpod.core.model.port.ConnectivityMonitor
 import net.drehtuer.nextpod.core.model.port.NamingSettings
+import net.drehtuer.nextpod.core.model.port.SettingsRepository
 import net.drehtuer.nextpod.core.naming.DefaultNamingTemplateEngine
 import net.drehtuer.nextpod.core.naming.TitleCleanupRule
 import net.drehtuer.nextpod.feature.episodes.DownloadFolderLabel
@@ -32,6 +35,8 @@ import net.drehtuer.nextpod.feature.episodes.DownloadWorkMonitor
 import net.drehtuer.nextpod.feature.episodes.EpisodeScheduler
 import net.drehtuer.nextpod.feature.episodes.FolderState
 import net.drehtuer.nextpod.feature.episodes.NamingPreview
+import net.drehtuer.nextpod.feature.episodes.WaitReason
+import net.drehtuer.nextpod.feature.episodes.waitReason
 import net.drehtuer.nextpod.work.SyncWorker
 import net.drehtuer.nextpod.work.WorkScheduler
 
@@ -206,11 +211,28 @@ internal fun WorkManager.hasActiveWork(): Flow<Boolean> = getWorkInfosFlow(
  * queued download back to the episode it belongs to.
  */
 @Singleton
-class WorkManagerDownloadMonitor
-@Inject
-constructor(private val workScheduler: WorkScheduler) :
+class WorkManagerDownloadMonitor(private val workScheduler: WorkScheduler, private val waiting: Flow<WaitReason>) :
     DownloadWorkMonitor {
-    override fun observe(): Flow<DownloadWork> = workScheduler.observeDownloadWork().map { infos ->
+    @Inject
+    constructor(
+        workScheduler: WorkScheduler,
+        folderStatus: AccessDownloadFolderStatus,
+        connectivityMonitor: ConnectivityMonitor,
+        settingsRepository: SettingsRepository,
+    ) : this(
+        workScheduler,
+        combine(
+            folderStatus.observe(),
+            connectivityMonitor.observe(),
+            settingsRepository.observeAllowMobileData(),
+            ::waitReason,
+        ),
+    )
+
+    override fun observe(): Flow<DownloadWork> = combine(workScheduler.observeDownloadWork(), waiting) {
+            infos,
+            reason,
+        ->
         val live = mutableSetOf<String>()
         val progress = mutableMapOf<String, DownloadProgress>()
         infos.forEach { info ->
@@ -229,7 +251,7 @@ constructor(private val workScheduler: WorkScheduler) :
                 progress[key] = DownloadProgress(bytes, total.takeIf { it >= 0 })
             }
         }
-        DownloadWork(progress = progress, live = live)
+        DownloadWork(progress = progress, live = live, waiting = reason)
     }
 
     private companion object {

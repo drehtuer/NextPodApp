@@ -149,7 +149,9 @@ constructor(
         )
     }
 
-    fun errorLog(): ViewModelProvider.Factory = factory { ErrorLogViewModel(logRepository) }
+    fun errorLog(): ViewModelProvider.Factory = factory {
+        ErrorLogViewModel(logRepository, episodeRepository, feedRepository)
+    }
 
     /**
      * A fresh instance per view model, which is fine — it is stateless. Sharing the *class* is
