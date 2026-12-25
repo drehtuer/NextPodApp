@@ -7327,3 +7327,13 @@ TalkBack. Nothing was accepted there. Look first, then tap.
 
 *Not verified:* the words TalkBack says. The log shows that it speaks after each step, not what. Someone has to listen once,
 so task 8.5 stays open for that.
+
+== 2026-12-25 (night) — Redesign, task 8.5 done: the author listened
+
+The three parts (decide, undo, select) were played slowly on the Pixel 10a while the author listened. They heard every step,
+so task 8.5 is ticked.
+
+* *Found while playing it:* after _Select_ the focus went to the close button at the top. In the check before, it had stayed
+on the episode, so one good run had proved nothing. The view model now names the episode here too. Checked five times in a
+row on the phone, all five right, also after cancelling.
+* *Lesson:* where TalkBack and the app both move the focus, one run is not a check. Repeat it.

@@ -92,6 +92,10 @@ A long press on a row SHALL start selecting. Ticked episodes SHALL be downloadab
 - **WHEN** a screen reader is on and the user decides on an episode or undoes a decision
 - **THEN** the focus moves to the next row, or to the episode that came back, instead of the top of the screen
 
+#### Scenario: Starting a selection with a screen reader
+- **WHEN** a screen reader is on and the user starts selecting with an episode
+- **THEN** the focus stays on that episode
+
 #### Scenario: Time for undo with a screen reader
 - **WHEN** a screen reader is on and the user swipes a row or uses the action of the same name
 - **THEN** "Undo" is offered for at least 20 seconds, also as an action of every row

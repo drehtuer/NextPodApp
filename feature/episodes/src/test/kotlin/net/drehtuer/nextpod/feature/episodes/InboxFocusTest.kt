@@ -64,6 +64,17 @@ class InboxFocusTest : InboxTestHarness() {
     }
 
     @Test
+    fun `selecting keeps the focus on the episode it started with`() = runTest {
+        threeEpisodes()
+        val inbox = inbox()
+
+        inbox.onEvent(EpisodeListEvent.SelectionStarted("mid"))
+        runCurrent()
+
+        assertEquals("mid", inbox.focused)
+    }
+
+    @Test
     fun `undo focuses the episode that came back, also for the second time`() = runTest {
         threeEpisodes()
         val inbox = inbox()

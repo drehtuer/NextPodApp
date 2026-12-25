@@ -1328,7 +1328,7 @@ exactly the drift this line exists to catch.
 change.
 * *After a decision, a screen reader goes on with the next row*, or with the one above if there is none, and after _Undo_
 with the episode that came back. Otherwise TalkBack starts again at the top of the screen after every episode. In a
-podcast's _All_ the decided row stays, and so does the focus.
+podcast's _All_ the decided row stays, and so does the focus. Starting a selection keeps it on the episode, too.
 * Sticky month headers are exposed as list headings; the fast-scroll thumb is not the only way to
 move through a long list.
 * Swipe actions duplicated as accessibility custom actions and visible overflow items; the announced
