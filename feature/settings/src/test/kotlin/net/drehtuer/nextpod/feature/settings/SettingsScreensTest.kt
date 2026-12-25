@@ -4,10 +4,13 @@ package net.drehtuer.nextpod.feature.settings
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -15,6 +18,8 @@ import java.time.Instant
 import net.drehtuer.nextpod.core.model.port.BulkScope
 import net.drehtuer.nextpod.core.model.port.BulkScopeKind
 import net.drehtuer.nextpod.core.model.port.OlderThan
+import net.drehtuer.nextpod.core.model.port.SwipeAction
+import net.drehtuer.nextpod.core.model.port.SwipeDirection
 import net.drehtuer.nextpod.core.model.port.ThemePreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,11 +64,11 @@ class SettingsScreensTest {
     fun `an unconnected instance row is empty rather than showing a placeholder`() {
         renderSettings(SettingsUiState(version = "0.1.0"))
 
-        compose.onNodeWithText("Instance").assertIsDisplayed()
+        compose.onNodeWithText("Not connected").assertIsDisplayed()
         compose.onNodeWithText("Connect Nextcloud").assertIsDisplayed()
-        // The Account and Last sync rows are hidden entirely when nothing is connected (§7).
-        compose.onAllNodes(hasText("Account")).assertCountEquals(0)
-        compose.onAllNodes(hasText("Last sync", substring = true)).assertCountEquals(0)
+        // The account, the last sync and the menu with Disconnect are hidden entirely when nothing is connected (§7).
+        compose.onAllNodes(hasText("ynced", substring = true)).assertCountEquals(0)
+        compose.onAllNodes(hasContentDescription("More actions")).assertCountEquals(0)
     }
 
     @Test
@@ -81,14 +86,16 @@ class SettingsScreensTest {
             ),
         )
 
-        compose.onNodeWithText("https://cloud.example.org").assertIsDisplayed()
+        compose.onNodeWithText("cloud.example.org").assertIsDisplayed()
         compose.onNodeWithText("author").assertIsDisplayed()
-        compose.onNode(hasText("3 actions pending", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("3 decisions still to send", substring = true)).assertIsDisplayed()
         // Scrolled to rather than asserted in place: since `decisions/0025` the NEXTCLOUD group
         // also carries the two directional-sync rows, so these sit below the fold in the test's
         // viewport. The screen scrolls, so reachable is the property that matters.
-        compose.onNodeWithText("Change Nextcloud instance").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Disconnect").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Change Nextcloud").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("More actions").performClick()
+        compose.onNodeWithText("Disconnect").performClick()
+        assertEquals(listOf(SettingsEvent.DisconnectClicked), settingsEvents)
     }
 
     @Test
@@ -100,7 +107,7 @@ class SettingsScreensTest {
             ),
         )
 
-        compose.onNode(hasText("not available", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("Not available", substring = true)).assertIsDisplayed()
     }
 
     @Test
@@ -109,7 +116,7 @@ class SettingsScreensTest {
         // that does nothing.
         renderSettings(SettingsUiState(markOldOlderThan = OlderThan.OFF, version = "0.1.0"))
 
-        compose.onNodeWithText("Preview & apply").performClick()
+        compose.onNodeWithText("Preview").performScrollTo().assertIsNotEnabled().performClick()
 
         assertTrue(settingsEvents.none { it is SettingsEvent.BulkPreviewRequested })
     }
@@ -122,6 +129,68 @@ class SettingsScreensTest {
 
         assertEquals(listOf(SettingsEvent.ThemeChanged(ThemePreference.DARK)), settingsEvents)
         compose.onAllNodes(hasText("Save")).assertCountEquals(0)
+    }
+
+    /** The redesign moved controls into menus and rows. This is the list of what must still be reachable. */
+    @Test
+    fun `every setting is still there`() {
+        renderSettings(
+            SettingsUiState(
+                version = "0.1.0",
+                build = "42",
+                nextcloud = NextcloudUi(instanceUrl = "https://cloud.example.org", loginName = "author"),
+            ),
+        )
+
+        listOf(
+            "Apply Nextcloud's state here",
+            "Send this device's state to Nextcloud",
+            "Change Nextcloud",
+            "Download folder",
+            "File names",
+            "Download over mobile data",
+            "Swipe right",
+            "Swipe left",
+            "Mark old episodes as played",
+            "Mark all episodes as played",
+            "Light",
+            "Dark",
+            "System",
+            "Export database",
+            "Restore a backup",
+            "Error log",
+            "Source code",
+            "Version 0.1.0",
+            "Build",
+        ).forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test
+    fun `a swipe direction and the age are chosen from a menu`() {
+        renderSettings(SettingsUiState(version = "0.1.0"))
+
+        compose.onNodeWithText("Swipe left").performScrollTo().performClick()
+        compose.onNodeWithText("Nothing").performClick()
+        compose.onNodeWithText("Mark old episodes as played").performScrollTo().performClick()
+        compose.onNodeWithText("3 months").performClick()
+
+        assertEquals(
+            listOf(
+                SettingsEvent.SwipeChanged(SwipeDirection.LEFT, SwipeAction.NONE),
+                SettingsEvent.OlderThanChanged(OlderThan.MONTH_3),
+            ),
+            settingsEvents,
+        )
+    }
+
+    @Test
+    fun `the whole row switches mobile data`() {
+        renderSettings(SettingsUiState(version = "0.1.0"))
+
+        compose.onNodeWithText("Off: downloads wait for Wi-Fi").assertExists()
+        compose.onNodeWithText("Download over mobile data").performScrollTo().performClick()
+
+        assertEquals(listOf(SettingsEvent.MobileDataChanged(true)), settingsEvents)
     }
 
     @Test
@@ -160,7 +229,7 @@ class SettingsScreensTest {
             ),
         )
 
-        compose.onNodeWithText("Restore from backup").performScrollTo().performClick()
+        compose.onNodeWithText("Restore a backup").performScrollTo().performClick()
 
         assertEquals(listOf(SettingsEvent.RestoreDatabaseClicked), settingsEvents)
     }
@@ -175,8 +244,8 @@ class SettingsScreensTest {
             ),
         )
 
-        compose.onNode(hasText("cannot be undone", substring = true)).assertIsDisplayed()
-        compose.onNode(hasText("Nextcloud account is not touched", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("can't be undone", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("Nextcloud is not changed", substring = true)).assertIsDisplayed()
         compose.onNodeWithText("Cancel").performClick()
 
         assertTrue(settingsEvents.contains(SettingsEvent.RestoreCancelled))
@@ -188,7 +257,7 @@ class SettingsScreensTest {
         renderSettings(SettingsUiState(version = "0.1.0"))
 
         compose.onNodeWithText("Connect Nextcloud first").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Restore from backup").performScrollTo().performClick()
+        compose.onNodeWithText("Restore a backup").performScrollTo().performClick()
 
         assertTrue(settingsEvents.none { it is SettingsEvent.RestoreDatabaseClicked })
     }
@@ -205,7 +274,7 @@ class SettingsScreensTest {
         )
 
         compose.onNodeWithText("Export database").performScrollTo().performClick()
-        compose.onNodeWithText("Restore from backup").performScrollTo().performClick()
+        compose.onNodeWithText("Restore a backup").performScrollTo().performClick()
 
         assertTrue(settingsEvents.isEmpty())
     }
@@ -222,8 +291,8 @@ class SettingsScreensTest {
                 perFeed = many,
             )
 
-        assertEquals("… 3 more podcasts   30", remainderLine(confirmation))
-        assertEquals(null, remainderLine(confirmation.copy(perFeed = many.take(3))))
+        assertEquals(FeedCount("… 3 more podcasts", 30), remainder(confirmation))
+        assertEquals(null, remainder(confirmation.copy(perFeed = many.take(3))))
     }
 
     @Test
@@ -247,9 +316,11 @@ class SettingsScreensTest {
             )
         }
 
-        compose.onNode(hasText("Waiting for authorization", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("Grant access in your browser", substring = true)).assertIsDisplayed()
         // The primary button is gone; Cancel stays and aborts the poll (UI.adoc §8).
-        compose.onAllNodes(hasText("Request authorization")).assertCountEquals(0)
+        compose.onAllNodes(hasText("Continue")).assertCountEquals(0)
+        compose.onNodeWithText("Open browser again").performClick()
+        assertTrue(connectEvents.contains(ConnectEvent.BrowserAgain))
         compose.onNodeWithText("Cancel").performClick()
         assertTrue(connectEvents.contains(ConnectEvent.Cancel))
     }
@@ -267,7 +338,7 @@ class SettingsScreensTest {
         compose.onNodeWithText("Connect as nextpod?").assertIsDisplayed()
         compose.onNode(hasText("your browser was signed in to", substring = true)).assertIsDisplayed()
 
-        compose.onNodeWithText("Use a different account").performClick()
+        compose.onNodeWithText("Use another account").performClick()
         assertTrue(connectEvents.contains(ConnectEvent.RejectAccount))
 
         compose.onNodeWithText("Connect").performClick()
@@ -285,7 +356,7 @@ class SettingsScreensTest {
 
         // Retrying without logging out returns the same account, so the instruction has to say so.
         compose.onNode(hasText("Log out of Nextcloud", substring = true)).assertIsDisplayed()
-        compose.onNodeWithText("Request authorization").assertIsDisplayed()
+        compose.onNodeWithText("Continue").assertIsDisplayed()
     }
 
     @Test
@@ -330,7 +401,7 @@ class SettingsScreensTest {
         }
 
         // Focus the *folder* field (matched by its label, not its contents), then tap a chip.
-        compose.onNode(hasText("Folder template") and hasSetTextAction()).performClick()
+        compose.onNode(hasText("Folder") and hasSetTextAction()).performClick()
         namingEvents.clear()
         compose.onNode(hasText("{title}") and hasClickAction() and !hasSetTextAction()).performClick()
 
@@ -375,8 +446,8 @@ class SettingsScreensTest {
     fun `each Preview button asks for a preview of its own scope`() {
         renderSettings(SettingsUiState(markOldOlderThan = OlderThan.MONTH_3, version = "0.1.0"))
 
-        compose.onNodeWithText("Preview & apply").performScrollTo().performClick()
-        compose.onNodeWithText("Preview & apply all").performScrollTo().performClick()
+        compose.onNodeWithText("Preview").performScrollTo().performClick()
+        compose.onNodeWithText("Preview all").performScrollTo().performClick()
 
         assertEquals(
             listOf(
@@ -399,7 +470,7 @@ class SettingsScreensTest {
 
         compose.onNodeWithText(ConnectError.ADDRESS_HAS_SPACE.message).assertIsDisplayed()
         // Still submittable: the error informs, it does not trap the user in the dialog.
-        compose.onNodeWithText("Request authorization").performClick()
+        compose.onNodeWithText("Continue").performClick()
         assertTrue(connectEvents.contains(ConnectEvent.Submit))
     }
 
@@ -413,7 +484,7 @@ class SettingsScreensTest {
             )
         }
 
-        compose.onNodeWithText("Change Nextcloud instance").assertIsDisplayed()
+        compose.onNodeWithText("Change Nextcloud").assertIsDisplayed()
         compose.onNode(hasText("download history is kept", substring = true)).assertIsDisplayed()
     }
 
@@ -427,7 +498,7 @@ class SettingsScreensTest {
         }
 
         compose.onNodeWithText("Checking for GPodder Sync…").assertIsDisplayed()
-        compose.onAllNodes(hasText("Request authorization")).assertCountEquals(0)
+        compose.onAllNodes(hasText("Continue")).assertCountEquals(0)
     }
 
     /** §6's live preview: every awkward case is labelled, so the author knows what each line proves. */

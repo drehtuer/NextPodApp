@@ -6,27 +6,28 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
-import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.DialogAction
+import net.drehtuer.nextpod.core.ui.DialogNote
+import net.drehtuer.nextpod.core.ui.DialogText
+import net.drehtuer.nextpod.core.ui.NextPodDialog
 import net.drehtuer.nextpod.core.ui.NextPodIcon
 import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.StateIconSize
 
 /**
  * S5 (`UI.adoc` §8). One field, and **no password anywhere** — the whole point of Login Flow v2
@@ -47,46 +48,41 @@ fun ConnectDialog(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit, modifi
     }
 
     val confirming = state.confirming
-    AlertDialog(
+    NextPodDialog(
         modifier = modifier,
+        title =
+        when {
+            confirming != null -> "Connect as ${confirming.loginName}?"
+            state.isChangingExisting -> "Change Nextcloud"
+            else -> "Connect Nextcloud"
+        },
         // Not dismissable from outside while a request is in flight (§8).
         onDismissRequest = { if (!state.isBusy) onEvent(ConnectEvent.Cancel) },
-        title = {
-            Text(
-                when {
-                    confirming != null -> "Connect as ${confirming.loginName}?"
-                    state.isChangingExisting -> "Change Nextcloud instance"
-                    else -> "Connect Nextcloud"
-                },
-            )
-        },
-        text = { if (confirming != null) AccountConfirmation() else ConnectBody(state, onEvent) },
-        confirmButton = {
-            when {
-                confirming != null ->
-                    TextButton(
-                        onClick = { onEvent(ConnectEvent.ConfirmAccount) },
-                        modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-                    ) { Text("Connect") }
-                !state.isBusy ->
-                    TextButton(
-                        onClick = { onEvent(ConnectEvent.Submit) },
-                        modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-                    ) { Text("Request authorization") }
-                // Mid-flight: Cancel is the only button, as before.
-                else -> Unit
-            }
-        },
-        dismissButton = {
+        dismiss =
+        if (confirming != null) {
+            DialogAction("Use another account") { onEvent(ConnectEvent.RejectAccount) }
+        } else {
             // Stays enabled while busy — it is what aborts the poll.
-            TextButton(
-                onClick = {
-                    onEvent(if (confirming != null) ConnectEvent.RejectAccount else ConnectEvent.Cancel)
-                },
-                modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-            ) { Text(if (confirming != null) "Use a different account" else "Cancel") }
+            DialogAction("Cancel") { onEvent(ConnectEvent.Cancel) }
         },
-    )
+        confirm = state.confirmAction(onEvent),
+    ) {
+        val waitingFor = state.busyLabel
+        when {
+            confirming != null -> AccountConfirmation()
+            waitingFor != null -> Busy(waitingFor)
+            else -> AddressForm(state, onEvent)
+        }
+    }
+}
+
+private fun ConnectUiState.confirmAction(onEvent: (ConnectEvent) -> Unit): DialogAction? = when (phase) {
+    ConnectUiState.Phase.Editing -> DialogAction("Continue") { onEvent(ConnectEvent.Submit) }
+    ConnectUiState.Phase.AwaitingAuthorization ->
+        DialogAction("Open browser again") { onEvent(ConnectEvent.BrowserAgain) }
+    is ConnectUiState.Phase.ConfirmingAccount -> DialogAction("Connect") { onEvent(ConnectEvent.ConfirmAccount) }
+    // A request of a second or two. Cancel is all there is to do.
+    ConnectUiState.Phase.RequestingFlow, ConnectUiState.Phase.VerifyingGpodderSync -> null
 }
 
 /**
@@ -98,16 +94,18 @@ fun ConnectDialog(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit, modifi
  */
 @Composable
 private fun AccountConfirmation() {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            "This is the account your browser was signed in to. Nextcloud doesn't offer a choice " +
-                "here, so check the name before connecting.",
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        Text(
-            "NextPod will mark episodes as downloaded and played in this account.",
-            style = MaterialTheme.typography.bodySmall,
-        )
+    DialogText(
+        "This is the account your browser was signed in to. Nextcloud offers no choice here, so check the name.",
+    )
+    DialogNote("NextPod will mark episodes as downloaded and played in this account.")
+}
+
+@Composable
+private fun Busy(label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        // The sentence beside it says what is awaited; "in progress" on its own says nothing.
+        CircularProgressIndicator(Modifier.size(24.dp).clearAndSetSemantics {})
+        DialogText(label)
     }
 }
 
@@ -117,7 +115,7 @@ internal val ConnectUiState.busyLabel: String?
         when (phase) {
             ConnectUiState.Phase.Editing -> null
             ConnectUiState.Phase.RequestingFlow -> "Contacting the server…"
-            ConnectUiState.Phase.AwaitingAuthorization -> "Waiting for authorization in your browser…"
+            ConnectUiState.Phase.AwaitingAuthorization -> "Grant access in your browser, then come back here."
             ConnectUiState.Phase.VerifyingGpodderSync -> "Checking for GPodder Sync…"
             // Not busy — it is waiting for the user, and the dialog shows the account instead.
             is ConnectUiState.Phase.ConfirmingAccount -> null
@@ -130,8 +128,7 @@ internal val ConnectError.message: String
             // Names the character, and shows the shape it should have. A generic "invalid address"
             // would be true and useless: the whole point is that a space is invisible in a URL.
             ConnectError.ADDRESS_HAS_SPACE ->
-                "Addresses can't contain spaces — check for a stray one " +
-                    "(cloud.example.org, not cloud example.org)."
+                "Addresses can't contain spaces. Try cloud.example.org."
             ConnectError.ADDRESS_INVALID ->
                 "That doesn't look like a server address. It should read like cloud.example.org."
             ConnectError.UNREACHABLE -> "Can't reach that address. Check the spelling and your network."
@@ -154,13 +151,10 @@ internal val ConnectError.message: String
             ConnectError.ABANDONED -> "Authorization wasn't completed."
         }
 
-/**
- * The field and everything under it. Split out because the dialog's own job is the frame — title,
- * the two buttons, and the rule that it cannot be dismissed while a request is in flight.
- */
+/** The field and everything under it. */
 @Composable
-private fun ConnectBody(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit) {
-    Column {
+private fun AddressForm(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = state.host,
             onValueChange = { onEvent(ConnectEvent.HostChanged(it)) },
@@ -168,56 +162,41 @@ private fun ConnectBody(state: ConnectUiState, onEvent: (ConnectEvent) -> Unit) 
             // The prefix is rendered, not typed: a pasted scheme is stripped on submit.
             prefix = { Text("https://") },
             singleLine = true,
-            readOnly = state.isBusy,
             isError = state.inlineError != null,
             keyboardOptions =
             KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { onEvent(ConnectEvent.Submit) }),
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            "Only the server address — you sign in on your Nextcloud in the next step.",
-            style = MaterialTheme.typography.bodySmall,
+        state.inlineError?.let { AddressError(it.message) }
+    }
+    if (state.showSwitchAccountHint) {
+        // Shown after *Use another account*, next to the address the user is about to send again —
+        // because the useful instruction is what to do in the browser tab that just opened, and
+        // repeating the request without logging out returns the same account (`UI.adoc` §8).
+        DialogText(
+            "Log out of Nextcloud in the browser that just opened, then continue here to sign in as someone else.",
         )
-        state.inlineError?.let {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                // Input the user can fix, not a condition the app is in — swapping these
-                // two makes a typo look like a system fault (UI.adoc §18).
-                NextPodIcon(
-                    NextPodIcons.InputError,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                )
-                Text(
-                    text = it.message,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
-        if (state.showSwitchAccountHint) {
-            // Shown after *Use a different account*, next to the address field the user is about to
-            // resubmit — because the useful instruction is what to do in the browser tab that just
-            // opened, and repeating the request from here without logging out returns the same
-            // account (`UI.adoc` §8).
-            Text(
-                "Log out of Nextcloud in the browser that just opened, then request authorization " +
-                    "again to sign in as someone else.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        if (state.isChangingExisting) {
-            Text(
-                "Your download history is kept, so episodes you already handled stay handled.",
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        state.busyLabel?.let {
-            CircularProgressIndicator(modifier = Modifier.semantics { contentDescription = it })
-            Text(it, style = MaterialTheme.typography.bodySmall)
-        }
+    }
+    DialogNote("You sign in on your Nextcloud in the next step. NextPod never sees your password.")
+    if (state.isChangingExisting) {
+        DialogNote("Your download history is kept, so episodes you already handled stay handled.")
+    }
+}
+
+/**
+ * Input the user can fix, not a condition the app is in — swapping the two icons makes a typo look like a
+ * system fault (UI.adoc §18).
+ */
+@Composable
+private fun AddressError(message: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        NextPodIcon(
+            NextPodIcons.InputError,
+            contentDescription = null,
+            modifier = Modifier.size(StateIconSize),
+            tint = MaterialTheme.colorScheme.error,
+        )
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
     }
 }

@@ -118,6 +118,8 @@ class ConnectViewModel(
             ConnectEvent.Cancel -> cancel()
             ConnectEvent.ConfirmAccount -> confirmAccount()
             ConnectEvent.RejectAccount -> rejectAccount()
+            // The same flow again, not a new one: a second request would leave two grants open.
+            ConnectEvent.BrowserAgain -> pendingFlow?.let { effects.trySend(ConnectEffect.OpenBrowser(it.loginUrl)) }
             // Suspends the poll while the user is away and resumes it when they return. The resume
             // is what completes a normal login: they grant access in the browser, come back, and the
             // first attempt after that finds the flow granted. Nothing is lost by not having asked
@@ -383,7 +385,7 @@ internal fun normaliseHost(host: String): String {
     }
 }
 
-private fun String.withoutScheme(): String = removePrefix("https://").removePrefix("http://")
+internal fun String.withoutScheme(): String = removePrefix("https://").removePrefix("http://")
 
 /**
  * Maps the client's typed failure onto the message S5 shows.

@@ -250,14 +250,20 @@ class SettingsViewModelTest {
         }
     }
 
+    private fun NextcloudUi.summary() = syncSummary(lastSyncAt, outboxDepth, now)
+
     @Test
     fun `the last sync line distinguishes nothing-to-do from things-stuck`() {
         val connected = NextcloudUi(instanceUrl = "https://cloud.example.org", lastSyncAt = now.minusSeconds(600))
 
-        assertEquals("10 min ago", lastSyncLine(connected, now))
-        assertEquals("10 min ago · 1 action pending", lastSyncLine(connected.copy(outboxDepth = 1), now))
-        assertEquals("10 min ago · 3 actions pending", lastSyncLine(connected.copy(outboxDepth = 3), now))
-        assertEquals("never", lastSyncLine(NextcloudUi(), now))
+        assertEquals(SyncSummary("Synced 10 min ago", "Everything has been sent"), connected.summary())
+        assertEquals(
+            SyncSummary("1 decision still to send", "Last synced 10 min ago"),
+            connected.copy(outboxDepth = 1).summary(),
+        )
+        assertEquals("3 decisions still to send", connected.copy(outboxDepth = 3).summary().title)
+        assertEquals(SyncSummary("Never synced", null), NextcloudUi().summary())
+        assertEquals("Never synced", NextcloudUi(outboxDepth = 2).summary().detail)
     }
 
     @Test

@@ -54,8 +54,10 @@ class SettingsConformanceTest {
 
         // One text field: the host. Anything else is the bug this test exists for.
         compose.onAllNodes(hasSetTextAction()).assertCountEquals(1)
-        compose.onAllNodes(hasText("Password", substring = true)).assertCountEquals(0)
-        compose.onAllNodes(hasText("password", substring = true)).assertCountEquals(0)
+        // The note below the field does mention the password: that NextPod never sees it.
+        compose
+            .onAllNodes(hasText("password", substring = true, ignoreCase = true) and hasSetTextAction())
+            .assertCountEquals(0)
     }
 
     /**
@@ -67,7 +69,7 @@ class SettingsConformanceTest {
         renderSettings(SettingsUiState(version = "0.1.0"))
 
         compose.onNodeWithText("Connect Nextcloud first").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Restore from backup").performScrollTo().performClick()
+        compose.onNodeWithText("Restore a backup").performScrollTo().performClick()
 
         assertTrue(settingsEvents.none { it is SettingsEvent.RestoreDatabaseClicked })
     }
@@ -76,7 +78,7 @@ class SettingsConformanceTest {
     fun restoreBecomesAvailableOnceAnAccountExists() {
         renderSettings(SettingsUiState(version = "0.1.0", nextcloud = connected))
 
-        compose.onNodeWithText("Restore from backup").performScrollTo().performClick()
+        compose.onNodeWithText("Restore a backup").performScrollTo().performClick()
 
         assertTrue(settingsEvents.contains(SettingsEvent.RestoreDatabaseClicked))
     }
@@ -91,8 +93,8 @@ class SettingsConformanceTest {
             SettingsUiState(version = "0.1.0", nextcloud = connected, restoreConfirmationVisible = true),
         )
 
-        compose.onNode(hasText("cannot be undone", substring = true)).assertIsDisplayed()
-        compose.onNode(hasText("Nextcloud account is not touched", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("can't be undone", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("Nextcloud is not changed", substring = true)).assertIsDisplayed()
     }
 
     /**

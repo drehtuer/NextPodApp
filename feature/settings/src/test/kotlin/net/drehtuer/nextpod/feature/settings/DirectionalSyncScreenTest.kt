@@ -85,8 +85,8 @@ class DirectionalSyncScreenTest {
         )
 
         compose.onNodeWithText("Send 37 decisions to Nextcloud?").assertIsDisplayed()
-        compose.onNode(hasText("cannot be undone", substring = true)).assertIsDisplayed()
-        compose.onNode(hasText("Your other clients will see them", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("can't be undone", substring = true)).assertIsDisplayed()
+        compose.onNode(hasText("Your other apps will see them", substring = true)).assertIsDisplayed()
 
         compose.onNodeWithText("Send").performClick()
 

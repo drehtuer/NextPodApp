@@ -2,10 +2,10 @@
 
 package net.drehtuer.nextpod.feature.settings
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import net.drehtuer.nextpod.core.ui.DialogAction
+import net.drehtuer.nextpod.core.ui.DialogText
+import net.drehtuer.nextpod.core.ui.NextPodDialog
 
 /**
  * The confirmation both directional passes go through (`decisions/0025`).
@@ -23,36 +23,21 @@ import androidx.compose.runtime.Composable
 @Composable
 internal fun DirectionalSyncDialog(confirmation: DirectionalSyncConfirmation, onEvent: (SettingsEvent) -> Unit) {
     val pull = confirmation.direction == SyncDirection.PULL
-    AlertDialog(
-        onDismissRequest = { onEvent(SettingsEvent.DirectionalSyncCancelled) },
-        title = {
-            Text(
-                if (pull) {
-                    "Apply Nextcloud's state here?"
-                } else {
-                    "Send ${confirmation.pushableCount} decisions to Nextcloud?"
-                },
+    val decisions = if (confirmation.pushableCount == 1) "1 decision" else "${confirmation.pushableCount} decisions"
+    NextPodDialog(
+        title = if (pull) "Apply Nextcloud's state here?" else "Send $decisions to Nextcloud?",
+        dismiss = DialogAction("Cancel") { onEvent(SettingsEvent.DirectionalSyncCancelled) },
+        confirm =
+        DialogAction(if (pull) "Apply" else "Send") { onEvent(SettingsEvent.DirectionalSyncConfirmed) },
+    ) {
+        if (pull) {
+            DialogText("Episodes that are played in Nextcloud are marked as played here.")
+            DialogText(
+                "Nothing is unmarked, nothing is downloaded, and the decisions you made on this phone stay.",
             )
-        },
-        text = {
-            Text(
-                if (pull) {
-                    "Episodes that are played in Nextcloud will be marked played here. " +
-                        "Nothing is unmarked, nothing is downloaded, and decisions you have " +
-                        "already made on this device are left alone."
-                } else {
-                    "Every decision made on this device is sent again, including ones Nextcloud " +
-                        "has already seen. Your other clients will see them. This cannot be undone."
-                },
-            )
-        },
-        confirmButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.DirectionalSyncConfirmed) }) {
-                Text(if (pull) "Apply" else "Send")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.DirectionalSyncCancelled) }) { Text("Cancel") }
-        },
-    )
+        } else {
+            DialogText("Every decision made on this phone is sent again, also those Nextcloud already has.")
+            DialogText("Your other apps will see them. This can't be undone.")
+        }
+    }
 }

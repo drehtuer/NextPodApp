@@ -2,12 +2,11 @@
 
 package net.drehtuer.nextpod.feature.settings
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import net.drehtuer.nextpod.core.ui.DialogAction
+import net.drehtuer.nextpod.core.ui.DialogNote
+import net.drehtuer.nextpod.core.ui.DialogText
+import net.drehtuer.nextpod.core.ui.NextPodDialog
 
 /**
  * Shown **before** the file picker, not after: the warning is about what a restore does at all, and
@@ -25,28 +24,16 @@ import androidx.compose.runtime.Composable
  */
 @Composable
 internal fun RestoreWarningDialog(onEvent: (SettingsEvent) -> Unit) {
-    AlertDialog(
-        onDismissRequest = { onEvent(SettingsEvent.RestoreCancelled) },
-        title = { Text("Replace everything with a backup?") },
-        text = {
-            Column {
-                Text(
-                    "Your podcasts, episodes and download history on this device are replaced by " +
-                        "the contents of the backup file. This cannot be undone.",
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                Text(
-                    "Your Nextcloud account is not touched. The next sync pulls back anything that " +
-                        "happened after the backup was made.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.RestoreConfirmed) }) { Text("Choose backup file") }
-        },
-        dismissButton = {
-            TextButton(onClick = { onEvent(SettingsEvent.RestoreCancelled) }) { Text("Cancel") }
-        },
-    )
+    NextPodDialog(
+        title = "Replace everything with a backup?",
+        dismiss = DialogAction("Cancel") { onEvent(SettingsEvent.RestoreCancelled) },
+        confirm =
+        DialogAction("Choose backup", destructive = true) { onEvent(SettingsEvent.RestoreConfirmed) },
+    ) {
+        DialogText(
+            "The podcasts, episodes and decisions on this phone are replaced by those in the backup. " +
+                "This can't be undone.",
+        )
+        DialogNote("Nextcloud is not changed. The next sync brings back what happened after the backup.")
+    }
 }

@@ -370,6 +370,25 @@ class ConnectViewModelTest {
     }
 
     @Test
+    fun `the browser can be opened again for the same request`() = runTest {
+        client.suspendPoll = true
+        val viewModel = viewModel()
+        viewModel.onEvent(ConnectEvent.HostChanged("cloud.example.org"))
+
+        viewModel.effect.test {
+            // Nothing has been requested yet, so there is no page to open.
+            viewModel.onEvent(ConnectEvent.BrowserAgain)
+            expectNoEvents()
+
+            viewModel.onEvent(ConnectEvent.Submit)
+            val page = awaitItem()
+            viewModel.onEvent(ConnectEvent.BrowserAgain)
+            assertEquals(page, awaitItem())
+        }
+        assertEquals(ConnectUiState.Phase.AwaitingAuthorization, viewModel.state.value.phase)
+    }
+
+    @Test
     fun `returning to the foreground resumes the poll and completes the login`() = runTest {
         client.suspendPoll = true
         val viewModel = viewModel()
