@@ -1,10 +1,10 @@
-# Spec Delta
+# inbox Specification
 
 ## Purpose
 
 The start screen: one list of all episodes the user has not decided on, from every podcast, with the podcasts next to it. It is where the user downloads new episodes or marks them as played.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Start screen with two tabs
 The app SHALL start with the tab "Inbox", next to the tab "Podcasts". The tab "Inbox" SHALL show the number of undecided episodes.
@@ -59,14 +59,14 @@ The user SHALL be able to download an episode or mark it as played by swiping it
 
 #### Scenario: Swipe to download
 - **WHEN** "Swipe right" is set to "Download" and the user swipes a row to the right
-- **THEN** the row leaves the inbox and "Undo" is offered for five seconds
+- **THEN** the row leaves the inbox and "Undo" is offered for five seconds, or longer if Android is set to give more time
 
 #### Scenario: Undo
 - **WHEN** the user taps "Undo" in time
 - **THEN** the episode is back in its place, nothing is downloaded and nothing is sent to Nextcloud
 
 #### Scenario: Leaving early
-- **WHEN** the user leaves the inbox before the five seconds are over
+- **WHEN** the user leaves the inbox before the time for "Undo" is over
 - **THEN** the decision is carried out
 
 #### Scenario: Back gesture
