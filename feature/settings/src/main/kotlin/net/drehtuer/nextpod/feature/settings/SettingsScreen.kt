@@ -156,12 +156,13 @@ private val ButtonPlace = Modifier.padding(horizontal = RowPadding).padding(bott
 
 @Composable
 private fun SyncIcon(nextcloud: NextcloudUi) {
-    if (nextcloud.lastSync.problem != null) {
-        NextPodIcon(NextPodIcons.SyncFailed, contentDescription = null, tint = MaterialTheme.colorScheme.error)
-    } else if (nextcloud.outboxDepth > 0) {
-        NextPodIcon(NextPodIcons.Waiting, contentDescription = null, tint = LocalSyncColors.current.offline)
-    } else if (nextcloud.lastSync.succeededAt != null) {
-        NextPodIcon(NextPodIcons.HandledRemotely, contentDescription = null, tint = LocalSyncColors.current.ok)
+    when {
+        nextcloud.lastSync.problem != null ->
+            NextPodIcon(NextPodIcons.SyncFailed, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+        nextcloud.outboxDepth > 0 ->
+            NextPodIcon(NextPodIcons.Waiting, contentDescription = null, tint = LocalSyncColors.current.offline)
+        nextcloud.lastSync.succeededAt != null ->
+            NextPodIcon(NextPodIcons.HandledRemotely, contentDescription = null, tint = LocalSyncColors.current.ok)
     }
 }
 
