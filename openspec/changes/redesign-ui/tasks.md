@@ -56,7 +56,7 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 - [x] 8.2 Compare every screen on the emulator with its mock-up in light and dark, and at a font size of 200 %; verify that each difference is fixed or written down with its reason
 - [x] 8.3 On the emulator with the test server, decide on episodes of several podcasts in the inbox by swipe, menu and selection; verify that the server received exactly these decisions and that only the chosen files exist
 - [x] 8.4 On the Pixel 10a, reserved with the `lock-resource` skill, measure the inbox with 9,500 undecided made-up episodes in a build with a temporary application ID of its own, so that the author's app and data stay untouched, and remove it afterwards; verify that the first rows appear within one second, and amend decision 0027 with the result
-- [ ] 8.5 Check with TalkBack on the phone that an episode can be decided on, selected and undone; verify that every step is announced
+- [x] 8.5 Check with TalkBack on the phone that an episode can be decided on, selected and undone; verify that every step is announced
 - [x] 8.6 Add an entry to the journal; verify that it names what was not verified
 
 ## 9. Release
