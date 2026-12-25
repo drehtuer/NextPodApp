@@ -37,6 +37,19 @@ class EpisodeListFocusTest : EpisodeListTestHarness() {
     }
 
     @Test
+    fun `selecting keeps the focus on the episode it started with`() = runTest {
+        threeEpisodes()
+        val vm = viewModel()
+        runCurrent()
+        val second = vm.keyAt(1)
+
+        vm.onEvent(EpisodeListEvent.SelectionStarted(second))
+        runCurrent()
+
+        assertEquals(second, vm.focused)
+    }
+
+    @Test
     fun `the menu and a selection go on to the next row too`() = runTest {
         threeEpisodes()
         val vm = viewModel()

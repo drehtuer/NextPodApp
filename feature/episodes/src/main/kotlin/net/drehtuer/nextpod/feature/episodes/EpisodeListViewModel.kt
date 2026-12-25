@@ -276,8 +276,7 @@ class EpisodeListViewModel(
                 // user can no longer see is exactly the accidental bulk action §14.2 warns about.
                 selecting.clear()
             }
-            is EpisodeListEvent.SelectionStarted ->
-                selecting.start(setOf(event.episodeKey), currentRowCount())
+            is EpisodeListEvent.SelectionStarted -> startSelecting(event.episodeKey)
             EpisodeListEvent.SelectionOpened -> selecting.start(emptySet(), currentRowCount())
             is EpisodeListEvent.SelectionToggled -> selecting.toggle(event.episodeKey, currentRowCount())
             EpisodeListEvent.SelectionCleared -> selecting.clear()
@@ -347,6 +346,12 @@ class EpisodeListViewModel(
     /** A decided episode stays only in *All*. Everywhere else, a screen reader needs another row to go on with. */
     private fun goOnAfter(decided: Set<String>) {
         if (filter.value != EpisodeFilter.ALL) focus.moveTo(currentRows().rowAfter(decided))
+    }
+
+    /** The top bar is another one while selecting, and a screen reader may then look for a new place. */
+    private fun startSelecting(episodeKey: String) {
+        selecting.start(setOf(episodeKey), currentRowCount())
+        focus.moveTo(episodeKey)
     }
 
     private fun cameBack(undone: PendingUndo) {

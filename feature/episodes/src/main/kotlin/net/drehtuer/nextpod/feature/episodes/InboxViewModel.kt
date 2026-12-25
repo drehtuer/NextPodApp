@@ -127,7 +127,7 @@ class InboxViewModel(
                     focus.moveTo(undone.episodeKey)
                     effects.trySend(EpisodeListEffect.HideUndo)
                 }
-            is EpisodeListEvent.SelectionStarted -> selecting.start(setOf(event.episodeKey), rowCount())
+            is EpisodeListEvent.SelectionStarted -> startSelecting(event.episodeKey)
             is EpisodeListEvent.SelectionToggled -> selecting.toggle(event.episodeKey, rowCount())
             EpisodeListEvent.SelectionCleared -> {
                 selecting.clear()
@@ -137,6 +137,12 @@ class InboxViewModel(
             EpisodeListEvent.SelectionActionDismissed -> confirmation.value = null
             is EpisodeListEvent.BulkConfirmed -> viewModelScope.launch { performOnSelection(event) }
         }
+    }
+
+    /** The top bar is another one while selecting, and a screen reader may then look for a new place. */
+    private fun startSelecting(episodeKey: String) {
+        selecting.start(setOf(episodeKey), rowCount())
+        focus.moveTo(episodeKey)
     }
 
     private fun perform(episodeKey: String, action: EpisodeUiAction) {
