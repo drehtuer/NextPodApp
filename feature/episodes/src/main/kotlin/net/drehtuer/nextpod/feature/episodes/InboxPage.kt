@@ -30,6 +30,7 @@ internal fun InboxRows(
     header: @Composable () -> Unit,
 ) {
     val months = rememberMonthHeaders(episodes.sections)
+    FollowRowFocus(state.rowFocus, episodes.items, listState, itemsBefore = 1)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = listState,
@@ -40,7 +41,20 @@ internal fun InboxRows(
             // comes back above the first row would be out of view.
             if (state.selection == null) header() else Spacer(Modifier.height(1.dp))
         }
-        episodeRows(episodes.items, months, state.selection, state.swipeMapping, dates, onEvent, namePodcast = true)
+        episodeRows(
+            items = episodes.items,
+            headers = months,
+            state =
+            RowsState(
+                selection = state.selection,
+                mapping = state.swipeMapping,
+                canUndo = state.canUndo,
+                focus = state.rowFocus,
+                namePodcast = true,
+            ),
+            dates = dates,
+            onEvent = onEvent,
+        )
     }
 }
 

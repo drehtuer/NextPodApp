@@ -11,6 +11,8 @@ import net.drehtuer.nextpod.core.model.port.SwipeMapping
  *   until it is known.
  * @property confirmation `null` unless the user is being asked about the ticked episodes. Nothing is
  *   written until they confirm.
+ * @property canUndo a swiped decision is still held.
+ * @property rowFocus where a screen reader goes on after the last decision.
  */
 data class InboxUiState(
     val content: Content = Content.Loading,
@@ -18,6 +20,8 @@ data class InboxUiState(
     val selection: Selection? = null,
     val confirmation: InboxConfirmation? = null,
     val swipeMapping: SwipeMapping = SwipeMapping(),
+    val canUndo: Boolean = false,
+    val rowFocus: RowFocus? = null,
 ) {
     sealed interface Content {
         data object Loading : Content

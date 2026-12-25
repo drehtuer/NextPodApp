@@ -156,14 +156,14 @@ private fun SwipeBackground(action: SwipeAction?, alignment: Alignment) {
                 SwipeVisual(
                     MaterialTheme.colorScheme.primaryContainer,
                     MaterialTheme.colorScheme.onPrimaryContainer,
-                    "Download",
+                    action.label,
                     NextPodIcons.Download,
                 )
             else ->
                 SwipeVisual(
                     MaterialTheme.colorScheme.secondaryContainer,
                     MaterialTheme.colorScheme.onSecondaryContainer,
-                    "Mark as played",
+                    action.label,
                     NextPodIcons.Played,
                 )
         }

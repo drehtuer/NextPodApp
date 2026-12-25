@@ -65,6 +65,8 @@ data class EpisodeListUiState(
      * server know nothing about it until the window elapses.
      */
     val pendingUndo: PendingUndo? = null,
+    /** Where a screen reader goes on after the last decision (`UI.adoc` §12.12). */
+    val rowFocus: RowFocus? = null,
 ) {
     sealed interface Content {
         data object Loading : Content
@@ -205,6 +207,9 @@ sealed interface EpisodeListEffect {
 
     data class ShowMessage(val text: SnackbarText) : EpisodeEffect
 
+    /** A row can undo as well, and the message must not go on offering what is done. */
+    data object HideUndo : EpisodeEffect
+
     /**
      * The snackbar that carries *Undo* (`UI.adoc` §12.3).
      *
@@ -214,8 +219,13 @@ sealed interface EpisodeListEffect {
      * and only one of the two can be the authority on when that is.
      *
      * @property episodeTitle for a list that the row has left, so that the message says which one it was.
+     * @property windowMs how long the decision is held.
      */
-    data class ShowUndo(val action: EpisodeUiAction, val episodeTitle: String? = null) : EpisodeEffect
+    data class ShowUndo(
+        val action: EpisodeUiAction,
+        val episodeTitle: String? = null,
+        val windowMs: Long = UNDO_WINDOW_MS,
+    ) : EpisodeEffect
 
     /** Ask the host to fix whatever is holding the queue — in practice, the folder picker. */
     data object ResolvePausedQueue : EpisodeListEffect

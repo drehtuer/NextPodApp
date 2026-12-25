@@ -7301,3 +7301,29 @@ TalkBack; and double-tap and hold opened the episode instead of selecting it. Bo
 
 *Not verified:* the words TalkBack says. The log shows only that it speaks after each step. Task 8.5 asks for every step to
 be announced, so it stays open.
+
+== 2026-12-25 (evening) — Redesign, task 8.5: the TalkBack gaps closed
+
+The three gaps are fixed, in the inbox and in the list of a podcast, and checked in the same way on the Pixel 10a. Its
+settings are the same as before.
+
+* *Focus:* after a decision the next row has it, after _Undo_ the episode that came back, and after a selection the next row
+even when it has to be scrolled into view.
+* *_Undo_:* 20 s with a screen reader, and longer if Android's own setting says so. Measured: still there after 18 s, gone
+after 22 s.
+* *Actions of a row:* _Download_, _Mark as played_, _Select_, and _Undo_ while there is something to undo.
+* *Settled:* both two-finger swipes work. Of six simulated ones, three did nothing, so the first check's failures were
+probably down to the simulated fingers. Double-tap and hold was not tried again; _Select_ in the actions does the same.
+
+*What went wrong on the way:*
+
+* The first version moved Compose's input focus. Its unit tests passed, and on the phone TalkBack still started at the top.
+The tests asserted what the code did, not what the user needs. They now assert what Android is told.
+* _Undo_ through the actions left the message with its own _Undo_ on the screen. Only the phone showed it.
+* A chain of commands went on after a failed build and tried to install an APK with the author's own application ID. Android
+refused it because of the signature, and the app was untouched. The script now stops at a failure and checks the ID first.
+* Taps sent without looking at the screen in between ended in the author's browser, on a page linked from a dialog of
+TalkBack. Nothing was accepted there. Look first, then tap.
+
+*Not verified:* the words TalkBack says. The log shows that it speaks after each step, not what. Someone has to listen once,
+so task 8.5 stays open for that.

@@ -29,6 +29,7 @@ import net.drehtuer.nextpod.feature.settings.ConnectViewModel
 import net.drehtuer.nextpod.feature.settings.DirectionalSync
 import net.drehtuer.nextpod.feature.settings.NamingViewModel
 import net.drehtuer.nextpod.feature.settings.SettingsViewModel
+import net.drehtuer.nextpod.system.UndoTime
 import net.drehtuer.nextpod.ui.activity.ActivityViewModel
 import net.drehtuer.nextpod.ui.errorlog.ErrorLogViewModel
 
@@ -67,6 +68,7 @@ constructor(
     private val loginFlowClient: NextcloudLoginFlowClient,
     private val syncTrigger: SyncTrigger,
     private val directionalSync: DirectionalSync,
+    private val undoTime: UndoTime,
     private val logRepository: net.drehtuer.nextpod.core.model.port.LogRepository,
     @Named("appVersion") private val appVersion: String,
     @Named("appBuild") private val appBuild: String,
@@ -101,6 +103,7 @@ constructor(
             scheduler = scheduler,
             spaceProbe = spaceProbe,
             refresh = libraryRefresh,
+            undoWindowMs = undoTime::millis,
         )
     }
 
@@ -121,6 +124,7 @@ constructor(
             folderStatus = folderStatus,
             workMonitor = workMonitor,
             logRepository = logRepository,
+            undoWindowMs = undoTime::millis,
         )
     }
 

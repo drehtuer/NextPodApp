@@ -28,6 +28,9 @@ internal data class InboxList(
     val undecidedCount: Int?
         get() = decisions?.count { (key, state) -> state.isUndecided && key !in leaving }
 
+    /** The rows as they are shown. */
+    val listed: List<EpisodeUi> get() = rows.orEmpty().mapNotNull(::visible)
+
     /** New episodes may appear at once only while there is no row that they could move. */
     val shouldTakeNewEpisodes: Boolean
         get() = rows != null && (undecidedCount ?: 0) > 0 && rows.none { visible(it) != null }
@@ -43,9 +46,9 @@ internal data class InboxList(
     fun stay(key: String) = copy(leaving = leaving - key)
 
     fun toContent(zone: ZoneId): InboxUiState.Content {
-        val visible = rows?.mapNotNull(::visible)
+        val visible = listed
         return when {
-            visible == null -> InboxUiState.Content.Loading
+            rows == null -> InboxUiState.Content.Loading
             visible.isEmpty() -> InboxUiState.Content.AllDecided
             else -> InboxUiState.Content.Episodes(visible, monthSectionsFor(visible, zone))
         }

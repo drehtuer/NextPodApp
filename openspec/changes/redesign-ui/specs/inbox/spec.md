@@ -88,6 +88,14 @@ A long press on a row SHALL start selecting. Ticked episodes SHALL be downloadab
 - **WHEN** a screen reader is on
 - **THEN** selecting can be started without a long press
 
+#### Scenario: Going on with a screen reader
+- **WHEN** a screen reader is on and the user decides on an episode or undoes a decision
+- **THEN** the focus moves to the next row, or to the episode that came back, instead of the top of the screen
+
+#### Scenario: Time for undo with a screen reader
+- **WHEN** a screen reader is on and the user swipes a row or uses the action of the same name
+- **THEN** "Undo" is offered for at least 20 seconds, also as an action of every row
+
 ### Requirement: Confirm a selection
 Before ticked episodes are downloaded or marked as played, the app SHALL ask, naming the number of episodes and their podcasts. Nothing is changed before the user confirms.
 

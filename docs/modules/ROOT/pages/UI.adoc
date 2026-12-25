@@ -1096,6 +1096,9 @@ not look ignored, but that is presentation only. One pending decision at a time:
 commits the first, and leaving the screen commits rather than discarding. A decision made and then
 immediately killed by process death is lost, which is the cost the design accepts.
 
+*With a screen reader the window is 20 s.* The message is read aloud first, and then the user still has to get to _Undo_.
+The "time to take action" in Android's accessibility settings can make it longer, for everyone.
+
 In the inbox, the row leaves at once and _Undo_ brings it back to its place. The message names the episode, because the
 row is gone. A new message replaces the one before it, on every screen: queued messages would offer _Undo_ for an episode
 decided on long before.
@@ -1321,12 +1324,16 @@ where retrying can plausibly work (network, 5xx, truncated body).
 * Tap targets ≥ 48 dp; row height ≥ 72 dp with 3 lines of text. *This includes filter chips and
 segmented options* -- they read as labels and are easy to leave at their text height, which is
 exactly the drift this line exists to catch.
-* Selection mode is reachable without a long-press (a checkbox appears on the leading artwork when
-the accessibility service is active) and announces `n selected` on every change.
+* Selection mode is reachable without a long-press (the action _Select_ of a row) and announces `n selected` on every
+change.
+* *After a decision, a screen reader goes on with the next row*, or with the one above if there is none, and after _Undo_
+with the episode that came back. Otherwise TalkBack starts again at the top of the screen after every episode. In a
+podcast's _All_ the decided row stays, and so does the focus.
 * Sticky month headers are exposed as list headings; the fast-scroll thumb is not the only way to
 move through a long list.
 * Swipe actions duplicated as accessibility custom actions and visible overflow items; the announced
-label follows the configured mapping.
+label follows the configured mapping. The custom actions can be undone like the swipe, and while that is possible, every
+row also offers _Undo_: the button in the message is at the other end of the screen.
 * Content descriptions on artwork ("cover art for ``<podcast>``"); progress announced as text
 ("downloading, 62 percent"); greyed-out rows announce their state word, not just a visual change.
 * Large font scales supported without truncating decision affordances (title truncates first).
@@ -2606,12 +2613,14 @@ never disagree. `FOREGROUND_SERVICE_TYPE_DATA_SYNC`, as built.
 
 These are state and semantics decisions, so they belong here rather than in a style guide:
 
-* *Selection mode is reachable without a long-press.* *NOT IMPLEMENTED* --
-`showsSelectionAffordance` does not exist on `EpisodeListUiState`; selection is long-press only.
-Verified 2026-08-03. When a touch-exploration service is active,
-a checkbox appears on the leading artwork of every row. That is a state input the ViewModel needs:
-`EpisodeListUiState.showsSelectionAffordance: Boolean`, driven by `AccessibilityManager`, not by a
-`LocalInspectionMode`-style guess.
+* *Selection mode is reachable without a long-press*: `spokenActions()` gives every row _Select_, and _Toggle selection_
+while selecting. A checkbox on the artwork while a screen reader is on was planned once and is not needed.
+* *`RowFocus` names the row to go on with.* The view model sets it, because it knows the rows before and after a decision.
+`FollowRowFocus()` moves the focus there once, only with touch exploration on, and only when the window of the menu or the
+dialog is gone. It asks Android for the screen reader's own focus. Compose's `requestFocus()` moves the input focus, and on
+the phone TalkBack did not follow that one after a menu had closed.
+* *`UndoTime`* in `:app` says how long a swipe is held. The view model passes the same number to the message, so that the
+two cannot end at different times. `HideUndo` takes the message away when a row was used to undo.
 * *Swipe actions are duplicated as custom accessibility actions*, with labels read from
 `SwipeMapping` -- the announced label follows the configured mapping, so a remapped swipe never
 announces the wrong verb.
