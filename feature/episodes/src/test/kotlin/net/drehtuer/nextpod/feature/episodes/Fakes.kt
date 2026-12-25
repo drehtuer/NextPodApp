@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.yield
 import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
 import net.drehtuer.nextpod.core.model.ErrorCause
@@ -204,7 +205,11 @@ class FakeEpisodeRepository(private val episodes: MutableList<Episode> = mutable
     override fun observeForFeed(feedUrl: String): Flow<List<Episode>> =
         MutableStateFlow(episodes.filter { it.feedUrl == feedUrl })
 
-    override suspend fun get(episodeKey: String): Episode? = episodes.firstOrNull { it.episodeKey == episodeKey }
+    /** Gives way like a real database read, so that a write in a cancelled coroutine is lost here too. */
+    override suspend fun get(episodeKey: String): Episode? {
+        yield()
+        return episodes.firstOrNull { it.episodeKey == episodeKey }
+    }
 
     /** Undated episodes contribute nothing, so a feed with only those is absent — never zero. */
     override suspend fun latestPublicationByFeed(): Map<String, Long> = episodes

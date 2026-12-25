@@ -362,6 +362,9 @@ class EpisodeListViewModel(
             undoJob =
                 viewModelScope.launch {
                     delay(UNDO_WINDOW_MS)
+                    // Committing cancels the timer, and here that would be this very coroutine: the write
+                    // would stop at its first database access, and the decision would be lost.
+                    undoJob = null
                     commitPendingUndo()
                 }
         }
