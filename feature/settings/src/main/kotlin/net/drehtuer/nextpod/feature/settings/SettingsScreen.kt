@@ -47,6 +47,7 @@ import net.drehtuer.nextpod.core.ui.NextPodMenuItem
 import net.drehtuer.nextpod.core.ui.NextPodTopBar
 import net.drehtuer.nextpod.core.ui.RowPadding
 import net.drehtuer.nextpod.core.ui.SideButton
+import net.drehtuer.nextpod.core.ui.syncSummary
 
 /**
  * S4 — settings (`UI.adoc` §7). A plain scrolling list of grouped rows, reached from S1's gear.

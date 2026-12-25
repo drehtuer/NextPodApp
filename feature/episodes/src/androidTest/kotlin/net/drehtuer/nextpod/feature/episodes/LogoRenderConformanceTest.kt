@@ -15,11 +15,12 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
-import java.time.Instant
 import net.drehtuer.nextpod.core.ui.NEXTPOD_MARK_TEST_TAG
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -42,8 +43,6 @@ class LogoRenderConformanceTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val now = Instant.parse("2026-08-02T12:00:00Z")
-
     private fun render(dark: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent {
             MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
@@ -52,8 +51,14 @@ class LogoRenderConformanceTest {
         }
     }
 
-    private fun s1(state: PodcastListUiState, dark: Boolean = false) =
-        render(dark) { PodcastListScreen(state = state, onEvent = {}, now = now) }
+    private fun s1(stage: StartStage, dark: Boolean = false, podcasts: List<FeedUi> = emptyList()) = render(dark) {
+        StartScreen(
+            start = StartUiState(stage = stage),
+            inbox = InboxUiState(InboxUiState.Content.AllDecided),
+            podcasts = PodcastListUiState(podcasts),
+            actions = StartActions({}, {}, {}, {}),
+        )
+    }
 
     /** Written where `adb pull` can reach it; the run prints the directory. */
     private fun save(name: String, bitmap: Bitmap) {
@@ -88,24 +93,24 @@ class LogoRenderConformanceTest {
 
     @Test
     fun theAppBarMarkIsActuallyDrawn() {
-        s1(PodcastListUiState(content = PodcastListUiState.Content.Feeds(emptyList())))
+        s1(StartStage.READY)
 
         assertMarkActuallyDrew("s1-appbar-mark-light")
     }
 
     @Test
     fun theAppBarMarkIsDrawnOnADarkSurfaceToo() {
-        s1(PodcastListUiState(content = PodcastListUiState.Content.Feeds(emptyList())), dark = true)
+        s1(StartStage.READY, dark = true)
 
         assertMarkActuallyDrew("s1-appbar-mark-dark")
     }
 
     @Test
-    fun theFirstRunScreenRendersTheLockupAboveItsCopy() {
+    fun theFirstRunScreenRendersTheMarkAboveItsCopy() {
         // §4.2, the one large unhurried appearance. Captured whole rather than cropped to the mark:
-        // whether a lockup sits well above its own paragraph is not a thing to assert, only to look
+        // whether a mark sits well above its own paragraph is not a thing to assert, only to look
         // at.
-        s1(PodcastListUiState(content = PodcastListUiState.Content.NotConfigured))
+        s1(StartStage.NOT_CONNECTED)
 
         compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG).assertCountEquals(2)
         save("s1-first-run-light", compose.onRoot().captureToImage().asAndroidBitmap())
@@ -113,7 +118,7 @@ class LogoRenderConformanceTest {
 
     @Test
     fun theFirstRunScreenRendersInTheDarkSchemeAsWell() {
-        s1(PodcastListUiState(content = PodcastListUiState.Content.NotConfigured), dark = true)
+        s1(StartStage.NOT_CONNECTED, dark = true)
 
         save("s1-first-run-dark", compose.onRoot().captureToImage().asAndroidBitmap())
     }
@@ -121,21 +126,14 @@ class LogoRenderConformanceTest {
     @Test
     fun apopulatedHomeScreenShowsTheMarkOnceAndNoWordmarkArtefacts() {
         s1(
-            PodcastListUiState(
-                content =
-                PodcastListUiState.Content.Feeds(
-                    listOf(
-                        FeedUi(
-                            url = "https://example.org/feed.xml",
-                            title = "Der Podcast",
-                            artworkUrl = null,
-                            undecidedCount = 12,
-                        ),
-                        FeedUi(url = "https://example.org/b.xml", title = "Lage der Nation", artworkUrl = null),
-                    ),
-                ),
+            StartStage.READY,
+            podcasts =
+            listOf(
+                FeedUi(url = "https://example.org/feed.xml", title = "Der Podcast", undecidedCount = 12),
+                FeedUi(url = "https://example.org/b.xml", title = "Lage der Nation"),
             ),
         )
+        compose.onNodeWithText("Podcasts").performClick()
 
         compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG).assertCountEquals(1)
         save("s1-populated-light", compose.onRoot().captureToImage().asAndroidBitmap())

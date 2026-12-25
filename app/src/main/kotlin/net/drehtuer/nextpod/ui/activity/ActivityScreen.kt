@@ -33,10 +33,10 @@ import net.drehtuer.nextpod.core.ui.NextPodTopBar
 import net.drehtuer.nextpod.core.ui.PlainButton
 import net.drehtuer.nextpod.core.ui.RowDivider
 import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.core.ui.SyncSummary
+import net.drehtuer.nextpod.core.ui.syncSummary
 import net.drehtuer.nextpod.feature.episodes.PausedBanner
 import net.drehtuer.nextpod.feature.episodes.QueueStatus
-import net.drehtuer.nextpod.feature.settings.SyncSummary
-import net.drehtuer.nextpod.feature.settings.syncSummary
 
 /**
  * S7 — activity (`UI.adoc` §10). *What is the app doing, and what is stuck?*

@@ -28,6 +28,9 @@ import net.drehtuer.nextpod.core.model.port.OlderThan
 import net.drehtuer.nextpod.core.model.port.SwipeAction
 import net.drehtuer.nextpod.core.model.port.SwipeDirection
 import net.drehtuer.nextpod.core.model.port.ThemePreference
+import net.drehtuer.nextpod.core.ui.SyncSummary
+import net.drehtuer.nextpod.core.ui.relativeTime
+import net.drehtuer.nextpod.core.ui.syncSummary
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

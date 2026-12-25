@@ -6,8 +6,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneOffset
@@ -33,63 +35,53 @@ class LogoPlacementTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val now = Instant.parse("2026-08-02T12:00:00Z")
-
     private fun marks() = compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG)
 
-    private fun renderS1(state: PodcastListUiState) {
-        compose.setContent { PodcastListScreen(state = state, onEvent = {}, now = now) }
-    }
+    private val start = StartScreenHarness()
+
+    private fun renderStart() = compose.setContent { start.Content() }
 
     @Test
-    fun `S1 carries the mark in its app bar, and once`() {
+    fun `the start screen carries the mark in its app bar, and once`() {
         // §4.1: the leading element of the one app bar entitled to it.
-        renderS1(PodcastListUiState(content = PodcastListUiState.Content.Feeds(emptyList())))
+        renderStart()
 
         marks().assertCountEquals(1)
+        compose.onAllNodes(hasText("NextPod")).assertCountEquals(1)
+        // §4.1: the mark is not described, because "NextPod" is written beside it.
+        compose.onAllNodesWithContentDescription("NextPod").assertCountEquals(0)
     }
 
     @Test
-    fun `S1's first run shows the app-bar mark and the empty-state lockup, and nothing more`() {
-        // §4.1 plus §4.2 — the only screen state in the app that legitimately holds two marks. Worth
-        // pinning as a number so a third one cannot arrive unnoticed.
-        renderS1(PodcastListUiState(content = PodcastListUiState.Content.NotConfigured))
+    fun `the first run shows the mark in the app bar and above the welcome, and nothing more`() {
+        // The only screen that holds two marks. Pinned as a number so that a third cannot arrive unnoticed.
+        start.start = StartUiState(stage = StartStage.NOT_CONNECTED)
+        renderStart()
 
         marks().assertCountEquals(2)
-        // The title in the app bar, and the word in the lockup.
-        compose.onAllNodes(hasText("NextPod")).assertCountEquals(2)
     }
 
     @Test
-    fun `a feed with no artwork gets its monogram, never the brand mark`() {
+    fun `a podcast without artwork gets its monogram, never the brand mark`() {
         // §5: "never as the artwork placeholder". Repeating the logo down a list makes every podcast
-        // look like it is ours — the count stays 1, which is the app bar's.
-        renderS1(
-            PodcastListUiState(
-                content =
-                PodcastListUiState.Content.Feeds(
-                    listOf(
-                        FeedUi(url = FEED_URL, title = "Der Podcast", artworkUrl = null, undecidedCount = 3),
-                        FeedUi(url = "https://example.org/b.xml", title = null, artworkUrl = null),
-                    ),
-                ),
-            ),
-        )
+        // look like it is ours.
+        start.inbox = StartScreenHarness.EMPTY
+        start.podcasts =
+            PodcastListUiState(listOf(FeedUi(FEED_URL, "Der Podcast"), FeedUi("https://example.org/b", null)))
+        renderStart()
+        compose.onNodeWithText("Podcasts").performClick()
 
         marks().assertCountEquals(1)
-        // The monogram, which is what a null artworkUrl is supposed to produce.
         compose.onNodeWithText("D").assertIsDisplayed()
     }
 
     @Test
-    fun `S1 in its other empty states still holds exactly the app-bar mark`() {
-        // The filter-empty and no-subscriptions states keep their glyphs (§4.2): they are momentary
-        // and local, not introductions, so the lockup does not follow them.
-        renderS1(PodcastListUiState(content = PodcastListUiState.Content.NoSubscriptions))
+    fun `the other empty states hold exactly the mark in the app bar`() {
+        start.inbox = StartScreenHarness.EMPTY
+        start.start = start.start.copy(stage = StartStage.NO_SUBSCRIPTIONS)
+        renderStart()
 
         marks().assertCountEquals(1)
-        // The title in the app bar only: no lockup.
-        compose.onAllNodes(hasText("NextPod")).assertCountEquals(1)
     }
 
     @Test

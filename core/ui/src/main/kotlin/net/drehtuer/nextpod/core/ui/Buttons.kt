@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
@@ -101,7 +103,11 @@ private fun RowScope.ButtonLabel(text: String, @DrawableRes icon: Int?) {
     )
 }
 
-/** A button that is only an icon. [label] is what a screen reader says, so it is not optional. */
+/**
+ * A button that is only an icon. [label] is what a screen reader says, so it is not optional.
+ *
+ * @param badge a dot at the icon. It says nothing to a screen reader, so [label] has to.
+ */
 @Composable
 fun NextPodIconButton(
     @DrawableRes icon: Int,
@@ -109,13 +115,16 @@ fun NextPodIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    badge: Boolean = false,
 ) {
     IconButton(
         onClick = onClick,
         modifier = modifier.sizeIn(minWidth = MinTouchTarget, minHeight = MinTouchTarget),
         enabled = enabled,
     ) {
-        NextPodIcon(icon, contentDescription = label, tint = LocalContentColor.current)
+        BadgedBox(badge = { if (badge) Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
+            NextPodIcon(icon, contentDescription = label, tint = LocalContentColor.current)
+        }
     }
 }
 

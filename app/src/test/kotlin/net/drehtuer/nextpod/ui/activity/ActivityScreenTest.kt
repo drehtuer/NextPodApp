@@ -17,12 +17,12 @@ import java.time.Instant
 import net.drehtuer.nextpod.core.model.ErrorCause
 import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
+import net.drehtuer.nextpod.core.ui.SyncSummary
 import net.drehtuer.nextpod.feature.episodes.DownloadProgress
 import net.drehtuer.nextpod.feature.episodes.EpisodeUi
 import net.drehtuer.nextpod.feature.episodes.FailureUi
 import net.drehtuer.nextpod.feature.episodes.QueueStatus
 import net.drehtuer.nextpod.feature.episodes.WaitReason
-import net.drehtuer.nextpod.feature.settings.SyncSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

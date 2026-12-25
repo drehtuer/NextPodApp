@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package net.drehtuer.nextpod.feature.settings
+package net.drehtuer.nextpod.core.ui
 
 import java.time.Instant
 import net.drehtuer.nextpod.core.model.LastSync
@@ -10,7 +10,7 @@ import net.drehtuer.nextpod.core.model.SyncProblem
  * When the last sync was, and what is still to send. "10 min ago" alone cannot tell "nothing to do" from
  * "three things stuck", which is what someone who looks at this wants to know (`UI.adoc` §7).
  *
- * One function for the settings and the activity screen, so that the two never say different things.
+ * One function for the start screen, the settings and the activity screen, so that they never say different things.
  */
 data class SyncSummary(val title: String, val detail: String?)
 

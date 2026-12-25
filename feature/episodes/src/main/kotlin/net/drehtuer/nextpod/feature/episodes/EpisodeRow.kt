@@ -55,6 +55,7 @@ internal fun EpisodeRow(
     inSelectionMode: Boolean,
     onEvent: (EpisodeEvent) -> Unit,
     dates: DateContext,
+    namePodcast: Boolean = false,
 ) {
     val select =
         if (inSelectionMode) {
@@ -97,7 +98,7 @@ internal fun EpisodeRow(
         verticalAlignment = Alignment.Top,
     ) {
         NextPodArtwork(url = episode.artworkUrl, title = episode.title, faded = episode.isDeEmphasised)
-        EpisodeRowBody(episode, selected, dates, Modifier.weight(1f))
+        EpisodeRowBody(episode, selected, dates, namePodcast, Modifier.weight(1f))
         if (inSelectionMode) {
             NextPodIcon(
                 icon = if (selected) NextPodIcons.Checked else NextPodIcons.Unchecked,
@@ -147,7 +148,13 @@ internal fun EpisodeMenu(
 }
 
 @Composable
-private fun EpisodeRowBody(episode: EpisodeUi, selected: Boolean, dates: DateContext, modifier: Modifier = Modifier) {
+private fun EpisodeRowBody(
+    episode: EpisodeUi,
+    selected: Boolean,
+    dates: DateContext,
+    namePodcast: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     val secondary = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant
     Column(modifier = modifier) {
@@ -161,6 +168,15 @@ private fun EpisodeRowBody(episode: EpisodeUi, selected: Boolean, dates: DateCon
             // below a contrast of 4.5:1 (§12.7).
             color = if (selected || episode.isDeEmphasised) secondary else colors.onSurface,
         )
+        if (namePodcast) {
+            Text(
+                episode.feedTitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         val meta = episode.metaLine(dates.zone, dates.currentYear)
         if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodyMedium, color = secondary)
 

@@ -29,6 +29,7 @@ import net.drehtuer.nextpod.core.model.port.EpisodeListRepository
 import net.drehtuer.nextpod.core.model.port.EpisodeRepository
 import net.drehtuer.nextpod.core.model.port.FeedRepository
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncStatus
 import net.drehtuer.nextpod.core.model.port.SyncTrigger
 import net.drehtuer.nextpod.feature.episodes.DownloadFolderStatus
 import net.drehtuer.nextpod.feature.episodes.DownloadWork
@@ -38,7 +39,6 @@ import net.drehtuer.nextpod.feature.episodes.FolderState
 import net.drehtuer.nextpod.feature.episodes.TriageWriter
 import net.drehtuer.nextpod.feature.episodes.queueStatusFor
 import net.drehtuer.nextpod.feature.episodes.toUi
-import net.drehtuer.nextpod.feature.settings.SyncStatus
 
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
 

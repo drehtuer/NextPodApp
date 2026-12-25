@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.drehtuer.nextpod.core.model.Episode
 import net.drehtuer.nextpod.core.model.EpisodeLedgerRow
-import net.drehtuer.nextpod.core.model.LastSync
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.core.model.port.ArchiveFailure
 import net.drehtuer.nextpod.core.model.port.ArchiveOutcome
@@ -35,6 +34,7 @@ import net.drehtuer.nextpod.core.model.port.LedgerFilterState
 import net.drehtuer.nextpod.core.model.port.NamingSettings
 import net.drehtuer.nextpod.core.model.port.OlderThan
 import net.drehtuer.nextpod.core.model.port.SettingsRepository
+import net.drehtuer.nextpod.core.model.port.SyncStatus
 import net.drehtuer.nextpod.core.model.port.SyncTrigger
 
 /** Matches the episode screens' grace period, so navigating away and back does not restart queries. */
@@ -371,11 +371,6 @@ fun interface SettingsFolderStatus {
 /** The one-line summary S4 shows under *File naming*; the same engine S6 previews with. */
 fun interface NamingSummary {
     fun render(settings: NamingSettings): String
-}
-
-/** How the last sync went. A flow, so that an open screen follows a sync that finishes meanwhile. */
-fun interface SyncStatus {
-    fun observe(): Flow<LastSync>
 }
 
 /** The three states a force push can actually send (`decisions/0023`, `0024`). */

@@ -41,13 +41,13 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 - [x] 6.3 Add the inbox's view model: the list taken on opening and after a refresh, rows that stay in place, single decisions, undo and refresh; verify with one test for each scenario under "Rows stay in place", "Decide on one episode" and "Refresh"
 - [x] 6.4 Add selecting with the confirmation: number, podcasts, size, warning, and leaving out what was handled in the meantime; verify with one test for each scenario under "Confirm a selection"
 - [x] 6.5 Extend the test for the rule "nothing downloads by itself": 500 new episodes, opening and refreshing the inbox; verify that no ledger row is written, no work is queued and no action is sent
-- [ ] 6.6 Build the inbox screen with all states from IN-1 to IN-12; verify with Compose tests for each state, for selecting without a long press, and that neither "Select all" nor "Download all" exists
+- [x] 6.6 Build the inbox screen with all states from IN-1 to IN-12; verify with Compose tests for each state, for selecting without a long press, and that neither "Select all" nor "Download all" exists
 
 ## 7. Start screen
 
-- [ ] 7.1 Put the inbox and the podcast list into two tabs of the start destination, with the number on the tab; verify with tests for opening the app, coming back to the same tab and position, and the system's back
-- [ ] 7.2 Remove the filter of the podcast list and restyle it (PO-1); verify with tests that a podcast without new episodes is listed and that one never fetched shows "–"
-- [ ] 7.3 Move the first-run screen, the setup steps, the banners and the empty states to the start screen; verify with tests for each scenario under "Say what is wrong" and "Empty inbox"
+- [x] 7.1 Put the inbox and the podcast list into two tabs of the start destination, with the number on the tab; verify with tests for opening the app, coming back to the same tab and position, and the system's back
+- [x] 7.2 Remove the filter of the podcast list and restyle it (PO-1); verify with tests that a podcast without new episodes is listed and that one never fetched shows "–"
+- [x] 7.3 Move the first-run screen, the setup steps, the banners and the empty states to the start screen; verify with tests for each scenario under "Say what is wrong" and "Empty inbox"
 - [ ] 7.4 Update `UI.adoc` for the inbox and the start screen (§§2, 3, 4, 12.1–12.5, B2, B9); verify that the navigation map has both tabs
 
 ## 8. Integration checks

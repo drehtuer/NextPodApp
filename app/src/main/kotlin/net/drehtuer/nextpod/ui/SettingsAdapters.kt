@@ -20,12 +20,12 @@ import net.drehtuer.nextpod.core.model.port.LedgerFilterState
 import net.drehtuer.nextpod.core.model.port.LogRepository
 import net.drehtuer.nextpod.core.model.port.SyncRecordRepository
 import net.drehtuer.nextpod.core.model.port.SyncStateRepository
+import net.drehtuer.nextpod.core.model.port.SyncStatus
 import net.drehtuer.nextpod.feature.settings.FolderState
 import net.drehtuer.nextpod.feature.settings.FolderUi
 import net.drehtuer.nextpod.feature.settings.NamingSampleSource
 import net.drehtuer.nextpod.feature.settings.SettingsCounts
 import net.drehtuer.nextpod.feature.settings.SettingsFolderStatus
-import net.drehtuer.nextpod.feature.settings.SyncStatus
 
 /**
  * S4's ports, over the adapters `:app` already owns — the same arrangement as `EpisodeAdapters`, so

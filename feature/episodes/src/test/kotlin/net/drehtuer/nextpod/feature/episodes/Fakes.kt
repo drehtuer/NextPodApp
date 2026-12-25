@@ -239,6 +239,8 @@ class FakeEpisodeRepository(private val episodes: MutableList<Episode> = mutable
 }
 
 class FakeFeedRepository(private val feeds: MutableList<Feed> = mutableListOf()) : FeedRepository {
+    private val live = MutableStateFlow(feeds.toList())
+
     /**
      * Seeding the same URL twice **replaces** it, as the real table's primary key would.
      *
@@ -251,14 +253,15 @@ class FakeFeedRepository(private val feeds: MutableList<Feed> = mutableListOf())
             feeds.removeAll { it.url == item.url }
             feeds += item
         }
+        live.value = feeds.toList()
     }
 
     /** Seeds the default only when the test has not already supplied its own row for that URL. */
     fun seedIfAbsent(item: Feed) {
-        if (feeds.none { it.url == item.url }) feeds += item
+        if (feeds.none { it.url == item.url }) seed(item)
     }
 
-    override fun observeAll(): Flow<List<Feed>> = MutableStateFlow(feeds.toList())
+    override fun observeAll(): Flow<List<Feed>> = live
 
     override suspend fun getAll(): List<Feed> = feeds.toList()
 

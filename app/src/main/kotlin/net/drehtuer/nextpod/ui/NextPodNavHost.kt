@@ -6,18 +6,24 @@ import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -32,15 +38,20 @@ import kotlinx.coroutines.flow.Flow
 import net.drehtuer.nextpod.feature.episodes.EpisodeDetailEffect
 import net.drehtuer.nextpod.feature.episodes.EpisodeDetailSheet
 import net.drehtuer.nextpod.feature.episodes.EpisodeDetailViewModel
+import net.drehtuer.nextpod.feature.episodes.EpisodeEffect
 import net.drehtuer.nextpod.feature.episodes.EpisodeListEffect
 import net.drehtuer.nextpod.feature.episodes.EpisodeListEvent
 import net.drehtuer.nextpod.feature.episodes.EpisodeListScreen
 import net.drehtuer.nextpod.feature.episodes.EpisodeListViewModel
 import net.drehtuer.nextpod.feature.episodes.EpisodeUiAction
-import net.drehtuer.nextpod.feature.episodes.PodcastListEffect
-import net.drehtuer.nextpod.feature.episodes.PodcastListScreen
+import net.drehtuer.nextpod.feature.episodes.InboxEvent
+import net.drehtuer.nextpod.feature.episodes.InboxViewModel
 import net.drehtuer.nextpod.feature.episodes.PodcastListViewModel
 import net.drehtuer.nextpod.feature.episodes.SnackbarText
+import net.drehtuer.nextpod.feature.episodes.StartActions
+import net.drehtuer.nextpod.feature.episodes.StartScreen
+import net.drehtuer.nextpod.feature.episodes.StartTarget
+import net.drehtuer.nextpod.feature.episodes.StartViewModel
 
 /**
  * All eight of `UI.adoc`'s screens, and every route between them.
@@ -54,13 +65,14 @@ fun NextPodNavHost(
     navController: NavHostController = rememberNavController(),
 ) {
     val snackbar = remember { SnackbarHostState() }
-    val host = remember(navController, snackbar, actions) { Host(navController, snackbar, actions) }
+    val scope = rememberCoroutineScope()
+    val host =
+        remember(navController, snackbar, actions) { Host(navController, Messages(snackbar, scope), actions) }
+    val returns = appReturns()
 
     Box(modifier = modifier.fillMaxSize()) {
-        NavHost(navController = navController, startDestination = Routes.PODCASTS) {
-            composable(Routes.PODCASTS) {
-                PodcastsDestination(factory, host)
-            }
+        NavHost(navController = navController, startDestination = Routes.START) {
+            composable(Routes.START) { StartDestination(factory, host, returns) }
             composable(
                 Routes.EPISODES,
                 arguments = listOf(navArgument(Routes.ARG_FEED_URL) { type = NavType.StringType }),
@@ -89,6 +101,30 @@ fun NextPodNavHost(
     }
 }
 
+/**
+ * How often the app came back to the front. Observed here, around all screens: the lifecycle of a single
+ * destination also starts when the user comes back from another screen, and the inbox must not change then.
+ */
+@Composable
+private fun appReturns(): Int {
+    var returns by rememberSaveable { mutableIntStateOf(0) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        var wasAway = false
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_STOP) wasAway = true
+                if (event == Lifecycle.Event.ON_START && wasAway) {
+                    wasAway = false
+                    returns++
+                }
+            }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    return returns
+}
+
 /** A message must not cover the two decisions of the episode screen, the one screen with a permanent bar. */
 @Composable
 private fun NavHostController.bottomBarHeight(): Dp {
@@ -103,11 +139,7 @@ private val BOTTOM_BAR_HEIGHT = 72.dp
  * two actions only an Activity can perform. Grouped rather than passed as four parameters each
  * time, because every destination takes the same set.
  */
-internal data class Host(
-    val navController: NavHostController,
-    val snackbar: SnackbarHostState,
-    val actions: HostActions,
-) {
+internal data class Host(val navController: NavHostController, val messages: Messages, val actions: HostActions) {
     val onOpenUrl: (String) -> Unit get() = actions.openUrl
     val onChooseFolder: () -> Unit get() = actions.chooseFolder
     val onCreateBackupFile: (String, (String) -> Unit) -> Unit get() = actions.createBackupFile
@@ -134,22 +166,52 @@ data class HostActions(
 )
 
 @Composable
-private fun PodcastsDestination(factory: EpisodeViewModelFactory, host: Host) {
-    val viewModel = viewModel<PodcastListViewModel>(factory = factory.podcastList())
-    val state by viewModel.state.collectAsStateWithLifecycle()
+private fun StartDestination(factory: EpisodeViewModelFactory, host: Host, returns: Int) {
+    val start = viewModel<StartViewModel>(factory = factory.start())
+    val inbox = viewModel<InboxViewModel>(factory = factory.inbox())
+    val podcasts = viewModel<PodcastListViewModel>(factory = factory.podcastList())
+    val startState by start.state.collectAsStateWithLifecycle()
+    val inboxState by inbox.state.collectAsStateWithLifecycle()
+    val podcastsState by podcasts.state.collectAsStateWithLifecycle()
 
-    OnEffect(viewModel.effect) { effect ->
-        when (effect) {
-            is PodcastListEffect.OpenEpisodes -> host.navController.navigate(Routes.episodes(effect.feedUrl))
-            PodcastListEffect.ChooseFolder, PodcastListEffect.ResolvePausedQueue -> host.onChooseFolder()
-            PodcastListEffect.OpenSettings -> host.navController.navigate(Routes.SETTINGS)
-            PodcastListEffect.OpenConnect -> host.navController.navigate(Routes.CONNECT)
-            PodcastListEffect.OpenNaming -> host.navController.navigate(Routes.NAMING)
-            PodcastListEffect.OpenActivity -> host.navController.navigate(Routes.ACTIVITY)
-            is PodcastListEffect.ShowMessage -> host.snackbar.showMessage(effect.text)
-        }
+    var seenReturns by rememberSaveable { mutableIntStateOf(returns) }
+    LaunchedEffect(returns) {
+        if (returns != seenReturns) inbox.onEvent(InboxEvent.Reopened)
+        seenReturns = returns
     }
-    PodcastListScreen(state = state, onEvent = viewModel::onEvent)
+    OnEffect(start.messages) { host.messages.show(it.render()) }
+    OnEffect(inbox.effect) { effect ->
+        host.handle(effect, onUndo = { inbox.onEvent(EpisodeListEvent.UndoRequested) })
+    }
+    val actions =
+        remember(start, inbox, host) {
+            StartActions(
+                onRefresh = start::refresh,
+                onOpen = host::open,
+                onOpenPodcast = { host.navController.navigate(Routes.episodes(it)) },
+                onInboxEvent = inbox::onEvent,
+            )
+        }
+    StartScreen(startState, inboxState, podcastsState, actions)
+}
+
+private fun Host.open(target: StartTarget) = when (target) {
+    StartTarget.SETTINGS -> navController.navigate(Routes.SETTINGS)
+    StartTarget.CONNECT -> navController.navigate(Routes.CONNECT)
+    StartTarget.NAMING -> navController.navigate(Routes.NAMING)
+    StartTarget.ACTIVITY -> navController.navigate(Routes.ACTIVITY)
+    StartTarget.DOWNLOAD_FOLDER -> onChooseFolder()
+}
+
+/** What an episode's row asks for, in the inbox and in a podcast alike. */
+private fun Host.handle(effect: EpisodeEffect, onUndo: () -> Unit) = when (effect) {
+    is EpisodeListEffect.OpenDetail -> navController.navigate(Routes.episodeDetail(effect.episodeKey))
+    is EpisodeListEffect.OpenUrl -> onOpenUrl(effect.url)
+    is EpisodeListEffect.CopyLink -> actions.copy(effect.url)
+    is EpisodeListEffect.ShowMessage -> messages.show(effect.text.render())
+    // The view model still owns the window (UI.adoc §12.3). This only reports a tap, and a tap that
+    // arrives after the write finds nothing to undo.
+    is EpisodeListEffect.ShowUndo -> messages.offerUndo(effect.undoMessage(), onUndo)
 }
 
 @Composable
@@ -159,25 +221,12 @@ private fun EpisodesDestination(feedUrl: String, factory: EpisodeViewModelFactor
 
     OnEffect(viewModel.effect) { effect ->
         when (effect) {
-            is EpisodeListEffect.OpenDetail -> host.navController.navigate(Routes.episodeDetail(effect.episodeKey))
             EpisodeListEffect.NavigateUp -> host.navController.popBackStack()
             EpisodeListEffect.OpenActivity -> host.navController.navigate(Routes.ACTIVITY)
             EpisodeListEffect.OpenErrorLog -> host.navController.navigate(Routes.ERROR_LOG)
-            is EpisodeListEffect.OpenUrl -> host.onOpenUrl(effect.url)
-            is EpisodeListEffect.CopyLink -> host.actions.copy(effect.url)
             EpisodeListEffect.ResolvePausedQueue -> host.onChooseFolder()
-            is EpisodeListEffect.ShowMessage -> host.snackbar.showMessage(effect.text)
-            // The one snackbar with a reply. The view model still owns the window (UI.adoc §12.3); this
-            // only reports a tap, and a tap that arrives after the write finds nothing to undo.
-            is EpisodeListEffect.ShowUndo -> {
-                val result =
-                    host.snackbar.showSnackbar(
-                        message = effect.action.undoMessage(),
-                        actionLabel = "Undo",
-                        duration = SnackbarDuration.Short,
-                    )
-                if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(EpisodeListEvent.UndoRequested)
-            }
+            is EpisodeEffect ->
+                host.handle(effect, onUndo = { viewModel.onEvent(EpisodeListEvent.UndoRequested) })
         }
     }
     EpisodeListScreen(state = state, onEvent = viewModel::onEvent)
@@ -195,7 +244,7 @@ private fun DetailDestination(episodeKey: String, factory: EpisodeViewModelFacto
             is EpisodeDetailEffect.OpenUrl -> host.onOpenUrl(effect.url)
             is EpisodeDetailEffect.CopyLink -> host.actions.copy(effect.url)
             EpisodeDetailEffect.OpenErrorLog -> host.navController.navigate(Routes.ERROR_LOG)
-            is EpisodeDetailEffect.ShowMessage -> host.snackbar.showMessage(effect.text)
+            is EpisodeDetailEffect.ShowMessage -> host.messages.show(effect.text.render())
         }
     }
     // An episode pruned while its sheet is open resolves to null — unsubscribing a feed deletes its
@@ -214,20 +263,23 @@ internal fun <T> OnEffect(effects: Flow<T>, handle: suspend (T) -> Unit) {
     LaunchedEffect(effects) { effects.collect { handle(it) } }
 }
 
-private suspend fun SnackbarHostState.showMessage(text: SnackbarText) {
-    showSnackbar(text.render())
+/**
+ * What was swiped, and, where the row has left the list, which episode it was.
+ *
+ * That the write is still five seconds away is the app's business, not the user's (UI.adoc §12.3).
+ */
+private fun EpisodeListEffect.ShowUndo.undoMessage(): String {
+    val name = episodeTitle?.let { if (it.length > MAX_TITLE) it.take(MAX_TITLE).trimEnd() + "…" else it }
+    val played = action == EpisodeUiAction.MARK_AS_PLAYED
+    return when {
+        name == null -> if (played) "Marked as played" else "Queued for download"
+        played -> "Marked “$name” as played"
+        else -> "Downloading “$name”"
+    }
 }
 
-/**
- * What the undo snackbar says a swipe did.
- *
- * Past tense, because as far as the user is concerned it *has* happened — the row already shows it.
- * That the write is still five seconds away is the app's business, not theirs (UI.adoc §12.3).
- */
-private fun EpisodeUiAction.undoMessage(): String = when (this) {
-    EpisodeUiAction.MARK_AS_PLAYED -> "Marked as played"
-    else -> "Queued for download"
-}
+/** A message with a long title at a large font would cover the list. */
+private const val MAX_TITLE = 60
 
 /**
  * The one place a [SnackbarText] becomes words. Kept out of `:feature:episodes` because the module
