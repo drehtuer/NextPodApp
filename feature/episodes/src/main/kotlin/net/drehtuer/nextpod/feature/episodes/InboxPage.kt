@@ -2,11 +2,14 @@
 
 package net.drehtuer.nextpod.feature.episodes
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import net.drehtuer.nextpod.core.ui.DialogAction
 import net.drehtuer.nextpod.core.ui.DialogNote
 import net.drehtuer.nextpod.core.ui.DialogText
@@ -32,8 +35,11 @@ internal fun InboxRows(
         state = listState,
         contentPadding = if (state.selection == null) listGutterPadding() else selectionPadding(),
     ) {
-        // While selecting, the list is about one thing only.
-        if (state.selection == null) item(key = HEADER_KEY) { header() }
+        item(key = HEADER_KEY) {
+            // While selecting, the list is about one thing only. The place is kept, because an item that
+            // comes back above the first row would be out of view.
+            if (state.selection == null) header() else Spacer(Modifier.height(1.dp))
+        }
         episodeRows(episodes.items, months, state.selection, state.swipeMapping, dates, onEvent, namePodcast = true)
     }
 }

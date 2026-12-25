@@ -122,6 +122,19 @@ class InboxScreenTest {
         )
     }
 
+    @Test
+    fun `after selecting at the top, the line about the sync is in view again`() {
+        screen.inbox = inboxOf(*Array(30) { row("e$it") })
+        show()
+        screen.inbox = screen.inbox.copy(selection = Selection(setOf("e0"), 30))
+        compose.waitForIdle()
+
+        screen.inbox = screen.inbox.copy(selection = null)
+        compose.waitForIdle()
+
+        compose.onNodeWithText("Synced 10 min ago").assertIsDisplayed()
+    }
+
     private fun nothingForAllInMenu() {
         show()
         compose.onNodeWithContentDescription("Actions for Title of a").performClick()

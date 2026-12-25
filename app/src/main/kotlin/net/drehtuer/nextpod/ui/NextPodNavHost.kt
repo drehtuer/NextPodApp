@@ -5,6 +5,7 @@ package net.drehtuer.nextpod.ui
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -19,8 +20,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -96,7 +99,11 @@ fun NextPodNavHost(
         }
         SnackbarHost(
             hostState = snackbar,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = navController.bottomBarHeight()),
+            modifier =
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = navController.bottomBarHeight()),
         )
     }
 }
@@ -129,10 +136,14 @@ private fun appReturns(): Int {
 @Composable
 private fun NavHostController.bottomBarHeight(): Dp {
     val entry by currentBackStackEntryAsState()
-    return if (entry?.destination?.route == Routes.EPISODE_DETAIL) BOTTOM_BAR_HEIGHT else 0.dp
+    if (entry?.destination?.route != Routes.EPISODE_DETAIL) return 0.dp
+    return BOTTOM_BAR_PADDING + with(LocalDensity.current) { BOTTOM_BAR_LABEL.toDp() }
 }
 
-private val BOTTOM_BAR_HEIGHT = 72.dp
+private val BOTTOM_BAR_PADDING = 32.dp
+
+/** Two lines, which the labels of the buttons take up with a large font. */
+private val BOTTOM_BAR_LABEL = 40.sp
 
 /**
  * What a destination needs from the activity around it: where to go, where to say things, and the
