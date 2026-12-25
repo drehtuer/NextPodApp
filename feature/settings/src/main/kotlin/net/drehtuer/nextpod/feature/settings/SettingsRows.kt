@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import java.time.Instant
 import net.drehtuer.nextpod.core.ui.GroupHeading
@@ -92,8 +91,6 @@ private fun RowText(title: String, detail: String?, isWarning: Boolean, enabled:
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = detailColor(isWarning),
-                maxLines = MAX_DETAIL_LINES,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -174,7 +171,6 @@ internal fun <T> ChoiceRow(
 
 private val RowInset = 12.dp
 private const val DISABLED = 0.38f
-private const val MAX_DETAIL_LINES = 3
 
 /** Coarse on purpose, and shared with S1's row: nobody needs seconds here. */
 internal fun relativeTime(then: Instant, now: Instant): String {
