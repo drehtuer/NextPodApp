@@ -8,16 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.PlainButton
 import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
@@ -28,9 +26,9 @@ import net.drehtuer.nextpod.core.ui.RowPadding
 internal fun SetupCard(setup: SetupChecklist, onEvent: (PodcastListEvent) -> Unit) {
     Column(
         modifier =
-        Modifier
+        BannerPlace
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(MaterialTheme.colorScheme.surfaceContainer, MaterialTheme.shapes.medium)
             .padding(RowPadding),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -76,7 +74,7 @@ private fun SetupStep(done: Boolean, label: String, detail: String?, actionLabel
             detail?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -84,9 +82,7 @@ private fun SetupStep(done: Boolean, label: String, detail: String?, actionLabel
             }
         }
         actionLabel?.let {
-            TextButton(onClick = onAction, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-                Text(it)
-            }
+            PlainButton(it, onAction)
         }
     }
 }

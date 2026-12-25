@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.EpochTime
 import net.drehtuer.nextpod.core.model.Feed
 import net.drehtuer.nextpod.core.model.port.BulkScope
 import net.drehtuer.nextpod.core.model.port.BulkScopeKind
@@ -182,7 +183,7 @@ class EpisodeListViewModel(
                     feedArtwork = feed?.imageUrl,
                     work = work,
                     feedError = lastFeedError.takeIf { it.isNewerThanLastSuccess(feed) }?.message,
-                )
+                ).copy(refreshedAt = EpochTime.ofMillisOrNull(feed?.lastRefreshedAt))
             }
         }.flowOn(projectionContext)
             .stateIn(
@@ -265,6 +266,7 @@ class EpisodeListViewModel(
             is EpisodeListEvent.RowClicked -> emit(EpisodeListEffect.OpenDetail(event.episodeKey))
             EpisodeListEvent.BackClicked -> emit(EpisodeListEffect.NavigateUp)
             EpisodeListEvent.ActivityClicked -> emit(EpisodeListEffect.OpenActivity)
+            EpisodeListEvent.FeedErrorDetailsClicked -> emit(EpisodeListEffect.OpenErrorLog)
             is EpisodeListEvent.FilterChanged -> {
                 filter.value = event.filter
                 // A filter change invalidates a selection made under the old one: acting on rows the
@@ -275,6 +277,7 @@ class EpisodeListViewModel(
             }
             is EpisodeListEvent.SelectionStarted ->
                 selection.value = Selection(setOf(event.episodeKey), currentRowCount())
+            EpisodeListEvent.SelectionOpened -> selection.value = Selection(emptySet(), currentRowCount())
             is EpisodeListEvent.SelectionToggled -> toggleSelection(event.episodeKey)
             EpisodeListEvent.SelectionCleared -> {
                 selection.value = null

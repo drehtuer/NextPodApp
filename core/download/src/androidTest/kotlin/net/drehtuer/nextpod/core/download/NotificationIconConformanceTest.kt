@@ -19,9 +19,9 @@ import org.junit.runner.RunWith
  *
  * Android does not draw a small icon as supplied. It keeps the **alpha channel**, throws the colour
  * away, and repaints the silhouette in the system's own tint. So the only question that matters is
- * whether the figure still reads once it is reduced to alpha — and the mark is not a solid shape: it
- * is bars and a vessel separated by gaps, and those gaps are the whole figure. If they close up, the
- * icon becomes a blob and the brand carries no information at all.
+ * whether the figure still reads once it is reduced to alpha: an arrow between two headphones, kept
+ * apart only by the gaps around it. If they close up, the icon becomes a blob and the brand carries
+ * no information at all.
  *
  * That is a question about pixels, so it is asked in pixels rather than by eye. The rasterised icon
  * is also written out for a look.
@@ -68,33 +68,26 @@ class NotificationIconConformanceTest {
 
     @Test
     fun theFigureSurvivesBeingReducedToAlpha() {
-        // Down the mark's vertical centre line the figure is: gap, bar, gap, bar, gap (the silo's
-        // open mouth), stored band, gap, floor. Opaque and transparent runs must therefore ALTERNATE
-        // several times. A blob — bars fused into the vessel — is one long opaque run, which is
-        // exactly the failure `UI.adoc` §C1's minimum size and §3's 18-in-24 padding exist to
-        // prevent, and exactly what a careless re-export would produce.
+        // Down the middle: headband, gap, arrow. Across the arrowhead: ear cup, gap, arrow, gap, ear
+        // cup. If a gap closes, the arrow and the headphones become one shape and the count drops.
         val px = (24 * context.resources.displayMetrics.density).toInt()
         val mask = alphaMask(px)
-        val centre = px / 2
+        val opaque = { x: Int, y: Int -> Color.alpha(mask.getPixel(x, y)) > OPACITY_FLOOR }
 
-        var runs = 0
-        var previouslyOpaque = false
-        for (y in 0 until px) {
-            val opaque = Color.alpha(mask.getPixel(centre, y)) > OPACITY_FLOOR
-            if (opaque != previouslyOpaque) runs++
-            previouslyOpaque = opaque
-        }
+        val down = (0 until px).map { opaque(px / 2, it) }
+        val across = (0 until px).map { opaque(it, (px * ARROWHEAD).toInt()) }
 
-        // transparent→bar→gap→bar→gap→band→gap→floor: at least six transitions down the centre.
-        assertTrue("the silhouette collapsed into $runs runs; the bars are not separating", runs >= 6)
+        assertEquals("shapes down the middle", 2, shapes(down))
+        assertEquals("shapes across the arrowhead", 3, shapes(across))
     }
 
+    /** How many separate opaque runs a line of pixels has. */
+    private fun shapes(line: List<Boolean>): Int = line.zipWithNext().count { (before, now) -> !before && now }
+
     @Test
-    fun theSystemsOwnPaddingCannotClipTheTopBar() {
-        // §3: the mark is held at 18 of 24 units precisely because the system adds padding and clips
-        // past it, and the top bar is the first thing to go. So the outermost ring of the canvas must
-        // be empty — if anything is drawn there, the icon was exported full-bleed and the phone will
-        // crop the figure rather than the margin.
+    fun theSystemsOwnPaddingCannotClipTheFigure() {
+        // §C3: the system adds padding and clips past it. So the outermost ring of the canvas must be
+        // empty, or the phone crops the figure rather than the margin.
         val px = (24 * context.resources.displayMetrics.density).toInt()
         val mask = alphaMask(px)
         val inset = (px * INSET_FRACTION).toInt().coerceAtLeast(1)
@@ -114,5 +107,8 @@ class NotificationIconConformanceTest {
 /** Antialiasing puts faint pixels either side of every edge; below this is an edge, not a shape. */
 private const val OPACITY_FLOOR = 40
 
-/** §3 holds the mark at 18 of 24 units, so 3 units of margin exist on each side. Check two of them. */
+/** The figure leaves about 3 of the 24 units free on each side. Check two of them. */
 private const val INSET_FRACTION = 2.0 / 24.0
+
+/** The height of the arrowhead, between the ear cups, as a part of the canvas. */
+private const val ARROWHEAD = 0.625

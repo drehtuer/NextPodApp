@@ -5,7 +5,6 @@ package net.drehtuer.nextpod.feature.episodes
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -71,7 +70,7 @@ class PodcastListScreenStatesTest {
             show(base.copy(queueStatus = QueueStatus.Paused(cause, queuedCount = 0)))
             events.clear()
 
-            compose.onNode(hasContentDescription(problem, substring = true)).assertIsDisplayed()
+            compose.onNode(hasText(problem, substring = true)).assertIsDisplayed()
             compose.onNodeWithText(fix).performClick()
 
             assertEquals("cause=$cause", listOf(PodcastListEvent.PausedBannerActionClicked), events)

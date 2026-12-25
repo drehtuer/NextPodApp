@@ -2,165 +2,34 @@
 
 package net.drehtuer.nextpod.feature.episodes
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import net.drehtuer.nextpod.core.ui.ArtworkSize
+import net.drehtuer.nextpod.core.ui.EmptyState
 import net.drehtuer.nextpod.core.ui.LockupOrientation
-import net.drehtuer.nextpod.core.ui.MinTouchTarget
-import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.MainButton
 import net.drehtuer.nextpod.core.ui.NextPodIcons
 import net.drehtuer.nextpod.core.ui.NextPodLockup
-import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
- * S1's chrome and its four empty states — every condition the home screen can be in that is not a
- * list of podcasts (`UI.adoc` §4). Split from the screen itself because they are a different
- * job: the screen composes, these render one state each.
- */
-@Composable
-internal fun PodcastPausedBanner(status: QueueStatus.Paused, onEvent: (PodcastListEvent) -> Unit) {
-    val (message, action) =
-        when (status.cause) {
-            QueueStatus.PauseCause.FOLDER_NOT_CHOSEN ->
-                "Downloads paused — no download folder chosen" to "Choose folder"
-            QueueStatus.PauseCause.FOLDER_REVOKED ->
-                "Downloads paused — the download folder is no longer available" to "Choose folder"
-            QueueStatus.PauseCause.DISK_FULL ->
-                "Downloads paused — no space left" to "Free up space"
-        }
-    Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(RowPadding)
-            .semantics { contentDescription = message },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        // weight, and the button unwrapped: without these the message takes the whole row and the
-        // action wraps to one word per line ("Choos / e / folder"), seen on the first device run.
-        // A condition the queue is in, never user input to fix — the two icons are not
-        // interchangeable (UI.adoc §18).
-        NextPodIcon(NextPodIcons.Warning, contentDescription = null)
-        Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        TextButton(
-            onClick = { onEvent(PodcastListEvent.PausedBannerActionClicked) },
-            modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-        ) { Text(action, maxLines = 1, softWrap = false) }
-    }
-}
-
-@Composable
-internal fun PodcastOfflineBanner() {
-    Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(RowPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        NextPodIcon(NextPodIcons.Offline, contentDescription = null)
-        Text("No network connection", style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-@Composable
-internal fun PodcastLoadingState() {
-    // Shimmer rows rather than a spinner overlay (UI.adoc §4): the list is about to appear, and
-    // a spinner over an empty screen reads as "something is wrong".
-    Column(modifier = Modifier.fillMaxWidth()) {
-        repeat(SHIMMER_ROWS) {
-            Row(
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = ArtworkSize + RowPadding)
-                    .padding(RowPadding)
-                    .semantics { contentDescription = "Loading podcasts" },
-            ) {
-                Text("…", style = MaterialTheme.typography.bodyLarge)
-            }
-            HorizontalDivider()
-        }
-    }
-}
-
-private const val SHIMMER_ROWS = 3
-
-/**
- * The one place the app introduces itself (`UI.adoc` §C4.2).
- *
- * This state led with the `server` glyph, which said "a server is missing" — true, and not what a
- * user seeing the app for the first time needs. The stacked lockup goes here instead: it is the
- * first screen, the only moment with room, and once a single feed is subscribed the state never
- * returns, so it costs nothing in the steady state. The other empty states keep their glyphs — they
- * are momentary and local, not introductions.
+ * The one place where the app introduces itself (`UI.adoc` §C4.2), and therefore the one empty state
+ * with the lockup instead of an icon. It never comes back once an account is connected.
  */
 @Composable
 internal fun NotConfiguredState(onEvent: (PodcastListEvent) -> Unit) {
-    CentredEmptyState(
-        message = "NextPod follows the podcast subscriptions in your Nextcloud.",
-        actionLabel = "Connect Nextcloud",
-        onAction = { onEvent(PodcastListEvent.ConnectNextcloudClicked) },
-        // The only text-free instance of the lockup, so this is the one that announces itself.
+    EmptyState(
         leading = { NextPodLockup(orientation = LockupOrientation.STACKED) },
-    )
-}
-
-@Composable
-internal fun NoSubscriptionsState(onEvent: (PodcastListEvent) -> Unit) {
-    // The wording matters more than it looks: this is where the read-only design becomes visible,
-    // so it points at Nextcloud and offers Refresh — never an add-feed button (CLAUDE.md §10).
-    CentredEmptyState(
-        message = "No subscriptions found — add feeds in Nextcloud.",
-        actionLabel = "Refresh",
-        onAction = { onEvent(PodcastListEvent.PullToRefresh) },
-        leading = { NextPodIcon(NextPodIcons.Empty, contentDescription = null) },
-    )
+        title = "NextPod follows the podcast subscriptions in your Nextcloud.",
+    ) {
+        MainButton("Connect Nextcloud", onClick = { onEvent(PodcastListEvent.ConnectNextcloudClicked) })
+    }
 }
 
 /**
- * @param leading a glyph for a momentary, local state — or, in exactly one case, the brand lockup.
- *   A slot rather than an icon id because the not-configured state is the app introducing itself and
- *   the others are not (`UI.adoc` §C4.2); two parameters for the two cases would be one more way
- *   to say the same thing.
+ * The wording matters more than it looks: this is where the read-only design becomes visible. It points
+ * at Nextcloud and offers a refresh, never a way to add a feed (CLAUDE.md §10).
  */
 @Composable
-internal fun CentredEmptyState(
-    message: String,
-    actionLabel: String,
-    onAction: () -> Unit,
-    leading: (@Composable () -> Unit)? = null,
-) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(RowPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        leading?.invoke()
-        Text(message, style = MaterialTheme.typography.bodyLarge)
-        TextButton(onClick = onAction, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-            Text(actionLabel)
-        }
+internal fun NoSubscriptionsState(onEvent: (PodcastListEvent) -> Unit) {
+    EmptyState(NextPodIcons.Empty, "No subscriptions found — add feeds in Nextcloud.") {
+        MainButton("Refresh", onClick = { onEvent(PodcastListEvent.PullToRefresh) }, icon = NextPodIcons.Retry)
     }
 }

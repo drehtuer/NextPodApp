@@ -2,6 +2,7 @@
 
 package net.drehtuer.nextpod.feature.episodes
 
+import java.time.Instant
 import net.drehtuer.nextpod.core.model.ErrorCause
 import net.drehtuer.nextpod.core.model.port.LedgerFilterState
 import net.drehtuer.nextpod.core.model.port.SwipeAction
@@ -32,6 +33,8 @@ data class EpisodeListUiState(
     val isRefreshing: Boolean = false,
     val isOffline: Boolean = false,
     val feedError: String? = null,
+    /** The last successful refresh, so that [feedError] can say how old the episodes are. */
+    val refreshedAt: Instant? = null,
     val swipeMapping: SwipeMapping = SwipeMapping(),
     val downloadAllCount: Int = 0,
     /** Non-null while the *Download all* confirmation is up. Nothing is written until it is confirmed. */
@@ -88,7 +91,7 @@ data class PendingUndo(val episodeKey: String, val action: EpisodeUiAction)
 /**
  * The four chips of `UI.adoc` §5. `TO_DECIDE` is the default and the primary working surface.
  *
- * Maps to [LedgerFilterState] rather than being it: the UI vocabulary ("Played / handled" covers
+ * Maps to [LedgerFilterState] rather than being it: the UI vocabulary ("Played" covers
  * both a local skip and another client's decision) is not the storage vocabulary.
  */
 enum class EpisodeFilter(val ledgerState: LedgerFilterState) {
@@ -118,6 +121,12 @@ sealed interface EpisodeListEvent {
     data class SelectionToggled(val episodeKey: String) : EpisodeListEvent
 
     data class SelectionStarted(val episodeKey: String) : EpisodeListEvent
+
+    /**
+     * *Select episodes* in the menu: the way into the selection without a long press. It starts empty,
+     * and the bar then asks for episodes instead of counting to zero.
+     */
+    data object SelectionOpened : EpisodeListEvent
 
     data object SelectionCleared : EpisodeListEvent
 
@@ -158,6 +167,9 @@ sealed interface EpisodeListEvent {
 
     /** *Try again* on the feed-error banner. Same refresh as the pull gesture, different affordance. */
     data object RetryFeedClicked : EpisodeListEvent
+
+    /** *Details* on the same banner: the technical half is in the error log. */
+    data object FeedErrorDetailsClicked : EpisodeListEvent
 }
 
 /**
@@ -171,6 +183,8 @@ sealed interface EpisodeListEffect {
     data object NavigateUp : EpisodeListEffect
 
     data object OpenActivity : EpisodeListEffect
+
+    data object OpenErrorLog : EpisodeListEffect
 
     data class OpenUrl(val url: String) : EpisodeListEffect
 

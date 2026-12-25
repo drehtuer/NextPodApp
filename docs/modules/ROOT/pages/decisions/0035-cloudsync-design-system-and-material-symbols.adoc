@@ -21,8 +21,8 @@ Material's default.
 (https://github.com/google/material-design-icons), under the *Apache License 2.0*, which is compatible with
 GPL-3.0-or-later.
 * The icons are vector drawables in `:core:ui`, behind the existing icon object. Screens name a meaning, not a
-glyph. The files are Google's own Android versions and are not converted or redrawn. Only the icons in use are
-added.
+glyph. The files are Google's own Android versions and are not converted or redrawn. Only the attribute `android:tint`
+is removed, because it refers to AppCompat, which the app does not use. Only the icons in use are added.
 * The Lucide artifact and `assets/icons` go. No dependency is added.
 
 Rejected:

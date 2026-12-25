@@ -72,9 +72,7 @@ class LogoRenderConformanceTest {
 
     @Test
     fun theAboutLockupRendersInTheDarkSchemeToo() {
-        // The ink vessel would vanish here if `NextPodMark` picked the wrong drawable, and the
-        // wordmark would vanish if it were baked art rather than `onSurface` type. Both are the
-        // point of §6, and both are only true or false in pixels.
+        // The wordmark would vanish here if it were baked art rather than `onSurface` type.
         renderSettings(dark = true)
 
         compose.onAllNodesWithTag(NEXTPOD_MARK_TEST_TAG).assertCountEquals(1)

@@ -1,25 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  The notification small icon: the NextPod mark, white on transparency, on a 24-unit canvas.
-  Converted from `assets/logos/nextpod-notification.svg`.
+  The small icon of the notifications: the mark in one colour, from `assets/logos/nextpod-notification.svg`.
 
-  This is the one place the brand mark carries a functional load (docs/logo.md §3). That is
-  acceptable only because Android gives no alternative — every notification the download service
-  posts is stamped with the small icon, and the platform will not take a per-notification glyph
-  instead.
+  Android keeps only the alpha channel and paints the shape in its own colour. It also cuts off what
+  is drawn at the edge, so the figure takes 17 of the 24 units and leaves a margin of about 3.
 
-  TWO THINGS ABOUT THE GEOMETRY, both learned from the platform rather than chosen:
-
-  - Android masks a small icon by **alpha**, discarding colour entirely and painting the silhouette
-    in the system's own accent. So the mark is drawn in white here and the colour means nothing;
-    what matters is that the bars and the vessel stay separated by their gaps.
-  - The system adds its own padding and will clip anything drawn to the canvas edge. The group
-    therefore holds the mark at 18 of the 24 units, centred — logo.md §3's "~18 dp inside a 24 dp
-    canvas". Drawn full-bleed, the top bar is the first thing to go.
-
-  It lives in :core:download rather than :core:ui because that module owns the notification and does
-  not depend on the UI module; :core:ui's copies of the mark are for screens.
+  It is here and not in :core:ui because this module owns the notification and does not depend on the
+  UI.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -28,24 +16,27 @@
     android:viewportHeight="24">
 
     <group
-        android:scaleX="0.18"
-        android:scaleY="0.18"
-        android:translateX="3"
-        android:translateY="3">
+        android:scaleX="0.3333"
+        android:scaleY="0.3333"
+        android:translateX="-6"
+        android:translateY="-6.125">
 
         <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M30,6 h40 v10 h-40 z" />
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M36,24 h28 v10 h-28 z" />
-        <path
-            android:fillColor="#00000000"
-            android:pathData="M18,42 V94 H82 V42"
+            android:pathData="M33,58 v-4 a21,21 0 0 1 42,0 v4"
             android:strokeColor="#FFFFFFFF"
-            android:strokeWidth="10" />
+            android:strokeWidth="5.5"
+            android:strokeLineCap="round" />
         <path
             android:fillColor="#FFFFFFFF"
-            android:pathData="M32,70 h36 v10 h-36 z" />
+            android:pathData="M33.5,55 h1 a5,5 0 0 1 5,5 v8 a5,5 0 0 1 -5,5 h-1 a5,5 0 0 1 -5,-5 v-8 a5,5 0 0 1 5,-5 z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M73.5,55 h1 a5,5 0 0 1 5,5 v8 a5,5 0 0 1 -5,5 h-1 a5,5 0 0 1 -5,-5 v-8 a5,5 0 0 1 5,-5 z" />
+        <path
+            android:pathData="M54,45 v23 M45.5,60 l8.5,8.5 8.5,-8.5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
     </group>
 </vector>

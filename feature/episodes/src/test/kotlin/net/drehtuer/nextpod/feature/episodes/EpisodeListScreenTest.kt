@@ -4,6 +4,7 @@ package net.drehtuer.nextpod.feature.episodes
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
@@ -186,6 +187,41 @@ class EpisodeListScreenTest {
 
         compose.onNodeWithText("Try again").performClick()
         assertTrue(events.contains(EpisodeListEvent.RetryFeedClicked))
+    }
+
+    @Test
+    fun `the feed failure says how old the episodes are and leads to the error log`() {
+        render(
+            listOf(row()).copy(
+                feedError = "Feed server did not respond.",
+                refreshedAt = Instant.parse("2025-12-21T09:00:00Z"),
+            ),
+        )
+
+        compose.onNodeWithText("These are the episodes from 21 Dec 2025.").assertIsDisplayed()
+        compose.onNodeWithText("Details").performClick()
+        assertEquals(kotlin.collections.listOf(EpisodeListEvent.FeedErrorDetailsClicked), events)
+    }
+
+    @Test
+    fun `a waiting download says what it waits for`() {
+        render(listOf(row(ledgerState = LedgerState.QUEUED).copy(waitReason = WaitReason.WIFI)))
+
+        compose.onNodeWithText("Waiting for Wi-Fi").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a running download says how much of it is there`() {
+        render(
+            listOf(
+                row(
+                    ledgerState = LedgerState.DOWNLOADING,
+                    progress = DownloadProgress(bytesDownloaded = 20_460_000, totalBytes = 33_000_000),
+                ),
+            ),
+        )
+
+        compose.onNodeWithText("62 % · 20 of 33 MB").assertIsDisplayed()
     }
 
     @Test
@@ -606,11 +642,11 @@ class EpisodeListScreenTest {
     fun `the selection bar offers both actions and Select all`() {
         render(selecting("e1"))
 
-        compose.onNodeWithText("Select all").performClick()
+        compose.onNodeWithContentDescription("Select all").performClick()
         assertTrue(events.contains(EpisodeListEvent.SelectAllInFilter))
 
-        compose.onNodeWithContentDescription("Download selected").performClick()
-        compose.onNodeWithContentDescription("Mark selected as played").performClick()
+        compose.onNodeWithText("Download").performClick()
+        compose.onNodeWithText("Mark as played").performClick()
 
         assertEquals(
             kotlin.collections.listOf(
@@ -619,6 +655,25 @@ class EpisodeListScreenTest {
             ),
             events.filterIsInstance<EpisodeListEvent.SelectionActionRequested>(),
         )
+    }
+
+    @Test
+    fun `the menu opens the selection without a long press`() {
+        render(listOf(row()).copy(downloadAllCount = 1))
+
+        compose.onNodeWithContentDescription("More actions").performClick()
+        compose.onNodeWithText("Select episodes").performClick()
+
+        assertEquals(kotlin.collections.listOf(EpisodeListEvent.SelectionOpened), events)
+    }
+
+    @Test
+    fun `an empty selection asks for episodes and cannot act`() {
+        render(selecting())
+
+        compose.onNodeWithText("Select episodes").assertIsDisplayed()
+        compose.onNodeWithText("Download").assertIsNotEnabled()
+        compose.onNodeWithText("Mark as played").assertIsNotEnabled()
     }
 
     @Test
@@ -696,8 +751,8 @@ class EpisodeListScreenTest {
             ),
         )
 
-        compose.onNodeWithText("2026-07").assertIsDisplayed()
-        compose.onNodeWithText("2026-06").assertIsDisplayed()
+        compose.onNodeWithText("July 2026").assertIsDisplayed()
+        compose.onNodeWithText("June 2026").assertIsDisplayed()
     }
 }
 

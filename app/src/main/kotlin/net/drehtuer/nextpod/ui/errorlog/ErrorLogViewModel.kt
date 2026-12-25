@@ -15,7 +15,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import net.drehtuer.nextpod.core.model.port.EpisodeRepository
+import net.drehtuer.nextpod.core.model.port.FeedRepository
 import net.drehtuer.nextpod.core.model.port.LogCategory
+import net.drehtuer.nextpod.core.model.port.LogEntry
 import net.drehtuer.nextpod.core.model.port.LogRepository
 
 private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
@@ -25,7 +28,14 @@ private const val SUBSCRIPTION_TIMEOUT_MS = 5_000L
  *
  * Nothing here leaves the device unless the user taps Copy or Share — no telemetry, per README.
  */
-class ErrorLogViewModel(private val logRepository: LogRepository) : ViewModel() {
+class ErrorLogViewModel(
+    private val logRepository: LogRepository,
+    private val episodeRepository: EpisodeRepository,
+    private val feedRepository: FeedRepository,
+) : ViewModel() {
+    /** Kept, so that opening the details of one entry does not look up all the titles again. */
+    private val episodeTitles = mutableMapOf<String, String?>()
+
     private val filter = MutableStateFlow<LogCategory?>(null)
     private val expanded = MutableStateFlow<Set<Long>>(emptySet())
     private val pendingClear = MutableStateFlow(false)
@@ -44,6 +54,7 @@ class ErrorLogViewModel(private val logRepository: LogRepository) : ViewModel() 
                         filter = category,
                         entries = entries,
                         expanded = open,
+                        sources = sourcesOf(entries),
                         pendingClear = clearing,
                     )
                 }
@@ -53,11 +64,24 @@ class ErrorLogViewModel(private val logRepository: LogRepository) : ViewModel() 
                 initialValue = ErrorLogUiState(),
             )
 
+    private suspend fun sourcesOf(entries: List<LogEntry>): Map<Long, String> {
+        val feeds = feedRepository.getAll().associate { it.url to it.title }
+        return entries
+            .mapNotNull { entry ->
+                val source = entry.episodeKey?.let { titleOf(it) } ?: entry.feedUrl?.let { feeds[it] ?: it }
+                source?.let { entry.id to it }
+            }.toMap()
+    }
+
+    private suspend fun titleOf(episodeKey: String): String? =
+        episodeTitles[episodeKey] ?: episodeRepository.get(episodeKey)?.title.also { episodeTitles[episodeKey] = it }
+
     fun onEvent(event: ErrorLogEvent) {
         when (event) {
             is ErrorLogEvent.FilterChanged -> filter.value = event.category
             is ErrorLogEvent.DetailToggled -> toggle(event.id)
             is ErrorLogEvent.EntryClicked -> openEpisode(event.id)
+            ErrorLogEvent.SettingsClicked -> effects.trySend(ErrorLogEffect.OpenSettings)
             ErrorLogEvent.CopyAllClicked -> viewModelScope.launch { export(::copy) }
             ErrorLogEvent.ShareClicked -> viewModelScope.launch { export(::share) }
             ErrorLogEvent.ClearRequested -> pendingClear.value = true

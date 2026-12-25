@@ -9,25 +9,25 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 ## 2. Theme and icons
 
-- [ ] 2.1 Set every Material colour role, the type scale and the shapes to Cloudsync's values in light and dark, and provide the sync colours next to the theme; verify with a test that compares both schemes with the values from the design system and fails if a role keeps Material's default
-- [ ] 2.2 Add a contrast test for every pair of text and background, and of icon and background, that the app uses, including dimmed rows; verify that it passes in both schemes with 4.5:1 and 3:1
-- [ ] 2.3 Replace the icons behind the shared icon object with vector drawables of Material Symbols Rounded, remove the Lucide artifact and `assets/icons`, refresh the lockfiles and update `third-party.adoc`; verify that `PodsiloIconsTest` (under its new name) passes and that `git grep -i lucide` finds only the journal and older records
-- [ ] 2.4 Replace the sections on theme, icons, motion and spacing in `UI.adoc` (§§12.7, 16, 17, 18, B10, B17); verify that they name no old colour, corner or icon
+- [x] 2.1 Set every Material colour role, the type scale and the shapes to Cloudsync's values in light and dark, and provide the sync colours next to the theme; verify with a test that compares both schemes with the values from the design system and fails if a role keeps Material's default
+- [x] 2.2 Add a contrast test for every pair of text and background, and of icon and background, that the app uses, including dimmed rows; verify that it passes in both schemes with 4.5:1 and 3:1
+- [x] 2.3 Replace the icons behind the shared icon object with vector drawables of Material Symbols Rounded, remove the Lucide artifact and `assets/icons`, refresh the lockfiles and update `third-party.adoc`; verify that `PodsiloIconsTest` (under its new name) passes and that `git grep -i lucide` finds only the journal and older records
+- [x] 2.4 Replace the sections on theme, icons, motion and spacing in `UI.adoc` (§§12.7, 16, 17, 18, B10, B17); verify that they name no old colour, corner or icon
 
 ## 3. Mark
 
-- [ ] 3.1 Draw mark A as SVG sources in `assets/logos`: icon, one colour, notification and the two lockups; verify by looking at them at 24, 48 and 108 px on light and dark
-- [ ] 3.2 Replace the launcher icon with its themed layer, the notification icon and the marks in `:core:ui`; verify that the foreground stays within the central 66 dp, and that the legibility and notification tests pass on the emulator
-- [ ] 3.3 Rewrite part C of `UI.adoc` for the new mark and check the logo in the README; verify that `git grep -i silo` finds no description of the old mark outside the journal and older records
+- [x] 3.1 Draw mark A as SVG sources in `assets/logos`: icon, one colour, notification and the two lockups; verify by looking at them at 24, 48 and 108 px on light and dark
+- [x] 3.2 Replace the launcher icon with its themed layer, the notification icon and the marks in `:core:ui`; verify that the foreground stays within the central 66 dp, and that the legibility and notification tests pass on the emulator
+- [x] 3.3 Rewrite part C of `UI.adoc` for the new mark and check the logo in the README; verify that `git grep -i silo` finds no description of the old mark outside the journal and older records
 
 ## 4. Shared components and existing screens
 
-- [ ] 4.1 Build the shared components from the mock-ups: top bar, buttons, banner, chips, rows, state line, dialog, menu, snackbar, empty state and placeholder; verify with Compose tests for touch targets of 48 dp and for spoken labels
-- [ ] 4.2 Apply them to the podcast's episode list, with every state from EP-1 to EP-8; verify that the existing tests for filters, "Download all", "Select all", "Mark all as played" and undo pass without a change in what they expect the app to do
-- [ ] 4.3 Apply them to the episode screen (DE-1 to DE-4); verify with Compose tests for the actions in each state
-- [ ] 4.4 Apply them to the settings, connecting and file naming (SE-1 to SE-3, CO-1 to CO-3, NA-1); verify that the existing tests pass and that every setting is still there
-- [ ] 4.5 Apply them to the activity screen and the error log (AC-1, AC-2, LO-1), keeping the filter for account problems; verify with the existing tests, and one for the filter
-- [ ] 4.6 Update the sections of these screens in `UI.adoc` (§§5–11, 12.6); verify each against its mock-up
+- [x] 4.1 Build the shared components from the mock-ups: top bar, buttons, banner, chips, rows, state line, dialog, menu, snackbar, empty state and placeholder; verify with Compose tests for touch targets of 48 dp and for spoken labels
+- [x] 4.2 Apply them to the podcast's episode list, with every state from EP-1 to EP-8; verify that the existing tests for filters, "Download all", "Select all", "Mark all as played" and undo pass without a change in what they expect the app to do
+- [x] 4.3 Apply them to the episode screen (DE-1 to DE-4); verify with Compose tests for the actions in each state
+- [x] 4.4 Apply them to the settings, connecting and file naming (SE-1 to SE-3, CO-1 to CO-3, NA-1); verify that the existing tests pass and that every setting is still there
+- [x] 4.5 Apply them to the activity screen and the error log (AC-1, AC-2, LO-1), keeping the filter for account problems; verify with the existing tests, and one for the filter
+- [x] 4.6 Update the sections of these screens in `UI.adoc` (§§5–11, 12.6); verify each against its mock-up
 
 ## 5. State of sync
 

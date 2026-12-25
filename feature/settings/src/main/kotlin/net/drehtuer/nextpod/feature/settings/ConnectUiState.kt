@@ -89,6 +89,9 @@ sealed interface ConnectEvent {
      */
     data object RejectAccount : ConnectEvent
 
+    /** Opens the page to grant access once more, for someone who closed the browser too early. */
+    data object BrowserAgain : ConnectEvent
+
     /**
      * The connection UI became visible, or stopped being visible.
      *

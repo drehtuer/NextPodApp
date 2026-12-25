@@ -44,6 +44,7 @@ import net.drehtuer.nextpod.feature.episodes.DownloadWork
 import net.drehtuer.nextpod.feature.episodes.EpisodeScheduler
 import net.drehtuer.nextpod.feature.episodes.FolderState
 import net.drehtuer.nextpod.feature.episodes.TriageWriter
+import net.drehtuer.nextpod.feature.episodes.WaitReason
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -242,7 +243,7 @@ class ActivityViewModelTest {
             "Der Podcast",
             vm.state.value.recent
                 .single()
-                .folderLabel,
+                .feedTitle,
         )
         assertEquals(3, vm.state.value.sync.outboxDepth)
     }
@@ -369,9 +370,26 @@ class ActivityViewModelTest {
         assertFalse(vm.state.value.sync.canSyncNow)
     }
 
+    /** The title comes from the recent decisions. Without them there is only the name of the file. */
+    @Test
+    fun `a delivered file is named after its episode as long as that is on the phone`() = runTest {
+        val delivered = row("a", LedgerState.DOWNLOADED, actionedAt = 2)
+        list.delivered.value = listOf(delivered, row("gone", LedgerState.DOWNLOADED, actionedAt = 1))
+        list.history.value = listOf(EpisodeListItem(episode("a"), delivered))
+        val vm = viewModel()
+        runCurrent()
+
+        assertEquals(
+            listOf("Die Elbe von unten", null),
+            vm.state.value.recent
+                .map { it.episodeTitle },
+        )
+    }
+
     @Test
     fun `a queued row offline waits for a network, not for Wi-Fi`() = runTest {
-        connectivity.value = Connectivity(online = false, metered = false)
+        // The monitor works out the reason, so that the lists and this screen agree (`waitReason`).
+        work.value = DownloadWork(waiting = WaitReason.NETWORK)
         list.inFlight.value = listOf(EpisodeListItem(episode("q"), row("q", LedgerState.QUEUED)))
         val vm = viewModel()
         runCurrent()
@@ -528,7 +546,7 @@ private class FakeActivityListRepository : EpisodeListRepository {
     override suspend fun undecided(scope: BulkScope): List<Episode> = emptyList()
 }
 
-private class FakeActivityEpisodeRepository : EpisodeRepository {
+internal class FakeActivityEpisodeRepository : EpisodeRepository {
     private val episodes = mutableMapOf<String, Episode>()
 
     /** The history group joins to the episode, so a test that renders one has to have one (#90). */
@@ -547,7 +565,7 @@ private class FakeActivityEpisodeRepository : EpisodeRepository {
     override suspend fun latestPublicationByFeed(): Map<String, Long> = emptyMap()
 }
 
-private class FakeActivityFeedRepository : FeedRepository {
+internal class FakeActivityFeedRepository : FeedRepository {
     private val feeds = MutableStateFlow(emptyList<Feed>())
 
     fun seed(vararg items: Feed) {

@@ -6,6 +6,7 @@ import java.time.Instant
 import net.drehtuer.nextpod.core.model.LedgerState
 import net.drehtuer.nextpod.feature.episodes.EpisodeUi
 import net.drehtuer.nextpod.feature.episodes.QueueStatus
+import net.drehtuer.nextpod.feature.episodes.WaitReason
 
 /**
  * S7 — activity (`UI.adoc` §B6). The one place that answers *what is the app doing, and
@@ -38,7 +39,7 @@ data class ActivityUiState(
 }
 
 /**
- * One decision in S7's *recent actions* group (issue #90).
+ * One decision in S7's *recent decisions* group (issue #90).
  *
  * @property canMarkAsUnplayed a decision that can be withdrawn. `UNPLAYED` is already withdrawn, so
  *   it renders as history without an action rather than offering a no-op.
@@ -51,6 +52,7 @@ data class ActionUi(
     val state: LedgerState,
     val actionedAt: Instant,
     val canMarkAsUnplayed: Boolean,
+    val artworkUrl: String? = null,
 )
 
 /**
@@ -69,10 +71,20 @@ enum class BlockedReason { OFFLINE, NOT_CONFIGURED }
 /** The reason a queued episode has not started, so the row is never a silent nothing. */
 data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)
 
-enum class WaitReason { WIFI, NETWORK, FOLDER, RESUMING }
-
-/** [fileName] and [folderLabel] are what we *wrote*, never a look at the folder. */
-data class DeliveredUi(val fileName: String, val folderLabel: String?, val episodeKey: String, val feedUrl: String)
+/**
+ * [fileName] is what we *wrote*, never a look at the folder.
+ *
+ * @property episodeTitle `null` when the podcast is no longer followed, because its episodes are then gone
+ *   from the phone while the record of the download stays.
+ */
+data class DeliveredUi(
+    val fileName: String,
+    val feedTitle: String?,
+    val episodeKey: String,
+    val feedUrl: String,
+    val episodeTitle: String? = null,
+    val artworkUrl: String? = null,
+)
 
 sealed interface ActivityEvent {
     data object SyncNowClicked : ActivityEvent
@@ -100,7 +112,7 @@ sealed interface ActivityEvent {
     data object ClearDeliveredClicked : ActivityEvent
 
     /**
-     * Withdraws a decision from the *recent actions* group (issue #90).
+     * Withdraws a decision from the *recent decisions* group (issue #90).
      *
      * A new `UNPLAYED` row, never a deleted one (`decisions/0024`): the row is the dedup
      * authority and has to outlive the decision it records.

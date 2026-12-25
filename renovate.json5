@@ -81,7 +81,7 @@
     // is a handful of PRs all editing the same TOML key, each one making the
     // others conflict. The groups below follow the ref families, so one family is
     // one PR. Anything NOT matched gets its own PR by design: AGP, rssparser,
-    // jaudiotagger, coil, lucide, junit, robolectric, the wrapper. Each is a
+    // jaudiotagger, coil, junit, robolectric, the wrapper. Each is a
     // single-artifact decision with its own blast radius, and AGP has never been
     // a quiet bump.
     {

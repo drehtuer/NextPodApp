@@ -2,38 +2,41 @@
 
 package net.drehtuer.nextpod.ui.activity
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
+import net.drehtuer.nextpod.core.ui.EmptyState
+import net.drehtuer.nextpod.core.ui.GroupHeading
+import net.drehtuer.nextpod.core.ui.LocalSyncColors
 import net.drehtuer.nextpod.core.ui.MaxContentWidth
-import net.drehtuer.nextpod.core.ui.MinTouchTarget
 import net.drehtuer.nextpod.core.ui.NextPodIcon
+import net.drehtuer.nextpod.core.ui.NextPodIconButton
 import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.NextPodTopBar
+import net.drehtuer.nextpod.core.ui.PlainButton
+import net.drehtuer.nextpod.core.ui.RowDivider
 import net.drehtuer.nextpod.core.ui.RowPadding
+import net.drehtuer.nextpod.feature.episodes.PausedBanner
 import net.drehtuer.nextpod.feature.episodes.QueueStatus
+import net.drehtuer.nextpod.feature.settings.SyncSummary
+import net.drehtuer.nextpod.feature.settings.syncSummary
 
 /**
  * S7 — activity (`UI.adoc` §10). *What is the app doing, and what is stuck?*
@@ -41,7 +44,6 @@ import net.drehtuer.nextpod.feature.episodes.QueueStatus
  * Explicitly **not** a file manager: the *recently downloaded* group shows what was written and
  * offers no delete, no open-file and no existence check (README, CLAUDE.md §11).
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActivityScreen(
     state: ActivityUiState,
@@ -53,19 +55,9 @@ fun ActivityScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text("Activity") },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = { onEvent(ActivityEvent.ErrorLogClicked) }) {
-                        NextPodIcon(NextPodIcons.ErrorLog, contentDescription = "Error log")
-                    }
-                },
-            )
+            NextPodTopBar(title = "Activity", onBack = onBack) {
+                NextPodIconButton(NextPodIcons.ErrorLog, "Error log", { onEvent(ActivityEvent.ErrorLogClicked) })
+            }
         },
     ) { padding ->
         Column(
@@ -73,8 +65,10 @@ fun ActivityScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(modifier = Modifier.widthIn(max = MaxContentWidth)) {
-                (state.queueStatus as? QueueStatus.Paused)?.let { PausedBanner(it, onEvent) }
-                SyncRow(state.sync, now, onEvent)
+                (state.queueStatus as? QueueStatus.Paused)?.let {
+                    PausedBanner(it, onFix = { onEvent(ActivityEvent.PausedBannerActionClicked) })
+                }
+                SyncCard(state.sync, now, onEvent)
                 if (state.isIdle) NothingHappening() else Groups(state, now, onEvent)
             }
         }
@@ -82,143 +76,106 @@ fun ActivityScreen(
 }
 
 @Composable
-private fun PausedBanner(status: QueueStatus.Paused, onEvent: (ActivityEvent) -> Unit) {
-    val (message, action) =
-        when (status.cause) {
-            QueueStatus.PauseCause.FOLDER_NOT_CHOSEN ->
-                "Downloads paused — no download folder chosen" to "Choose folder"
-            QueueStatus.PauseCause.FOLDER_REVOKED ->
-                "Downloads paused — the download folder is no longer available" to "Choose folder"
-            QueueStatus.PauseCause.DISK_FULL -> "Downloads paused — no space left" to "Free up space"
-        }
-    Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(RowPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+private fun SyncCard(sync: SyncUi, now: Instant, onEvent: (ActivityEvent) -> Unit) {
+    val (title, detail) = sync.summary(now)
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = RowPadding, vertical = 8.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(
-            // The weight goes on the *Row*, not the Text inside it: without it the icon-plus-message
-            // group takes the whole width and the action clips to "Cl". Seen on the device.
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.padding(start = RowPadding, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // A condition the queue is in, not user input to fix (UI.adoc §18).
-            NextPodIcon(NextPodIcons.Warning, contentDescription = null)
-            Text(message, style = MaterialTheme.typography.bodyMedium)
+            SyncIcon(sync)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyMedium)
+                detail?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            // Disabled with the reason beside it, rather than a button that times out (UI.adoc §12.10).
+            PlainButton("Sync now", { onEvent(ActivityEvent.SyncNowClicked) }, enabled = sync.canSyncNow)
         }
-        TextButton(
-            onClick = { onEvent(ActivityEvent.PausedBannerActionClicked) },
-            modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-        ) { Text(action, maxLines = 1, softWrap = false) }
     }
 }
 
 @Composable
-private fun SyncRow(sync: SyncUi, now: Instant, onEvent: (ActivityEvent) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(RowPadding),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text("Sync", style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = sync.line(now),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        // Disabled with the reason shown, rather than a button that times out (UI.adoc §12.10).
-        TextButton(
-            onClick = { onEvent(ActivityEvent.SyncNowClicked) },
-            enabled = sync.canSyncNow,
-            modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-        ) {
-            NextPodIcon(if (sync.canSyncNow) NextPodIcons.Syncing else NextPodIcons.Offline, contentDescription = null)
-            Text("Sync now", maxLines = 1, softWrap = false)
-        }
+private fun SyncIcon(sync: SyncUi) {
+    val colors = LocalSyncColors.current
+    val allSent = sync.lastSyncAt != null && sync.outboxDepth == 0
+    when {
+        sync.blockedReason != null -> NextPodIcon(NextPodIcons.Offline, null, tint = colors.offline)
+        allSent -> NextPodIcon(NextPodIcons.HandledRemotely, null, tint = colors.ok)
+        else -> NextPodIcon(NextPodIcons.Waiting, null, tint = colors.offline)
     }
-    HorizontalDivider()
 }
 
-internal fun SyncUi.line(now: Instant): String {
+/** The settings say the same. Here the reason comes first when a sync is not possible at all. */
+internal fun SyncUi.summary(now: Instant): SyncSummary {
+    val summary = syncSummary(lastSyncAt, outboxDepth, now)
     val blocked =
         when (blockedReason) {
             BlockedReason.OFFLINE -> "No network connection"
             BlockedReason.NOT_CONFIGURED -> "No Nextcloud connected"
-            null -> null
+            null -> return summary
         }
-    val last = lastSyncAt?.let { "last ${relative(it, now)}" } ?: "never synced"
-    val pending =
-        when (outboxDepth) {
-            0 -> null
-            1 -> "1 action pending"
-            else -> "$outboxDepth actions pending"
-        }
-    return listOfNotNull(blocked, last, pending).joinToString(" · ")
+    // "Everything has been sent" would be odd below "No network connection".
+    val rest = if (outboxDepth > 0) "${summary.title} · ${summary.detail}" else summary.title
+    return SyncSummary(blocked, rest)
 }
 
 @Composable
 private fun NothingHappening() {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(RowPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        NextPodIcon(NextPodIcons.AllDone, contentDescription = null)
-        Text("Nothing downloading, nothing failed.", style = MaterialTheme.typography.bodyLarge)
-    }
+    EmptyState(
+        NextPodIcons.Download,
+        "Nothing is downloading",
+        detail = "Episodes you choose to download show up here.",
+    )
 }
 
 @Composable
 private fun Groups(state: ActivityUiState, now: Instant, onEvent: (ActivityEvent) -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        group("DOWNLOADING", state.downloading, { it.episodeKey }) { DownloadingRow(it, onEvent) }
-        group("QUEUED", state.queued, { it.episode.episodeKey }) { QueuedRow(it, onEvent) }
-        group("FAILED", state.failed, { it.episodeKey }) { FailedRow(it, onEvent) }
-        group("RECENTLY DOWNLOADED", state.recent, { it.episodeKey }) { DeliveredRow(it, onEvent) }
-        if (state.recent.isNotEmpty()) {
-            item {
-                // "Clear" empties the LIST, not the folder and not the ledger. NextPod never deletes a
-                // downloaded file (CLAUDE.md §1), and the ledger row is what stops the episode being
-                // fetched again (§11) — so the label says "list" and the subtitle says the rest.
-                TextButton(
-                    onClick = { onEvent(ActivityEvent.ClearDeliveredClicked) },
-                    modifier = Modifier.padding(horizontal = RowPadding).sizeIn(minHeight = MinTouchTarget),
-                ) { Text("Clear list") }
-            }
-        }
+        group("Downloading", state.downloading, { it.episodeKey }) { DownloadingRow(it, onEvent) }
+        group("Waiting", state.queued, { it.episode.episodeKey }) { QueuedRow(it, onEvent) }
+        group("Failed", state.failed, { it.episodeKey }) { FailedRow(it, onEvent) }
+        group("Recently downloaded", state.recent, { it.episodeKey }, after = {
+            // "Clear" empties the LIST, not the folder and not the ledger. NextPod never deletes a
+            // downloaded file (CLAUDE.md §1), and the ledger row is what stops the episode being
+            // fetched again (§11) — so the label says "list".
+            PlainButton(
+                "Clear list",
+                { onEvent(ActivityEvent.ClearDeliveredClicked) },
+                Modifier.padding(start = 4.dp),
+            )
+        }) { DeliveredRow(it, onEvent) }
         // Last, because it is the group you go looking for rather than the one you are watching
         // (issue #90). Every other group is about work in progress; this one is about a decision
         // already taken and possibly regretted.
-        group("RECENT ACTIONS", state.history, { it.episodeKey }) { ActionRow(it, now, onEvent) }
+        group("Recent decisions", state.history, { it.episodeKey }) { ActionRow(it, now, onEvent) }
     }
 }
 
 /** A group with no rows renders nothing at all — an empty heading is worse than no heading. */
-private fun <T> androidx.compose.foundation.lazy.LazyListScope.group(
+private fun <T> LazyListScope.group(
     title: String,
     rows: List<T>,
     key: (T) -> Any,
+    after: @Composable () -> Unit = {},
     row: @Composable (T) -> Unit,
 ) {
     if (rows.isEmpty()) return
-    item(key = "header-$title") {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = RowPadding, vertical = 8.dp),
-        )
-    }
-    items(rows, key = { "$title-${key(it)}" }) {
-        row(it)
-        HorizontalDivider()
+    item(key = "header-$title") { GroupHeading(title) }
+    items(rows, key = { "$title-${key(it)}" }) { row(it) }
+    item(key = "end-$title") {
+        after()
+        RowDivider(Modifier.padding(horizontal = RowPadding))
     }
 }
 

@@ -6,23 +6,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,11 +28,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import net.drehtuer.nextpod.core.ui.MinTouchTarget
+import net.drehtuer.nextpod.core.ui.MaxContentWidth
 import net.drehtuer.nextpod.core.ui.NextPodIcon
 import net.drehtuer.nextpod.core.ui.NextPodIcons
+import net.drehtuer.nextpod.core.ui.NextPodTopBar
+import net.drehtuer.nextpod.core.ui.PlainButton
 import net.drehtuer.nextpod.core.ui.RowPadding
 
 /**
@@ -45,7 +46,6 @@ import net.drehtuer.nextpod.core.ui.RowPadding
  * Existing files are never renamed, and the screen says so — a template change applies to what
  * arrives next, not retroactively.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun NamingScreen(
     state: NamingUiState,
@@ -56,14 +56,9 @@ fun NamingScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = { Text("File naming") },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.sizeIn(minHeight = MinTouchTarget)) {
-                        NextPodIcon(NextPodIcons.Back, contentDescription = "Back")
-                    }
-                },
-            )
+            NextPodTopBar(title = "File names", onBack = onBack) {
+                PlainButton("Reset", { onEvent(NamingEvent.ResetToDefault) })
+            }
         },
     ) { padding ->
         Column(
@@ -73,27 +68,25 @@ fun NamingScreen(
             Column(
                 modifier =
                 Modifier
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = MaxContentWidth)
                     .verticalScroll(rememberScrollState())
                     .padding(RowPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 TemplateFields(state, onEvent)
-
-                HorizontalDivider()
-                PreviewSection(state.previews)
-
-                Text(
-                    "Files already in your folder are never renamed.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                TextButton(
-                    onClick = { onEvent(NamingEvent.ResetToDefault) },
-                    modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-                ) { Text("Reset to default") }
+                PreviewCard(state.previews)
+                Note("New names apply to new downloads. Files you already have are never renamed.")
+                // Its absence from the placeholders is deliberate but was reported as confusing: the
+                // preview grows a ".mp3" from nowhere. Say where it comes from (CLAUDE.md §6).
+                Note("The file extension, such as .mp3 or .opus, is added automatically.")
             }
         }
     }
+}
+
+@Composable
+private fun Note(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 internal fun NamingUiState.errorFor(field: NamingField): String? =
@@ -102,10 +95,10 @@ internal fun NamingUiState.errorFor(field: NamingField): String? =
 internal val PreviewCase.label: String
     get() =
         when (this) {
-            PreviewCase.RECENT_EPISODE -> "A recent episode"
-            PreviewCase.MISSING_DATE -> "No publication date"
+            PreviewCase.RECENT_EPISODE -> "Newest episode"
+            PreviewCase.MISSING_DATE -> "Episode without a date"
             PreviewCase.OVERLONG_TITLE -> "A very long title"
-            PreviewCase.ILLEGAL_CHARACTERS -> "Awkward characters"
+            PreviewCase.ILLEGAL_CHARACTERS -> "A title with special characters"
         }
 
 /**
@@ -132,7 +125,7 @@ private fun TemplateFields(state: NamingUiState, onEvent: (NamingEvent) -> Unit)
             folder = it
             onEvent(NamingEvent.FolderTemplateChanged(it.text))
         },
-        label = { Text("Folder template") },
+        label = { Text("Folder") },
         singleLine = true,
         isError = state.errorFor(NamingField.FOLDER) != null,
         supportingText = state.errorFor(NamingField.FOLDER)?.let { { Text(it) } },
@@ -147,7 +140,7 @@ private fun TemplateFields(state: NamingUiState, onEvent: (NamingEvent) -> Unit)
             file = it
             onEvent(NamingEvent.FileTemplateChanged(it.text))
         },
-        label = { Text("File template") },
+        label = { Text("File") },
         singleLine = true,
         isError = state.errorFor(NamingField.FILE) != null,
         supportingText = state.errorFor(NamingField.FILE)?.let { { Text(it) } },
@@ -176,37 +169,63 @@ private fun TemplateFields(state: NamingUiState, onEvent: (NamingEvent) -> Unit)
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlaceholderChips(placeholders: List<String>, onInsert: (String) -> Unit) {
-    Text("Available placeholders", style = MaterialTheme.typography.labelMedium)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        placeholders.forEach { placeholder ->
-            AssistChip(
-                onClick = { onInsert(placeholder) },
-                label = { Text(placeholder) },
-                modifier = Modifier.sizeIn(minHeight = MinTouchTarget),
-            )
+    Column {
+        Text(
+            "Tap to insert",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            placeholders.forEach { placeholder ->
+                AssistChip(
+                    onClick = { onInsert(placeholder) },
+                    label = { Text(placeholder) },
+                    colors =
+                    AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.onSurfaceVariant),
+                    border =
+                    AssistChipDefaults.assistChipBorder(
+                        enabled = true,
+                        borderColor = MaterialTheme.colorScheme.outline,
+                    ),
+                )
+            }
         }
     }
-
-    // The extension's absence from the chip list is deliberate but was reported as confusing: the
-    // preview grows a ".mp3" from nowhere. Say where it comes from (CLAUDE.md §6).
-    Text(
-        "The file extension is added automatically from the download — .mp3, .m4a, .opus and so " +
-            "on — so templates do not include it.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 /** One real episode and three synthetic worst cases, all resolved by the engine (`UI.adoc` §9). */
 @Composable
-private fun PreviewSection(previews: List<NamingPreviewLine>) {
-    Text("PREVIEW", style = MaterialTheme.typography.labelMedium)
-    previews.forEach { line ->
-        Column {
-            Text(line.case.label, style = MaterialTheme.typography.labelSmall)
+private fun PreviewCard(previews: List<NamingPreviewLine>) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(Modifier.padding(RowPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                text = line.resolved,
-                style = MaterialTheme.typography.bodySmall,
+                "Preview",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.semantics { heading() },
+            )
+            previews.forEach { PreviewRow(it) }
+        }
+    }
+}
+
+@Composable
+private fun PreviewRow(line: NamingPreviewLine) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        NextPodIcon(
+            if (line.case == PreviewCase.MISSING_DATE) NextPodIcons.Waiting else NextPodIcons.Audio,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Column {
+            Text(line.resolved, style = MaterialTheme.typography.bodyMedium)
+            Text(
+                line.case.label,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

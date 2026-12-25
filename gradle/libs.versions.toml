@@ -22,9 +22,9 @@
 # four are named in CLAUDE.md §3's mandated table, so no dependency ask was
 # needed — only the version pin, checked against Maven rather than recalled.
 #
-# coil + lucide added for Tier 4c (the Compose UI). Unlike everything above,
-# neither is in CLAUDE.md §3's mandated table, so both were proposed and
-# approved before being added — see decisions/0015. coil-network-okhttp is
+# coil added for Tier 4c (the Compose UI). Unlike everything above, it was not
+# in CLAUDE.md §3's mandated table, so it was proposed and approved before
+# being added — see decisions/0015. coil-network-okhttp is
 # not optional trimming: Coil 3 split networking out of the core artifact, and
 # it is the piece that makes Coil reuse the OkHttp already pinned here rather
 # than bringing a second HTTP stack, which is the reason it was chosen.
@@ -64,7 +64,6 @@ robolectric = "4.18.1"
 rssparser = "6.2.0"
 jaudiotagger = "2.3.15"
 coil = "3.6.3"
-lucide = "2.2.1"
 androidxTestRunner = "1.7.0"
 androidxTestExtJunit = "1.3.0"
 androidxTestEspresso = "3.7.0"
@@ -115,7 +114,6 @@ rssparser = { group = "com.prof18.rssparser", name = "rssparser", version.ref = 
 jaudiotagger = { group = "com.github.Adonai", name = "jaudiotagger", version.ref = "jaudiotagger" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
-lucide-icons = { group = "com.composables", name = "icons-lucide-android", version.ref = "lucide" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "androidxHilt" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleCompose" }

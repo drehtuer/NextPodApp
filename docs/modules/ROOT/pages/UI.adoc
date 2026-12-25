@@ -279,7 +279,7 @@ error log (S8), leaving the previously loaded list on screen -- refresh never cl
 * _No Nextcloud configured_ (first run): the list is replaced by a centred empty state -- one sentence
 ("NextPod follows the podcast subscriptions in your Nextcloud.") plus a single *Connect Nextcloud*
 button opening S5. No decorative illustration.
-* _Configured, no feeds yet_ (first sync running): three shimmer rows, no spinner overlay.
+* _Configured, no feeds yet_ (first sync running): still placeholder rows, no spinner overlay (§16).
 * _Configured, zero subscriptions_: empty state explaining subscriptions are managed in Nextcloud,
 with a *Refresh* button. No add-feed affordance.
 * _Filter hides everything_: "Nothing new. All caught up." + a link to switch to _All podcasts_.
@@ -325,35 +325,36 @@ list has a draggable fast-scroll thumb that shows the month it is passing over. 
 ----
 block-beta
   columns 1
-  bar["‹  Der Podcast                                   [filter]  [activity]"]
-  seg["( To decide )  ( Downloaded )  ( Played / handled )  ( All )"]
-  sel["long-press a row → selection mode · ⋮ → Download all"]
+  bar["‹  Der Podcast                                   [activity]  ⋮"]
+  seg["( ✓ To decide )  ( Downloaded )  ( Played )  ( All )"]
+  sel["long-press a row → selection mode · ⋮ → Download all, Select episodes"]
   block:e1
     columns 3
-    d1["[ep art]"] d2["Warum Hamburg immer regnet\n14 Jul 2026 · 48 min\nEine Folge über Regen, Wind und…"] d3["⋮"]
+    d1["[ep art]"] d2["Warum Hamburg immer regnet\n14 Jul · 48 min · 39 MB\nEine Folge über Regen, Wind und…"] d3["⋮"]
   end
   block:e2
     columns 3
-    f1["[ep art]"] f2["Die Elbe von unten\n07 Jul 2026 · 52 min\n▓▓▓▓▓▓░░░░ 62 % · 24/39 MB"] f3["⋮"]
+    f1["[ep art]"] f2["Die Elbe von unten\n7 Jul · 52 min · 39 MB\n▓▓▓▓▓▓░░░░\n62 % · 24 of 39 MB"] f3["⋮"]
   end
   block:e3
     columns 3
-    g1["[art dim]"] g2["Hafen, Kran, Kaffee   ✓ downloaded\n30 Jun 2026 · 41 min      (greyed out)"] g3["⋮"]
+    g1["[art dim]"] g2["Hafen, Kran, Kaffee   (greyed out)\n30 Jun · 41 min · 33 MB\n✓ Downloaded"] g3["⋮"]
   end
   block:e4
     columns 3
-    h1["[art dim]"] h2["Regenradar   ▸ played\n23 Jun 2026 · 33 min      (greyed out)"] h3["⋮"]
+    h1["[art dim]"] h2["Regenradar   (greyed out)\n23 Jun · 33 min · 26 MB\n✓✓ Played"] h3["⋮"]
   end
   swipe["swipe right → Download        swipe left → Mark as played\n(directions configurable in Settings)"]
 ----
 
 *Row anatomy* -- episode artwork (episode image if the feed supplies one, else the feed's), title
 (2 lines max), meta line `date · duration · size` (each part omitted when unknown -- duration is
-"notoriously unreliable", never faked), description snippet (2 lines, HTML stripped for the snippet),
-status badge/progress, overflow `⋮`.
+"notoriously unreliable", never faked), then a *state line* of icon and words (§12.6) or the progress, and
+the overflow `⋮`. An undecided episode has a description snippet instead of the state line (2 lines, HTML
+stripped). The date names the year only when it is not the current one.
 
 *Greyed-out rows* -- any episode with a terminal ledger state (`DOWNLOADED`, `SKIPPED`,
-`HANDLED_REMOTELY`) renders at reduced emphasis: artwork at ~60 % opacity, title and meta in the
+`HANDLED_REMOTELY`) renders at reduced emphasis: artwork faded, title and meta in the
 `onSurfaceVariant` role, no accent colour. Greying is *presentation only* -- the row stays fully
 interactive: tapping it still opens S3, and its overflow still offers *Download again* (§12.3).
 Contrast in both themes stays ≥ 4.5:1 for the title -- "greyed out" means de-emphasised, not
@@ -367,9 +368,10 @@ unreadable (§12.7).
 _Mark as played_, _Retry_ (ERROR only), _Cancel download_ (QUEUED/DOWNLOADING only), _Copy episode
 link_, _Open in browser_.
 
-*Batch triage* -- long-pressing a row enters *selection mode*: the app bar becomes
-`n selected` with *Download*, *Mark as played* and *Select all* (scoped to the current filter),
-and tapping rows toggles them. Acting applies the same per-episode writes in one pass, behind a
+*Batch triage* -- long-pressing a row, or *Select episodes* in the app bar's `⋮`, enters *selection mode*: the
+app bar becomes `n selected` with *Select all* (scoped to the current filter), a bar at the bottom offers
+*Mark as played* and *Download*, and tapping rows toggles them. Selected rows have a coloured ground and a
+ticked box. Acting applies the same per-episode writes in one pass, behind a
 confirmation naming the count ("Download 12 episodes?"). Back or ✕ leaves selection mode. This is the
 answer to "12 new episodes, no undo, 12 swipes".
 
@@ -385,7 +387,7 @@ _fitting_. The confirmation dialog gains a warning line *only* when the estimate
 free space in the download folder's volume:
 
 ____
-⚠ Estimated 4.2 GB -- only 1.1 GB free on SD card. Some downloads will fail.
+⚠ Only 90 MB are free in the download folder, so some episodes may not fit.
 ____
 
 The action stays enabled (the estimate is derived from `itunes:duration`, which architecture §4 calls
@@ -395,11 +397,11 @@ opens.
 
 *Mark all as played* -- on the *Downloaded* filter only, reading _"Mark all n as played"_, behind
 a confirmation naming the count. Scoped there because _To decide_ already has S4's per-feed preview
-and _Played / handled_ would be a no-op; it answers "these are all on the phone now, stop offering
+and _Played_ would be a no-op; it answers "these are all on the phone now, stop offering
 them anywhere else". The dialog states that the files stay -- NextPod never deletes them -- and that
 the state reaches Nextcloud (added 2026-08-03).
 
-*Filter* -- chips: `To decide` (default) / `Downloaded` / `Played / handled` / `All`. Mapping to
+*Filter* -- chips: `To decide` (default) / `Downloaded` / `Played` / `All`. Mapping to
 `LedgerFilter` (architecture §5):
 
 |===
@@ -411,8 +413,8 @@ the state reaches Nextcloud (added 2026-08-03).
 | Downloaded
 | `state = DOWNLOADED`
 
-| Played / handled
-| `state = SKIPPED` or `HANDLED_REMOTELY` -- the name covers both the user's own "mark as played" and episodes handled on another client, which the user never touched
+| Played
+| `state = SKIPPED` or `HANDLED_REMOTELY` -- it covers both the user's own "mark as played" and episodes handled on another client, which the user never touched
 
 | All
 | everything, including `QUEUED`/`DOWNLOADING`/`ERROR`
@@ -431,12 +433,12 @@ date").
 
 *States*
 
-* Never fetched: shimmer rows + the URL as title in the app bar.
-* Feed fetch failed: inline banner with the reason in plain words ("Feed server did not respond") +
-*Try again*; the entry is written to S8; previously parsed episodes stay listed.
+* Never fetched: still placeholder rows + the URL as title in the app bar.
+* Feed fetch failed: inline banner with the reason in plain words ("Feed server did not respond"), the day the
+listed episodes are from, *Try again*, and *Details* → S8, where the entry is; previously parsed episodes stay
+listed.
 * Filter empty: "Nothing to decide in this podcast." + link to _All_.
-* Episode has no enclosure (architecture §7): row rendered but dimmed, badge *no audio*, download
-disabled, overflow only offers _Open in browser_.
+* Episode has no enclosure (architecture §7): row with _No audio in this episode_, no download; the overflow only offers _Open in browser_.
 
 '''
 
@@ -455,22 +457,25 @@ screen wearing a sheet's clothes. There is no pull-to-dismiss.
 ----
 block-beta
   columns 1
-  h["[ep art]  Warum Hamburg immer regnet\n           Der Podcast · 14 Jul 2026 · 48 min"]
-  s["status: to decide   /   ✓ downloaded → Der Podcast/20260630_….mp3   /   ▸ played"]
+  bar["‹                                                    ⋮"]
+  h["[ep art]  Der Podcast\n          14 Jul 2026 · 48 min · 39 MB\nWarum Hamburg immer regnet"]
+  s["card: ✓ Downloaded, Podcasts/20260714_….mp3   (none while undecided)"]
   d["description (sanitised HTML, scrollable,\nlinks tappable, images stripped)"]
-  l["↗ Open episode page in browser                    ›"]
-  a["[ Download ]   [ Mark as played ]        ⋮"]
+  l["Open episode page in browser                    ↗"]
+  a["bottom bar:  [ Mark as played ]   [ Download ]"]
 ----
 
 Renders `Episode.description` -- stored raw, *sanitised at render time, never at write time*
 (architecture §4). Allowed: paragraphs, line breaks, bold/italic, lists, links. Stripped: scripts,
 styles, iframes, remote images, tracking pixels.
 
-The status line is state-aware: for `DOWNLOADED` it shows `writtenFileName` and the target folder;
-for `DOWNLOADING` it shows the same progress bar as the row; for `ERROR` it shows `lastError` and
-the attempt count with a link to S8.
+The state card has the colours of §12.7: for `DOWNLOADED` it shows `writtenFileName` and the target folder;
+for `DOWNLOADING` the same progress as the row; for `ERROR` `lastError`, the attempts and *Open error log* → S8;
+otherwise the words of §12.6. An undecided episode has none.
 
-Action bar, by state:
+The buttons are in a bar that stays at the bottom, so that a long description or a large font never hides the
+decision. The suggested one is filled, any other outlined. The app bar's `⋮` has every other action of the
+episode, so nothing the row offers is missing here.
 
 |===
 | State | Buttons
@@ -485,13 +490,13 @@ Action bar, by state:
 | *Download again* · *Mark as played*
 
 | `SKIPPED` / `HANDLED_REMOTELY`
-| *Download* (i.e. "download anyway")
+| *Mark as unplayed* · *Download* (i.e. "download anyway")
 
 | `ERROR`
 | *Retry* · *Mark as played*
 |===
 
-*Open episode page in browser* sits between the description and the action bar, on its own
+*Open episode page in browser* sits below the description, on its own
 hairline-separated row: it belongs to the _read_ step and must not compete with the decision. Rendered
 only when the feed supplied an item `<link>` -- never synthesised from the enclosure URL, which points
 at an audio file rather than a page -- so a feed that omits it simply has no row instead of a dead tap.
@@ -500,7 +505,7 @@ to read show notes is not a triage decision, and coming back must not cost the u
 same action is in the row overflow on S2. Requires `Episode.link`, which did not exist -- see
 architecture §4 (schema v2).
 
-Deciding closes the sheet and animates the row into its new state (§16).
+Deciding closes the screen, and the row shows its new state.
 
 '''
 
@@ -513,47 +518,45 @@ A plain scrolling list of grouped rows. Reached only from S1's gear icon.
 block-beta
   columns 1
   bar["‹  Settings"]
-  g1["NEXTCLOUD"]
-  r1["Instance\nhttps://cloud.example.org        (or empty)"]
-  r2["Account\nuser · connected 31 Jul 2026"]
-  r3["[ Change Nextcloud instance ]"]
-  r4["Last sync   10 min ago · 3 actions pending      ›"]
-  r4a["Apply Nextcloud's state here                     ›\nMarks episodes played here if they are played in\nNextcloud. Nothing is unmarked."]
-  r4b["Send this device's state to Nextcloud            ›\nRe-sends every decision made here, including\nones already sent."]
-  g2["DOWNLOADS"]
-  r5["Download folder\nSD card / Podcasts                 ›"]
-  r6["File naming\nDer Podcast/20260714_Warum-…mp3    ›"]
-  r7["Download over mobile data          [ off ]"]
-  g3["TRIAGE"]
-  r8["Swipe right    ( Download ▾ )"]
-  r9["Swipe left     ( Mark as played ▾ )"]
-  r10["Mark old episodes as played\nOlder than ( 3 months ▾ )      [ Preview & apply ]"]
-  r11["Mark ALL episodes as played\nEvery undecided episode in every podcast  [ Preview & apply ]"]
-  g4["APPEARANCE"]
-  r12["Theme    ( Light )  ( Dark )  ( System )"]
-  g5["BACKUP"]
-  r13["Export database\nSave podcasts, episodes and download history as a zip   ›"]
-  r14["Restore from backup\nConnect Nextcloud first  (until connected)                ›"]
-  g6["TROUBLESHOOTING"]
-  r15["Error log            3 entries today    ›"]
-  g7["ABOUT"]
-  r16["Version 0.1.0 · GPL-3.0-or-later\nOpen source licences               ›"]
+  g1["Nextcloud"]
+  r1["cloud.example.org\nrobin"]
+  r4["3 decisions still to send                      ◔ ›\nLast synced 10 min ago"]
+  r4a["Apply Nextcloud's state here                     ›\nMarks episodes as played here if they are played in\nNextcloud. Nothing is unmarked."]
+  r4b["Send this device's state to Nextcloud            ›\nSends every decision made here again."]
+  r3["[ Change Nextcloud ]"]
+  g2["Downloads"]
+  r5["Download folder\nPodcasts                          ›"]
+  r6["File names\nDer Podcast/20260714_Warum-…mp3    ›"]
+  r7["Download over mobile data          [ off ]\nOff: downloads wait for Wi-Fi"]
+  g3["Deciding"]
+  r8["Swipe right                  Download ▾"]
+  r9["Swipe left             Mark as played ▾"]
+  r10["Mark old episodes as played  3 months ▾\nOlder than\n[ Preview ]"]
+  r11["Mark all episodes as played\nEvery undecided episode of every podcast\n[ Preview all ]"]
+  g4["Appearance"]
+  r12["[ Light | Dark | System ]"]
+  g5["Backup"]
+  r13["Export database\nPodcasts, episodes and decisions as a zip file   ›"]
+  r14["Restore a backup\nConnect Nextcloud first  (until connected)       ›"]
+  g6["Help"]
+  r15["Error log\n3 entries                                 ›"]
+  r15a["Source code\ngithub.com/drehtuer/NextPodApp           ↗"]
+  r16["NextPod\nVersion 0.8.0, GPL-3.0-or-later\nBuild"]
 ----
 
 *Nextcloud group*
 
-* *Instance* -- the connected base URL from `SettingsRepository`. When nothing is set the value area
-is *empty* (no placeholder text); the row is not tappable.
-* *Account* -- username and connection date, hidden entirely when not connected. No password is ever
-shown or entered in the app (Login Flow v2 only, §8). An app-bar `⋮` → *Disconnect* clears the
-credentials and warns that the _ledger is kept_, so nothing will be re-downloaded after
-reconnecting.
-* *Change Nextcloud instance* -- a button _below_ the instance row, opening S5. Reads *Connect
-Nextcloud* when nothing is configured.
-* *Last sync* *[gap]* -- relative timestamp plus outbox depth (`syncedToServer = false` count);
-tapping opens S7.
+* *The account* -- the address without its scheme, and below it the username. Not tappable. Without an
+account the row reads _Not connected_. The connection date of the design is shown once the app stores it; so
+far it does not. No password is ever shown or entered in the app (Login Flow v2 only, §8). The app bar's `⋮` → *Disconnect* clears the
+credentials. The _ledger is kept_, so nothing will be re-downloaded after reconnecting.
+* *Change Nextcloud* -- a button below the group's rows, opening S5. Reads *Connect Nextcloud* when nothing is
+configured.
+* *The last sync* -- _Synced 10 min ago / Everything has been sent_ with a green cloud, or _3 decisions still to
+send / Last synced 10 min ago_ with a clock (`syncedToServer = false` count); tapping opens S7, which says the
+same.
 * *Apply Nextcloud's state here* / *Send this device's state to Nextcloud* (`decisions/0025`)
--- the two directional passes, under _Last sync_ because that row already answers "when did this
+-- the two directional passes, under the last sync because that row already answers "when did this
 happen". Both are absent until an account is connected, both go dead while either runs, and both
 confirm first. The push names its count; *the pull cannot* -- the number worth showing is "how
 many of these change anything here", which is only knowable after a fetch, and a view model does
@@ -568,28 +571,28 @@ already synced so no ordinary pass will retry it.
 *Downloads group*
 
 * *Download folder* *[gap, required]* -- launches the system `ACTION_OPEN_DOCUMENT_TREE` picker;
-shows the resolved tree name. If the permission was revoked the row shows a warning colour and the
-words *not available* (architecture §8).
-* *File naming* → S6.
+shows the resolved tree name. If the permission was revoked the row says _Not
+available. Choose it again._ in the error colour (architecture §8).
+* *File names* → S6.
 * *Download over mobile data* -- switch, *off by default*; off means `DownloadWorker` runs on
 unmetered networks only. Named as a constraint, not a "rule", so it can't be mistaken for
 auto-download.
 
-*Triage group* (new)
+*Deciding group*
 
 * *Swipe right* / *Swipe left* -- each a dropdown over the same option set: `Download`,
-`Mark as played`, `Nothing (disable)`. Defaults: right = Download, left = Mark as played. The two
+`Mark as played`, `Nothing`. Defaults: right = Download, left = Mark as played. The two
 cannot hold the same action (picking a taken action swaps them, so the pair is always valid). The
 values are persisted in DataStore and read by the episode row; the swipe background label and icon
 always reflect the current mapping, so the UI can never lie about what a swipe does.
 * *Mark old episodes as played* -- a duration picker (`1 month` / `3 months` / `6 months` /
-`1 year` / `off`) plus *Preview & apply*. This is a _write_, not a filter: it upserts `SKIPPED`
+`1 year` / `off`) plus *Preview*. This is a _write_, not a filter: it upserts `SKIPPED`
 rows for every currently-known episode older than the cutoff that has no ledger row, exactly as if
 each had been swiped.
-* *Mark ALL episodes as played* -- the same operation with no age limit: every undecided episode in
+* *Mark all episodes as played* -- the same operation with no age limit: every undecided episode in
 every podcast. A one-shot "start from a clean slate" button, not a persisted rule.
 
-Both share one *preview step* -- tapping _Preview & apply_ opens a dialog that names the count and
+Both share one *preview step* -- tapping _Preview_ or _Preview all_ opens a dialog that names the count and
 summarises what will happen before anything is written:
 
 [source,mermaid]
@@ -600,9 +603,9 @@ block-beta
   l1["Der Podcast          128"]
   l2["Lage der Nation        94"]
   l3["… 5 more podcasts     190"]
-  n1["They move to 'Played / handled' and can each still\nbe downloaded individually."]
-  n2["Played state is sent to Nextcloud, so your other\nclients (AntennaPod, RePod) see it too."]
-  b["[ Mark as played ]      [ Cancel ]"]
+  n1["They stay listed under Played and can still\nbe downloaded one by one."]
+  n2["This is sent to Nextcloud, so your other apps see it\ntoo. It can't be undone all at once."]
+  b["[ Cancel ]      [ Mark as played ]"]
 ----
 
 Pushing the resulting `PLAY` actions to Nextcloud is *intended, not a side effect* -- sharing triage
@@ -622,15 +625,12 @@ architecture's read-time `pubDate >= firstSeenAt` backlog cutoff rather than com
 *Appearance group* -- *Theme*: 3-option segmented control *Light / Dark / System* (default
 `System`), persisted in DataStore, applied immediately without an activity restart (§12.7).
 
-*About group* -- version and licence, plus a *Source code* row linking to the repository. GPL-3.0
-means little without somewhere to get the code, so the licence line and the link belong together.
-
 *Backup group*
 
 * *Export database* -- a SAF `CreateDocument`, offered as `nextpod-backup-YYYY-MM-DD.zip` so
 successive backups sit beside each other rather than one silently replacing the last. The subtitle
 names what is inside; the snackbar afterwards names the counts.
-* *Restore from backup* -- *disabled until Nextcloud is connected*, reading _"Connect Nextcloud
+* *Restore a backup* -- *disabled until Nextcloud is connected*, reading _"Connect Nextcloud
 first"_. Not about secrecy -- the archive carries no credentials by design --
 but about sequencing: the restored ledger would otherwise land behind S1's _not configured_ empty
 state, which shows none of it, while the snackbar reports podcasts restored. Connect first and the
@@ -647,7 +647,9 @@ reads as a crash.
 update the app first_, _couldn't be read, nothing was changed_, _couldn't be written_. Each has a
 different next step for the user.
 
-*Troubleshooting group* -- *Error log* row with an entry count → S8.
+*Help group* -- *Error log* with an entry count → S8, *Source code* linking to the repository, then the lockup
+(§C4.3), version, licence and build. GPL-3.0 means little without somewhere to get the code, so the licence line and
+the link belong together.
 
 Settings has no Save button: every control commits on change.
 
@@ -666,8 +668,8 @@ block-beta
   t["Connect Nextcloud"]
   l["Nextcloud address"]
   f["[ https:// ][ cloud.example.org............ ]"]
-  h["Only the server address — you sign in on your\nNextcloud in the next step."]
-  b["[ Request authorization ]        [ Cancel ]"]
+  h["You sign in on your Nextcloud in the next step.\nNextPod never sees your password."]
+  b["[ Cancel ]        [ Continue ]"]
 ----
 
 *Input* -- one text field with a *non-editable `https://` prefix* rendered inside it. Keyboard
@@ -675,9 +677,9 @@ type URI, autocorrect off, IME action Go = the primary button. Validation on sub
 host, no spaces, optional `:port` and path allowed (Nextcloud in a subdirectory is common); a typed
 `https://` or `http://` is stripped rather than rejected.
 
-*Primary button* -- *Request authorization*. The dialog moves to a _busy_ state: field read-only,
-button replaced by a spinner labelled *Waiting for authorization in your browser...*, Cancel stays
-enabled and aborts the poll.
+*Primary button* -- *Continue*. The field gives way to a spinner with the words _Grant access in your browser,
+then come back here._ Cancel stays enabled and aborts the poll. *Open browser again* opens the page of the
+same request once more, for someone who closed the browser too early.
 
 *The poll runs only while this dialog is on screen* (`decisions/0020`). Opening the browser
 backgrounds the app, and the poll stops until the user comes back -- which they must do anyway, since
@@ -696,7 +698,7 @@ sequenceDiagram
     participant DS as SettingsRepository
     participant W as SyncWorker
 
-    U->>D: enter host, tap "Request authorization"
+    U->>D: enter host, tap "Continue"
     D->>NC: POST /index.php/login/v2
     NC-->>D: { login (URL), poll: { token, endpoint } }
     D->>B: open login URL
@@ -712,7 +714,7 @@ sequenceDiagram
             D->>DS: store server URL + loginName + encrypted appPassword
             D->>W: enqueue expedited SyncWorker (pull all subscriptions)
             D->>U: dialog closes, S4 shows the instance, S1 fills in
-        else Use a different account
+        else Use another account
             D->>B: open the server root so the session can be ended
             D->>U: back to the address field, with the browser-session hint
         end
@@ -739,9 +741,9 @@ redirects to `/login/v2/flow?user=&direct=0` with the parameter empty.
 block-beta
   columns 1
   t["Connect as nextpod?"]
-  h["This is the account your browser was signed in to. Nextcloud doesn't\noffer a choice here, so check the name before connecting."]
+  h["This is the account your browser was signed in to. Nextcloud offers\nno choice here, so check the name."]
   w["NextPod will mark episodes as downloaded and played in this account."]
-  b["[ Connect ]        [ Use a different account ]"]
+  b["[ Use another account ]        [ Connect ]"]
 ----
 
 * *The login name is the dialog title*, so it is the question being answered rather than a detail
@@ -749,7 +751,7 @@ inside a paragraph.
 * *The consequence is stated*, because it is the reason this confirmation exists at all: connecting
 the wrong account writes `DOWNLOAD` and `PLAY` actions into _that_ account's log from then on, and
 those are not retractable.
-* *_Use a different account_* discards the app password unstored and opens the *server root* --
+* *_Use another account_* discards the app password unstored and opens the *server root* --
 not the flow URL. Requesting authorization again against a live session returns the same account
 however many times it is tried, so the browser is the only place the problem can be fixed. The
 dialog then says so next to the address field.
@@ -786,7 +788,7 @@ S8):
 | Cause | Message
 
 | *Space in the address*
-| "Addresses can't contain spaces -- check for a stray one (cloud.example.org, not cloud example.org)."
+| "Addresses can't contain spaces. Try cloud.example.org."
 
 | *Not an address at all*
 | "That doesn't look like a server address. It should read like cloud.example.org."
@@ -835,8 +837,8 @@ protection *deliberately* delays repeated authorization attempts from one addres
 is slow because I just tried three times" is a routine state here, not an exotic one. The message
 therefore names waiting as the fix.
 
-*Changing an existing instance* -- pre-filled with the current host, title reads _Change Nextcloud
-instance_, with a caution line: "Your download history is kept, so episodes you already handled stay
+*Changing an existing instance* -- pre-filled with the current host, title reads _Change
+Nextcloud_, with a caution line: "Your download history is kept, so episodes you already handled stay
 handled." (True: the ledger has no FK to feeds -- architecture §4.)
 
 '''
@@ -850,12 +852,11 @@ download", and `:core:naming` is already built and testable.
 ----
 block-beta
   columns 1
-  bar["‹  File naming"]
-  f1["Folder template\n[ {podcast} ]"]
-  f2["File template\n[ {date}_{title} ]"]
-  ph["Available: {podcast} {title} {date} {description} {guid_short}\n(tap to insert)"]
-  pv["PREVIEW\nDer Podcast/20260714_Warum-Hamburg-immer-regnet.mp3\nDer Podcast/00000000_Folge-ohne-Datum.mp3"]
-  r["[ Reset to default ]"]
+  bar["‹  File names                                   [ Reset ]"]
+  f1["Folder\n[ {podcast} ]"]
+  f2["File\n[ {date}_{title} ]"]
+  ph["Tap to insert\n( {podcast} ) ( {title} ) ( {date} ) ( {description} ) ( {guid_short} )"]
+  pv["Preview\nDer Podcast/20260714_Warum-Hamburg-immer-regnet.mp3\nNewest episode\nDer Podcast/00000000_Folge-ohne-Datum.mp3\nEpisode without a date"]
 ----
 
 The placeholder chips are exactly the set `DefaultNamingTemplateEngine` resolves -- `+{podcast}+`,
@@ -882,31 +883,35 @@ block-beta
   columns 1
   bar["‹  Activity                                   [ error log ]"]
   p["⚠ Downloads paused — download folder not available   [ Choose folder ]"]
-  s["Sync: last 10 min ago · 3 actions pending    [ Sync now ]"]
-  g1["DOWNLOADING"]
-  d1["Die Elbe von unten · Der Podcast\n▓▓▓▓▓▓░░░░ 62 % · 24 MB / 39 MB      [ cancel ]"]
-  g2["QUEUED"]
-  d2["Hafen, Kran, Kaffee · Der Podcast    ◔ waiting for Wi-Fi   [ cancel ]"]
-  g3["FAILED"]
-  d3["Regenradar · Lage der Nation\nNo space left on device   attempt 3\n[ retry ]  [ mark as played ]  [ details ]"]
-  g4["RECENTLY DOWNLOADED"]
-  d4["✓ 20260630_Hafen-Kran-Kaffee.mp3\nSD card / Podcasts / Der Podcast"]
+  s["◔ 3 decisions still to send            [ Sync now ]\nLast synced 10 min ago"]
+  g1["Downloading"]
+  d1["[art] Die Elbe von unten                      ✕\nDer Podcast\n▓▓▓▓▓▓░░░░\n62 % · 24 of 39 MB"]
+  g2["Waiting"]
+  d2["[art] Hafen, Kran, Kaffee                     ✕\nDer Podcast\n◔ Waiting for Wi-Fi"]
+  g3["Failed"]
+  d3["[art] Regenradar\nLage der Nation\n! No space left · tried 3 times\n[ Retry ]  [ Mark as played ]  [ Details ]"]
+  g4["Recently downloaded"]
+  d4["[art] Hafen, Kran, Kaffee\nDer Podcast\n20260630_Hafen-Kran-Kaffee.mp3\n[ Clear list ]"]
+  g5["Recent decisions"]
+  d5["[art] Nachtzug nach Norden\nPlayed · 5 min ago · Gleis 9\n[ Mark as unplayed ]"]
 ----
 
 Groups, in the order they appear: a *paused* banner when the queue is held (§12.11), sync status (last sync, outbox depth,
 *Sync now* -- disabled and labelled "No network connection" when offline), downloading (determinate
-progress + bytes), queued (with the reason it is waiting -- Wi-Fi, folder missing, resuming after
-restart), failed (`lastError` as a human sentence + `attempts`, with *Retry*, *Mark as played*,
-and *details* → S8), and the last ~20 completed downloads showing `writtenFileName` and the folder
+progress + bytes), waiting (with the reason -- folder missing, no network, Wi-Fi, or just not
+started yet; `waitReason` works it out once for every screen), failed (`lastError` as a human sentence + `attempts`, with *Retry*, *Mark as played*,
+and *details* → S8), and the last ~20 completed downloads showing the episode and `writtenFileName`
 -- the app's only "did it actually land?" affordance.
+
+With nothing in any group it says _Nothing is downloading. Episodes you choose to download show up here._
 
 It is explicitly _not_ a file manager: no delete, no open-file, no existence check -- matching README
 ("NextPod does not delete it, track it, or care whether it still exists").
 
-*Recent actions* (added 2026-08-23, issue #90) is the last group, and the only one that is not
+*Recent decisions* (added 2026-08-23, issue #90) is the last group, and the only one that is not
 about work in progress. It lists the last ~50 *decisions* -- newest first, each naming the episode,
-what was decided in the user's words (_Played_, _Downloaded_, _Marked unplayed_, _Handled
-elsewhere_ -- never the ledger constant) and when -- with *Mark as unplayed* beside each one that
+what was decided in the user's words (_Played_, _Downloaded_, _Marked as unplayed_, _Handled
+in another app_ -- never the ledger constant) and when -- with *Mark as unplayed* beside each one that
 can still be withdrawn.
 
 It exists because triage is otherwise unrecoverable in practice: a swipe holds its decision for five
@@ -931,26 +936,17 @@ debugged without a laptop, `adb`, or a bug report.
 block-beta
   columns 1
   bar["‹  Error log                        [ copy all ]  [ share ]  [ clear ]"]
-  fl["( All )  ( Sync )  ( Feed )  ( Download )  ( Storage )"]
-  block:x1
-    columns 1
-    e1["31 Jul 21:14 · DOWNLOAD · Lage der Nation\nNo space left on device\nRegenradar · attempt 3 of 3\n  ▸ show technical detail"]
-  end
-  block:x2
-    columns 1
-    e2["31 Jul 20:58 · FEED · Der Podcast          × 14\nFeed server did not respond (timeout after 30 s)\nfirst 30 Jul 04:12 · last 31 Jul 20:58\nhttps://example.com/feed.xml"]
-  end
-  block:x3
-    columns 1
-    e3["31 Jul 20:58 · AUTH\nNextcloud rejected the stored app password. Connect the account again in Settings.\n[ open settings ]"]
-  end
-  foot["Keeps the last 200 entries · nothing leaves the device"]
+  fl["( ✓ All )  ( Sync )  ( Feed )  ( Download )  ( Storage )  ( Account )"]
+  e1["[download] No space left in the download folder\n21:14 · Regenradar\n3 times since 31 Jul 20:02\n[ Details ]"]
+  e2["[feed] The feed server did not respond\n20:58 · Der Podcast\n14 times since 30 Jul 04:12\nSocketTimeoutException: timeout …\n[ Hide details ]"]
+  e3["[sync] Nextcloud rejected the stored login\n30 Jul 20:58\n[ Open settings ]"]
+  foot["The last 200 entries. Nothing leaves this phone."]
 ----
 
-*Entry shape* -- timestamp (absolute, local), category (`SYNC` · `FEED` · `DOWNLOAD` · `STORAGE` ·
-`AUTH`), the affected feed/episode when known, a *plain-language sentence first*, and a collapsed
-_technical detail_ section (HTTP status, exception class, URL, worker name, `attempts`). The plain
-sentence is what the user reads; the detail is what gets pasted into a GitHub issue.
+*Entry shape* -- an icon for the category (`SYNC` · `FEED` · `DOWNLOAD` · `STORAGE` · `AUTH`, spoken by a screen
+reader), a *plain-language sentence first*, the time (absolute, local, without the day for today) with the title
+of the episode or podcast, and a collapsed _details_ section (HTTP status, exception class, URL, worker name, `attempts`). An account problem has *Open
+settings* as well, because it can only be solved there. The plain sentence is what the user reads; the detail is what gets pasted into a GitHub issue.
 
 *Sources* -- anything that produced a banner, a snackbar, a row `lastError`, or a worker
 `Result.retry()/failure()`: feed fetch failures, sync/auth failures, download failures and
@@ -959,8 +955,8 @@ since a tag failure never blocks a download -- architecture §11), and abandoned
 
 *Rules*
 
-* *Repeated identical failures collapse into one entry* with an occurrence count (`× 14`) and
-_first seen_ / _last seen_ timestamps, rather than one entry per attempt. Identity = category +
+* *Repeated identical failures collapse into one entry* with an occurrence count and the first
+time (_14 times since 30 Jul 04:12_), rather than one entry per attempt. Identity = category +
 affected feed/episode + normalised message. Without this, one feed failing every few hours evicts
 every genuinely one-off error from the buffer within a day. The technical detail section keeps the
 *most recent* occurrence's detail.
@@ -975,7 +971,7 @@ that the log is device-local -- there is no copy anywhere else and this is not u
 cannot account for. Recording resumes immediately; nothing else is touched -- no ledger row, no
 worker, no sync state.
 * Tapping an entry that names an episode jumps to it in S2.
-* Successes are not logged -- this is a failure log, not a journal. (`RECENTLY DOWNLOADED` in S7
+* Successes are not logged -- this is a failure log, not a journal. (_Recently downloaded_ in S7
 covers the success case.)
 * Nothing is uploaded anywhere: no telemetry, per README.
 
@@ -1024,10 +1020,10 @@ A download is never a state you have to guess at. Three surfaces, all driven by 
 | Where | Treatment
 
 | Episode row (S2)
-| line 3 becomes a *determinate linear progress bar* with `%` and `MB / MB`; indeterminate while `QUEUED` or before the first byte, with the reason ("waiting for Wi-Fi")
+| line 3 becomes a *determinate linear progress bar* with `%` and `MB / MB`; indeterminate before the first byte. `QUEUED` has no bar but the reason ("Waiting for Wi-Fi")
 
 | Episode detail (S3)
-| same bar, full width, above the action bar
+| same bar, in the card above the description
 
 | Podcast row (S1)
 | small *circular* progress ring around the artwork corner + `"n downloading"` -- aggregate for that feed
@@ -1115,12 +1111,12 @@ because those are the actions affecting hundreds of rows at once.
 
 | S2 episodes
 | To decide
-| Downloaded · Played / handled · All
+| Downloaded · Played · All
 | per feed, session
 
 | S8 error log
 | All
-| Sync · Feed · Download · Storage
+| Sync · Feed · Download · Storage · Account
 | no
 |===
 
@@ -1140,58 +1136,81 @@ path, so a badge can never disagree with the list it opens.
 === 12.6 Ledger state → row treatment (single source of truth for the UI)
 
 |===
-| State | Badge text | Row treatment | Actions offered
+| State | State line | Row treatment | Actions offered
 
 | _no row_ ("to decide")
-| none
+| none, the snippet instead
 | full emphasis
 | Download · Mark as played
 
 | `QUEUED`
-| queued
-| normal + indeterminate progress, waiting reason
-| Cancel
+| the reason: Waiting for Wi-Fi / for a network / for a download folder / to start
+| normal
+| Cancel download
 
 | `DOWNLOADING`
-| downloading
-| determinate progress bar + bytes
-| Cancel
+| progress bar, 62 % · 24 of 39 MB
+| normal
+| Cancel download
 
 | `DOWNLOADED`
-| ✓ downloaded
+| Downloaded
 | *greyed out*, filename in detail
-| Download again · Mark as played
+| Download again · Mark as played · Mark as unplayed
 
 | `SKIPPED`
-| ▸ played
+| Played
 | *greyed out*
-| Download
+| Download · Mark as unplayed
 
 | `ERROR`
-| failed
-| warning-colour badge, `lastError` on line 3
+| Failed: `lastError` (tried 3 times)
+| normal, error icon
 | Retry · Mark as played · details (S8)
 
 | `HANDLED_REMOTELY`
-| handled elsewhere
-| *greyed out*, small cloud icon
-| Download
+| Handled in another app
+| *greyed out*, cloud icon
+| Download · Mark as unplayed
 |===
 
 All greyed-out rows remain tappable and open S3 (explicit requirement).
 
 === 12.7 Theme: light / dark / system
 
+* The look is *Cloudsync*, the design system of the author's Next apps (`decisions/0035`): its colours, type,
+corner radii and icons.
 * Three-way choice, persisted in DataStore, default *System*, applied via the Compose theme at the
 root without recreating the activity.
-* Material 3 colour roles only -- one seed colour, two generated schemes. Dynamic colour (Material
-You) is *off*, so the app looks the same on every device and both schemes can be verified.
-* Holds in both schemes: body text ≥ 4.5:1, status badges and swipe backgrounds ≥ 3:1; the
-Download/Mark-as-played swipe colours stay distinguishable in dark mode (do not simply darken
-them); greyed-out rows use `onSurfaceVariant`, not an opacity that drops the title below 4.5:1;
-artwork gets a subtle border in dark mode so black-background covers don't bleed into the surface;
-progress bars use the accent role, never pure white/black.
-* Every status is carried by *text*, never colour alone.
+* One fixed set of colours for light and one for dark. Dynamic colour (Material You) is *off*, so the app looks
+the same on every phone and the contrast can be tested.
+* *Every Material colour role is set.* A component picks its roles itself, so a role left out would show
+Material's violet.
+* Text has a contrast of at least 4.5:1 to its ground, icons and the edges of controls 3:1, in both sets.
+`CloudsyncContrastTest` measures every combination in use; a new one is added there.
+* Rows of handled episodes are dimmed with `onSurfaceVariant` for the text, and only the artwork gets
+transparent. An opacity on the whole row would drop the title below 4.5:1.
+* *Colour is never the only sign.* Every state has an icon and a word:
++
+|===
+| State | Colour | Ground of a banner
+
+| Downloading, syncing
+| `primary`
+| `surfaceContainer`
+
+| Waiting, offline
+| `offline`, a neutral grey, because both are normal
+| `offlineContainer`
+
+| Downloaded, synced
+| `ok`, green
+| `okContainer`
+
+| Failed
+| `error`
+| `errorContainer`
+|===
 
 === 12.8 Error surfacing
 
@@ -1376,212 +1395,196 @@ for it (§12.3).
 
 == 16. Motion
 
-One duration scale and two easings, all Material 3 motion tokens so they map to Compose without
-translation. Modernist has no soft edges to hide behind, so motion is short and mechanical: things
-slide and rule lines wipe; nothing bounces, scales, or fades in from nothing.
+The app has no animation of its own. What moves is what Material's components and the navigation library bring:
+the change of screens, dialogs, menus, the ripple, the snackbar and the indicator of pull-to-refresh. They follow
+the system setting _Remove animations_.
 
-|===
-| Transition | Spec
+An earlier version of this section listed durations and easings for every transition. None of them was ever
+built, and nobody missed them, so they are gone.
 
-| S1 → S2 forward
-| 300 ms emphasized-decelerate, slide from the trailing edge; outgoing screen holds still and dims to 60 %
+Rules for anything that is added:
 
-| S1 → S2 back
-| 250 ms emphasized-accelerate -- back is always faster than forward, so returning to the worklist never feels like a journey
-
-| S3 sheet in
-| 350 ms emphasized-decelerate up; scrim 0 → 55 % over the first 200 ms
-
-| S3 sheet out
-| 250 ms emphasized-accelerate, following the finger on a drag -- never animating back past a position the user already moved it to
-
-| Triage commit
-| 200 ms crossfade to the terminal treatment, badge wiping in over 150 ms, *400 ms hold*, then a 250 ms height collapse
-
-| Swipe reveal
-| the accent field is _uncovered_, not faded in; a single 100 ms weight step at the 40 % commit threshold; snap-back 200 ms standard
-
-| Progress
-| 1 Hz updates interpolated over *1 000 ms linear* rather than stepping; completion is a 200 ms crossfade to the ✓ badge; indeterminate is a 1 200 ms sweep
-
-| Chips / segments
-| 100 ms fill swap with *no* motion -- the list beneath rebuilds without a transition, because a filter change is a new question, not a movement
-
-| Banners
-| 250 ms standard height expand, pushing content rather than covering it
-
-| Dialogs
-| scrim fade plus a 12 px translate up, 200 ms
-
-| Snackbar
-| 250 ms up, 3 200 ms hold, 200 ms out; carries an action in exactly one case -- _Undo_ on a swipe (§12.3)
-
-| Theme change
-| instant -- a colour-scheme crossfade on a flat, high-contrast palette reads as a rendering fault
-|===
-
-Three rules the table cannot express, and the ones that actually get broken:
-
-. *The triage hold survives reduced motion.* With _Remove animations_ on, everything above
-collapses to an instant state change *except* the 400 ms hold at commit. It is not decoration:
-for a button press, which has no undo window (§12.3), it is the only feedback that the decision
-landed on the row the user meant.
-Implement it as a delay, not an animation, so the accessibility setting does not remove it.
-. *Durable state is never animated into place.* A badge count, an outbox depth and a ledger state
-render at their true value on first paint. Counting a badge up reads as data arriving when it has
-already arrived.
-. *No transition gates an action.* Every affordance stays hittable throughout every transition
-above, and a second tap mid-transition is honoured rather than swallowed. A triage screen that makes
-you wait 350 ms for a sheet is a triage screen you stop using.
+. *No transition gates an action.* Everything stays tappable while something moves, and a second tap is honoured.
+. *Durable state is never animated into place.* A count or a state of an episode shows its true value at once.
+Counting up reads as data arriving when it has already arrived.
+. *Placeholders do not move.* While something loads for the first time, the shapes of the rows are shown flat,
+without shimmer.
+. *A swiped row returns at once* instead of sliding back, because the coloured ground would otherwise show while
+the list is already changing (§12.1).
 
 '''
 
 == 17. Consistency invariants
 
-Spacing and sizing that holds across all eight screens. Collected because drift here is invisible in
-review and obvious in use -- every value below was found drifting at least once while the screens were
-being drawn.
+Spacing and sizing that holds on all screens, on a grid of 4 dp. Drift here is invisible in review and obvious in
+use, so the values are constants or shared components in `:core:ui`.
 
-* *App bar* -- 2 px bottom rule, title flush left, leading element inset at *14 dp* so its optical
-edge lands on the 16 dp content grid. *Amended 2026-08-08:* this used to record one intentional
-asymmetry -- S1 inset at 16 dp because its leading element was the title itself. S1 now leads with
-the 24 dp brand mark (§C4.1), so its leading element is an icon like every other
-screen's and the exception is gone. A simplification, not a new special case.
-* *Rows* -- 16 dp horizontal inset, ≥ 72 dp tall, 1 dp hairline between rows, 2 px rule between
-_groups_. Artwork is 56 dp on S1, 52 dp on S2, 76 dp on S3.
- ** *Amended 2026-08-23 (issue #92):* on S1 and S2 that inset is the *list's gutter*, not the
-row's own padding. The rows carry vertical padding only, and the `LazyColumn` insets them by
-`max(the device's own horizontal gesture inset, 16 dp)`. The optical grid is unchanged on a
-device that reserves the usual 16 dp; the point is that the row -- the node carrying the click and
-the swipe -- no longer reaches the screen edge, where it was taking the drag the user meant for
-the system. Anything drawn _inside_ those lists (month headers, the S1 summary line) must
-therefore not re-apply a horizontal inset of its own.
-* *Group labels* -- `15dp / 16dp / 7dp` padding, 11 sp at the heading weight, `.12em` tracking, accent
-role, preceded by a 2 px rule. Identical on S4 and S7.
-* *Tap targets* -- ≥ 48 dp on everything interactive, chips and segmented options included (§12.12).
-* *Badges* -- `5dp 7dp` padding, ≥ 26 dp wide; accent fill for a count, outlined for a state word.
-* *Dialogs* -- 18 dp padding on every edge, 2 px border, no radius, actions flush left.
-* *Status bar* -- `7dp / 16dp`, muted role.
+* *Screen* -- 16 dp to the left and right. Content is at most 600 dp wide and centred (§19).
+* *Top bar* -- 64 dp high, on the ground of the screen, without a line below. The title is 18/24 sp, medium, cut
+off with an ellipsis.
+* *Rows* -- at least 72 dp high, 12 dp above and below, 16 dp between artwork and text, and a line of 1 dp in
+`outlineVariant` between rows. Artwork is 56 dp in lists, 72 dp on the episode screen and 40 dp in the activity
+screen, always with a radius of 8 dp.
+ ** *The rows that can be swiped stay away from the edge of the screen* (issue #92). The list insets them by the
+phone's own gesture area, at least 16 dp less the 8 dp that the row's ground extends beyond its content. A
+row that reached the edge would take the drag the user meant for the system. Anything drawn inside those lists
+must not add an inset of its own.
+* *Headings of groups* -- 12/16 sp, medium. Months are in `onSurfaceVariant`, groups in the settings and the
+activity screen in `primary`.
+* *Chips* -- 32 dp high in a target of 48 dp, radius 8 dp, 8 dp apart. A selected chip has a tick and
+`primaryContainer`.
+* *Buttons* -- fully rounded, 48 dp high. One filled button per screen at most, for the main action.
+* *Banners* -- radius 12 dp, 16 dp away from the edges of the screen, icon, text and the button that fixes it.
+* *Dialogs* -- radius 28 dp, padding 24 dp, buttons at the bottom right. Menus have a radius of 12 dp.
+* *Tap targets* -- at least 48 dp by 48 dp on everything interactive, chips included (§12.12).
 
-The per-screen state contract, corner cases, notifications and the accessibility semantics behind
-§12.12 live in *Part B* alongside these.
+The states of each screen, corner cases, notifications and the semantics behind §12.12 are in *Part B*.
 
 '''
 
 == 18. Iconography
 
-*Lucide* (ISC, https://lucide.dev), one weight everywhere: 24 dp grid, 2 dp stroke, round caps and
-joins. Never mixed with Material Symbols -- two icon families in one app read as an unfinished
-migration. Icons are always accompanied by text for anything that carries state (§12.7); an icon-only
-control exists nowhere except the app bar, where the target is conventional.
+*Material Symbols Rounded* by Google (https://github.com/google/material-design-icons, Apache-2.0), weight 400,
+24 dp. No other icons are mixed in. A state always has a word next to its icon (§12.7). Buttons with only an icon
+exist in top bars and at the end of a row, and always have a spoken label.
 
-This table is the canonical mapping -- an allow-list, not a manifest of files. An icon not listed here
-has no call site, and adding an affordance means adding a row before adding a glyph.
-
-*How they ship:* Android renders no SVG at runtime, so these become `VectorDrawable`/`ImageVector`.
-Preferred route is Lucide's own Compose artifact rather than hand-converting, per CLAUDE.md's
-"use existing libraries" rule; approved as a dependency in UI.adoc §18. Sizing, the conversion
-fallback and the reason there is no per-density work to do are in §B17.
+This table is the allow-list. Screens name the meaning from `NextPodIcons` and never a glyph. A new icon means a new
+row here first.
 
 |===
-| Icon | Used for
+| Meaning | Symbol | Used for
 
-| `arrow-left`
-| up navigation on S2, S4, S6, S7, S8
+| `Back`
+| `arrow_back`
+| back, on every screen except the first
 
+| `Settings`
 | `settings`
-| S1 app bar → S4
+| start screen → settings
 
-| `activity`
-| S1/S2 app bar → S7; carries the badge dot
-
-| `ellipsis-vertical`
-| row overflow, app-bar overflow
-
-| `chevron-right`
-| row navigation affordance; also the collapsed _show technical detail_ on S8
-
-| `chevron-down`
-| the swipe-mapping and _older than_ dropdowns on S4
-
+| `Activity`
 | `download`
-| the Download action, and the swipe-right background
+| start screen and podcast → activity
 
-| `play`
-| the *played* state badge, and the mark-as-played swipe background
+| `Overflow`
+| `more_vert`
+| menu of a row or a screen
 
+| `ChevronRight`
+| `chevron_right`
+| a row that opens another screen
+
+| `ChevronDown`
+| `arrow_drop_down`
+| a setting that opens a choice
+
+| `Download`
+| `download`
+| the action, the swipe, and a running download
+
+| `Played`
+| `done_all`
+| the action, the swipe, and the state
+
+| `Downloaded`
+| `check_circle`
+| the state after a download
+
+| `DownloadAgain` / `Retry`
+| `replay` / `refresh`
+| once more after a success, or after a failure
+
+| `Check`
 | `check`
-| ✓ downloaded badge; the satisfied step in S1's setup checklist; S7's delivered rows
+| the selected chip, a finished step
 
-| `check-check`
-| "all caught up" and "nothing has failed" empty states
+| `AllDone`
+| `task_alt`
+| nothing left to decide, nothing has failed
 
-| `cloud-check`
-| *handled elsewhere* -- the state the user did not create
+| `HandledRemotely`
+| `cloud_done`
+| handled in another app
 
-| `x`
-| leave selection mode
+| `Close`
+| `close`
+| leave selecting, cancel a download
 
-| `square` / `square-check`
-| selection-mode checkboxes, including the accessibility affordance (§12.12)
+| `Checked` / `Unchecked`
+| `check_box` / `check_box_outline_blank`
+| selecting
 
-| `triangle-alert`
-| downloads-paused banner, failure badge, the free-space warning line
+| `SelectAll`
+| `select_all`
+| everything the filter of a podcast shows
 
-| `circle-alert`
-| inline field and feed errors
+| `Warning`
+| `warning`
+| downloads are paused, or will not fit
 
-| `refresh-cw`
-| sync in progress on S1
+| `InputError`
+| `error`
+| something failed, or input that has to be corrected
 
-| `loader`
-| S5's awaiting-authorization spinner
+| `SyncFailed`
+| `sync_problem`
+| a feed that did not respond, a login that was refused
 
-| `wifi-off`
-| offline banner and status bar
+| `Syncing`
+| `sync`
+| sync now
 
+| `Waiting`
+| `schedule`
+| a download or a decision that waits
+
+| `Offline`
+| `cloud_off`
+| no connection
+
+| `Empty`
 | `inbox`
-| filter-empty states
+| a filter without episodes
 
-| `file-text`
-| S7 app bar → S8
+| `ErrorLog`
+| `description`
+| activity → error log
 
-| `copy` / `share-2` / `trash-2`
-| S8's copy all / share / clear
+| `Copy` / `Share` / `Clear`
+| `content_copy` / `share` / `delete`
+| the error log; copying a link
 
-| `external-link`
-| _Open episode page in browser_ (S3, and the S2 row overflow)
+| `OpenInBrowser`
+| `open_in_browser`
+| the episode's page
 
-| `volume-off`
-| the *no audio* badge on an episode with no enclosure
+| `LeavesApp`
+| `open_in_new`
+| at the end of a row that opens another app
+
+| `Feed`
+| `rss_feed`
+| entries of the error log about a feed
+
+| `Audio` / `NoEnclosure`
+| `headphones` / `music_off`
+| an episode with audio in the preview of file names, and one without
 |===
 
-Three distinctions that make the UI lie if they are used interchangeably:
+Distinctions that make the UI lie if they are mixed up:
 
-* *`triangle-alert` is a condition the queue is in* (paused, failed, will not fit).
-*`circle-alert` is input the user can fix* (a bad server address, an invalid template, a feed that
-did not respond). Swapping them makes a typo look like a system fault and vice versa.
-* *`cloud-check` is not `check`.* _Handled elsewhere_ must never render as the same ✓ as a download
-this device performed -- the user did not make that decision here, and the affordances differ
-(§12.6).
-* *`play` never means playback.* NextPod does not play audio (README). It is the _played_ state
-marker only, and it appears beside the word, never alone.
+* *`Warning` is a condition the queue is in* (paused, will not fit). *`InputError` belongs to one thing* that failed or
+has to be corrected: a download, a feed, an address. Swapping them makes a typo look like a system fault.
+* *`HandledRemotely` is not `Check`.* An episode handled in another app must never look like a download of this phone,
+because the user did not decide it here (§12.6).
+* *There is no play symbol.* NextPod does not play audio. Played episodes have two ticks.
+* `Activity` and `Download` share their glyph, because the activity screen is where the downloads are.
 
-*`server` was the 25th row here*, for S1's not-configured empty state. That state now leads with the
-brand lockup instead (§C4.2) -- it is the app's first screen and the one moment with room
-to say its own name, where a server glyph said only that a server was missing. The row is struck
-rather than left in place: this table is an allow-list, and an entry with no call site is an
-invitation to find it one.
+The *brand mark* is not an icon and is not in this table. It is governed by Part C and lives in `NextPodLogo.kt`,
+next to `NextPodIcons`.
 
-The *brand mark* is not an icon either, and is deliberately absent from the table above. It carries
-no action, is never tappable, has exactly four placements, and is governed by
-Part C. Adding it to this allow-list would invite call sites to use the logo as a
-glyph -- do not. In code it lives in `NextPodLogo.kt`, next to `NextPodIcons` and outside it.
-
-The *monogram tile* is not an icon: a feed with no `imageUrl` gets a filled surface square with its
-first letter, not a generic placeholder glyph. A stock "no image" icon repeated down the list is
-noise; a letter is at least identifying. A feed with no artwork never gets the brand mark -- repeating
-the logo down a list makes every podcast look like it is ours (§C5).
+The *letter in place of artwork* is not an icon either. A podcast without a picture gets its first letter on a plain
+ground, which at least identifies it. It never gets the mark, because every podcast would look like ours (§C5).
 
 '''
 
@@ -1640,8 +1643,8 @@ Sections in this part are numbered *§B0--§B17*; a bare `§n` without the lette
 
 Designs are *not in this repository*: `Podsilo Screens.dc.html` (every screen and state, light and
 dark) and `Podsilo Prototype.dc.html` (tap-through) live in the design project. The only design
-assets that are committed are `assets/icons/` (Lucide SVG source, see §B17) and `assets/art/`
-(generated placeholder cover art for the mock-ups, never shipped in the app).
+assets that are committed are `assets/logos/` (Part C) and `assets/art/` (generated placeholder cover art
+for the mock-ups, never shipped in the app).
 
 Package root for everything below: `net.drehtuer.nextpod`.
 
@@ -1787,7 +1790,7 @@ data class PodcastListUiState(
 ) {
     sealed interface Content {
         data object NotConfigured : Content          // no Nextcloud → connect empty state
-        data object Loading : Content                // shimmer rows, no spinner overlay
+        data object Loading : Content                // still placeholder rows, no spinner overlay
         data object NoSubscriptions : Content        // configured, zero feeds
         data class Feeds(val feeds: List<FeedUi>) : Content
     }
@@ -1850,7 +1853,8 @@ data class EpisodeListUiState(
     val selection: Selection?,             // non-null == selection mode
     val isRefreshing: Boolean = false,
     val queueStatus: QueueStatus = QueueStatus.Running,
-    val feedError: FailureUi?,             // inline banner; episodes stay listed
+    val feedError: String?,                // inline banner; episodes stay listed
+    val refreshedAt: Instant?,             // "These are the episodes from 21 Dec."
     val swipeMapping: SwipeMapping,        // background label/icon are rendered FROM this
     val downloadAllCount: Int,             // overflow item reads "Download all (n)"
 ) {
@@ -1876,6 +1880,7 @@ sealed interface EpisodeListEvent {
     data class FilterChanged(val filter: EpisodeFilter) : EpisodeListEvent
     data class SelectionToggled(val episodeKey: String) : EpisodeListEvent
     data class SelectionStarted(val episodeKey: String) : EpisodeListEvent     // carries its row: a long-press selects the one it landed on
+    data object SelectionOpened : EpisodeListEvent                             // from the menu, with nothing ticked yet
     data object SelectionCleared : EpisodeListEvent
     data object SelectAllInFilter : EpisodeListEvent
     data class SelectionActionRequested(val action: EpisodeUiAction) : EpisodeListEvent  // opens the confirm; writes nothing
@@ -1885,6 +1890,7 @@ sealed interface EpisodeListEvent {
     data class DownloadAllConfirmed(val keys: List<String>) : EpisodeListEvent
     data object PullToRefresh : EpisodeListEvent
     data object RetryFeedClicked : EpisodeListEvent
+    data object FeedErrorDetailsClicked : EpisodeListEvent                     // → S8
 }
 ----
 
@@ -1913,7 +1919,7 @@ over another's action.
 
 *The app bar* (added 2026-08-09, issue #48 -- S2 had shipped without one, alone among the eight
 screens) carries up navigation, the feed title, the Activity action that §3's map draws, and
-the overflow holding _Download all (n)_. Both new events resolve to _effects_ -- `NavigateUp` and
+the overflow holding _Download all (n)_ and _Select episodes_. Both new events resolve to _effects_ -- `NavigateUp` and
 `OpenActivity` -- because the screen owns no `NavController` (§B0.2). The overflow renders only when
 `downloadAllCount > 0`, since the ViewModel zeroes it outside the _To decide_ filter and an overflow
 with no items is a button that opens an empty menu. §5.s diagram also shows a `[filter]`
@@ -2074,6 +2080,7 @@ sealed interface ConnectEvent {
     data object Submit : ConnectEvent
     data object Cancel : ConnectEvent
     data object ConfirmAccount : ConnectEvent   // the only path that stores credentials
+    data object BrowserAgain : ConnectEvent     // opens the page of the same request once more
     data object RejectAccount : ConnectEvent    // discards it, opens the server root to log out
     data class ForegroundChanged(val inForeground: Boolean) : ConnectEvent   // gates the poll — ADR 0020
 }
@@ -2146,8 +2153,11 @@ data class ActivityUiState(
 )
 
 data class SyncUi(val lastSyncAt: Instant?, val outboxDepth: Int, val canSyncNow: Boolean, val blockedReason: BlockedReason?)
-data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)  // WIFI, NETWORK, FOLDER, RESUMING
-data class DeliveredUi(val fileName: String, val folderLabel: String, val episodeKey: String)
+data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)  // from DownloadWork.waiting
+data class DeliveredUi(                                 // title and artwork are null once the podcast is unfollowed
+    val fileName: String, val feedTitle: String?, val episodeKey: String, val feedUrl: String,
+    val episodeTitle: String?, val artworkUrl: String?,
+)
 data class ActionUi(                                    // one decision, and its way back
     val episodeKey: String, val feedUrl: String,
     val episodeTitle: String, val feedTitle: String,
@@ -2195,7 +2205,8 @@ one withdrawn there: a new `UNPLAYED` row that re-posts, never a deleted one
 data class ErrorLogUiState(
     val filter: LogCategory?,          // null == All
     val entries: List<LogEntry>,       // already collapsed by the DAO, newest first
-    val expanded: Set<Long>,           // ids whose technical-detail section is open
+    val expanded: Set<Long>,           // ids whose details are open
+    val sources: Map<Long, String>,    // id → title of the episode, else of the podcast
     val canClear: Boolean,             // false when empty — Clear/Copy/Share go disabled, not hidden
     val pendingClear: Boolean,         // the confirmation dialog is up
 )
@@ -2204,6 +2215,7 @@ sealed interface ErrorLogEvent {
     data class FilterChanged(val category: LogCategory?) : ErrorLogEvent
     data class DetailToggled(val id: Long) : ErrorLogEvent
     data class EntryClicked(val id: Long) : ErrorLogEvent    // jumps to the episode in S2, when it names one
+    data object SettingsClicked : ErrorLogEvent              // for account problems
     data object CopyAllClicked : ErrorLogEvent
     data object ShareClicked : ErrorLogEvent
     data object ClearRequested : ErrorLogEvent               // opens the confirmation
@@ -2257,7 +2269,7 @@ notification, the row, S1's aggregate and S7 never disagree" structural instead 
 *How it is wired.* `DownloadWorker` publishes `KEY_PROGRESS_BYTES`/`KEY_PROGRESS_TOTAL` through
 `setProgressAsync`, tagging each request with its episode key -- `WorkInfo` exposes tags and _not_ the
 unique work name, so without the tag a queued download cannot be mapped back to its episode.
-`WorkManagerDownloadMonitor` (`:app`) turns that into `DownloadWork(progress, live)` behind the
+`WorkManagerDownloadMonitor` (`:app`) turns that into `DownloadWork(progress, live, waiting)` behind the
 `DownloadWorkMonitor` port, and *all three cases above resolve in one place*,
 `EpisodeListItem.toUi`, so S2, S3 and S7 cannot answer them differently. `live` and `progress` are
 separate because the table needs both questions: _is there work at all_ versus _has it reported yet_.
@@ -2325,76 +2337,42 @@ list was not widened for them.
 
 [,kotlin]
 ----
+// :app -- the user's setting
 @Composable fun NextPodTheme(preference: ThemePreference, content: @Composable () -> Unit)
+
+// :core:ui -- the look, for every module and its tests
+@Composable fun CloudsyncTheme(dark: Boolean, content: @Composable () -> Unit)
+val LocalSyncColors: ProvidableCompositionLocal<SyncColors>
 ----
 
-One seed colour, two generated Material 3 schemes, *dynamic colour off* so the app looks the same
-on every device and both schemes can actually be verified. Applied at the root; changing the
-preference recomposes and does *not* recreate the activity.
+Applied at the root. Changing the setting recomposes and does *not* recreate the activity.
 
-The visual system these screens are drawn in maps onto M3 as: `primary` = the accent (`#ec3013`
-light, one ramp step up on the dark ground), `surface`/`background` = the light ground, zero corner
-radius on every shape token, `Archivo` for both the display and body type roles, and 2 dp dividers
-where M3 would default to 1 dp. Status is always carried by *text* as well as colour, greyed-out
-rows use `onSurfaceVariant` rather than an opacity that drops the title below 4.5:1, and swipe
-backgrounds stay ≥ 3:1 and distinguishable in dark mode (darkening them is not sufficient).
+* Colours, type and shapes come from `MaterialTheme`. `LocalSyncColors` adds the four colours for which Material has no
+role: synced or downloaded, and offline or waiting, each with its container. Syncing is `primary` and a failure is
+`error`.
+* A screen never names a colour value, a font size or a radius.
+* Cloudsync's six text styles are spread over Material's fifteen, so a component that picks its own style also gets one
+of them. `titleMedium` is the title of a row, `bodyMedium` everything below it.
+* `CloudsyncThemeTest` compares the theme with the values of the design system and fails if a role is missing, also one
+that a later version of Material adds.
 
 '''
 
 == B11. Motion -- the Compose mapping
 
-The durations, easings and the three rules behind them are in *§16*, which is canonical;
-this table is only which API carries each one, so a reader implementing a screen does not have to
-guess.
-
-|===
-| Transition | Carried by
-
-| S1 → S2, forward and back
-| ``NavHost``'s `enterTransition`/`exitTransition` and `popEnterTransition`/`popExitTransition` -- separate values, since back is faster
-
-| S3 sheet
-| `ModalBottomSheet`; its default drag-following dismiss is what §16 (Part A) asks for, so do not replace it with an animated visibility
-
-| Triage commit
-| `Modifier.animateItem` for the collapse, `AnimatedContent` for the treatment crossfade, and a plain `delay` for the 400 ms hold -- a delay, not an animation, so _Remove animations_ cannot strip it
-
-| Swipe
-| `SwipeToDismissBox`, with the background composed behind rather than faded in
-
-| Progress
-| `animateFloatAsState` with a 1 000 ms `tween(easing = LinearEasing)`; `LinearProgressIndicator`
-
-| Banners
-| `AnimatedVisibility(expandVertically/shrinkVertically)`
-
-| Dialogs
-| `AlertDialog` / `BasicAlertDialog`
-
-| Snackbar
-| `SnackbarHost`; `SnackbarDuration.Short` -- no action label, ever
-
-| Chips, segments, theme
-| no animation API at all; these change state and repaint
-|===
-
-The one thing to get right that no API gives you: the triage hold must survive the reduced-motion
-setting, so read it (`AccessibilityManager`/`Settings.Global.ANIMATOR_DURATION_SCALE`) to disable the
-_other_ transitions and leave the delay alone -- not the reverse.
+There is nothing to map: §16 leaves motion to Material's components and to the navigation library, and the code has no
+animation API of its own. The one exception to the defaults is the swipe, which returns with `snapTo` instead of
+`reset()` (§12.1).
 
 '''
 
 == B12. Consistency invariants
 
-The spacing and sizing contract is in *§17* -- one canonical list, including the single
-intentional asymmetry (leading-icon screens inset 14 dp, S1 16 dp). Two implementation notes that
-belong here rather than there:
+The spacing and sizing contract is in *§17*. Two notes on the implementation:
 
-* Those values want to be *named constants in one file* per feature module, not literals at ~200 call
-sites. Every one of them was found drifting at least once while the screens were being drawn, and
-that was with 37 static frames to compare -- it will drift faster in code.
-* The ≥ 48 dp floor is a `Modifier.sizeIn(minHeight = 48.dp)` on the control, *not* extra padding
-around the glyph or the label: padding changes the visual, `sizeIn` changes only the target.
+* The values are constants in `Dimens.kt` or part of a shared component in `:core:ui`, not literals at every call site.
+* The 48 dp floor is a size of the *control*, not extra padding around the icon or the label: padding changes how it
+looks, the size changes only the target.
 
 '''
 
@@ -2418,7 +2396,7 @@ enum class OlderThan { OFF, MONTH_1, MONTH_3, MONTH_6, YEAR_1 }
 // which swaps rather than rejects. NONE is exempt — both directions may be disabled.
 data class SwipeMapping(val right: SwipeAction, val left: SwipeAction)
 enum class LogCategory { SYNC, FEED, DOWNLOAD, STORAGE, AUTH }
-enum class WaitReason { WIFI, NETWORK, FOLDER, RESUMING }
+enum class WaitReason { FOLDER, NETWORK, WIFI, START }   // START: nothing is in the way, WorkManager has not begun
 enum class BlockedReason { OFFLINE, NOT_CONFIGURED }   // no SYNC_IN_FLIGHT — never produced
 
 /**
@@ -2615,337 +2593,183 @@ as list headings so the fast-scroll thumb is not the only way through a long lis
 
 == B17. Icons -- the technical half
 
-Which icon carries which meaning is a UX decision and lives in *§18*, the single
-canonical mapping; do not restate it here or the two will drift. What belongs here is how they get
-into the app.
+Which icon carries which meaning is decided in *§18*. This section is about how they get into the app.
 
-=== Android has no runtime SVG support
-
-This matters and my first pass got it wrong. Android cannot render an `.svg` at runtime at all -- the
-platform's vector format is *`VectorDrawable`* (XML in `res/drawable`), and Compose's is
-*`ImageVector`*. `stroke="currentColor"` is not valid in either; a converter emits a literal colour
-which the call site then overrides with a tint (`Icon(painter, tint = …)`, or `android:tint`).
-
-So an SVG in the repo is _source material_, never a shipped asset. Which raises the real question:
-
-=== Prefer the Lucide artifact over converting by hand
-
-CLAUDE.md's guiding rule -- *use existing libraries, don't invent replacements* -- applies here.
-Hand-converting 27 SVGs, keeping their names in step with the table in §18 (Part A), and re-converting whenever
-the set changes is exactly the kind of hand-rolled pipeline that rule exists to prevent. Lucide ships
-for Compose:
-
-* `com.composables:icons-lucide-android` (Maven Central) -- the Android variant bundles the icons as
-*Vector Drawables* reachable through `R.drawable`, so `painterResource` works and Android Studio
-gives XML previews in autocomplete.
-* The Compose-Multiplatform variant of the same set exposes them as `ImageVector` extensions
-(`Lucide.Download`), which reads better at the call site but has no IDE preview.
-
-Either is a *new dependency and therefore needs author approval* per CLAUDE.md §3 -- it is not
-pre-approved, so it is a decision, not a given. The trade is: one dependency carrying ~1.7k icons
-where 27 are used (tree-shaking/R8 handles the rest) against 27 checked-in XML files that are ours to
-maintain. Recommendation: take the dependency, and treat §18's (Part A) table as the allow-list rather than as
-a manifest of files.
-
-If the author would rather not add the dependency, the fallback is Android Studio's *Vector Asset
-Studio* (`New → Vector Asset → Local file`) on the exported SVGs in `assets/icons/` -- a one-off
-conversion producing 27 `res/drawable/ic_*.xml` files. Those exports exist for exactly this path; they
-are not intended to be committed as `.svg`.
+* Android cannot draw an `.svg` at runtime. Its vector format is `VectorDrawable`, XML in `res/drawable`.
+* The icons are *Google's own Android files*, `symbols/android/<name>/materialsymbolsrounded/<name>_24px.xml` in
+google/material-design-icons. They are copied to `core/ui/src/main/res/drawable` under the same name and not converted
+or redrawn. Only `android:tint` is removed, because it refers to AppCompat, which the app does not use.
+* To add one: copy the file, remove the tint, add a header with its licence, a property in `NextPodIcons` and a row in
+§18.
+* A library was rejected (`decisions/0035`): `material-icons-extended` has the older icons and is no longer recommended.
 
 === Scaling
 
-Neither format has a density problem: both are vector, sized in `dp`, rasterised per-device at
-runtime -- no `-hdpi`/`-xxhdpi` buckets, no bitmap variants, nothing to re-export per screen size.
-Three real caveats, none about screen density:
+* A vector is drawn for the density of the phone, so there is one file per icon.
+* *Icons do not grow with the font size.* At 200 % the text grows and the icons stay, and titles are cut off first
+(§12.12).
+* *The glyph is not the target.* An icon of 24 dp sits in a target of at least 48 dp.
+* Next to the word of a state an icon is 18 dp, in a button 20 dp.
 
-* *Don't render Lucide below ~20 dp.* The 2 dp stroke is drawn for a 24 dp grid; smaller and the
-strokes thin out and the joins mush. Every icon in these designs is 16--21 dp _drawn_ -- the smaller
-ones are inline markers beside text, and if any read weakly on a real device, raise the size rather
-than thinning the stroke.
-* *Icons do not scale with font scale, deliberately.* At large accessibility font sizes the text
-grows and the icons hold at 24 dp; the title truncates first (§12.12). An icon that
-grows with the type breaks every row height in the app.
-* *The glyph is not the target.* 24 dp drawn inside a ≥ 48 dp touch target (§B12) -- the padding is
-part of the control, not decoration.
+=== The brand mark
 
-=== The brand mark is the one hand-converted asset, and that is on purpose
-
-Everything above argues against hand-converting SVGs. The mark is the exception, because the argument
-does not apply to it: there are three drawables, not 27, they are ours and change only when the brand
-does, and no library ships them. They live in `core/ui/src/main/res/drawable/` (plus the notification
-icon in `:core:download` and the launcher foreground in `:app`), converted from `assets/logos/`.
-
-Two mechanics that differ from the icon pipeline:
-
-* *The mark is never tinted.* Icons are single-colour and take `Icon(painter, tint = …)`; the mark
-is two-colour and tinting it flattens the bars into the vessel. Ground colour is handled by
-_choosing a drawable_ -- `NextPodMark` reads the theme's surface luminance and picks the inverse
-build. Not a `-night` qualifier: the theme is a DataStore preference and can disagree with the
-system's night mode.
-* *The lockups have no drawable at all.* A `VectorDrawable` cannot hold text, so a lockup is
-composed -- mark drawable plus a `Text` -- and its wordmark therefore _does_ scale with font scale,
-unlike every icon in the app. See §C2 and §C6.
-
-Which surface gets the mark is a brand decision and lives in §C4, the same way §18 owns
-which icon means what. Do not restate either here.
-
-The *monogram tile* is not an icon and needs no drawable: when `Feed.imageUrl` is null or not yet
-fetched, the artwork slot renders as a filled surface square with the feed's first letter at the
-heading weight in the muted role. Same content description as real artwork ("cover art for
-``<podcast>``"), never "no image". It is never the brand mark -- that would make every podcast look like
-ours (§C5).
+The mark is ours, so its drawables are converted by hand from `assets/logos/`. They are never tinted, and lockups have
+no drawable, because a `VectorDrawable` cannot hold text. Where the mark appears is decided in §C4.
 
 '''
 
 = Part C -- the brand mark
 
-Part A §18 governs *icons* (Lucide, functional glyphs). This part governs the *brand mark*, which
-is not an icon: it is never used to mean an action, never appears in a row, and has exactly the
-placements listed in §C4.
+Part A §18 governs *icons*. This part governs the *brand mark*, which is not an icon: it never means an action, never
+appears in a row, and has only the placements listed in §C4.
 
 Sections in this part are numbered *§C1--§C6*; a bare `§n` without the letter refers to Part A.
-
-The mark has been seen on a device (Pixel 10a, Android 17), and the two questions that could only be
-answered by eye are now regression tests rather than a memory of having looked.
-`MarkLegibilityConformanceTest` (`:core:ui`, instrumented) rasterises each build on the device's real
-canvas and counts opaque/transparent alternations down the mark's centre line -- separation _is_ the
-figure -- and it holds at 24 dp and at §C1's 16 dp floor.
-`NotificationIconConformanceTest` (`:core:download`, instrumented) reduces the icon to what the
-system keeps, alpha only, and asserts both that the figure still alternates and that the outer margin
-is empty. The luminance switch in §C6 was verified live in exactly the case a resource qualifier gets
-wrong: phone in dark mode with the app's own theme set to Light, S1 and S4 correctly showed the
-_two-colour_ mark.
 
 '''
 
 == C1. The mark
 
-Red bars falling into an open black vessel. It reads as a signal being caught and stored -- the app's
-whole job in one figure.
+Headphones with a download arrow between the ear cups. That is what the app does: it fetches what another app plays.
 
-*Settled 2026-08-08: the mark is the _silo_ build* -- a tall, silo-proportioned vessel with two bars
-still falling and one band already stored. It was chosen over the _catch_ build (a wide tray with
-three falling bars, emphasising the catching) because the app was called Podsilo and the name
-paid off in the figure: a silo is where things are kept, which is the half of the app the user actually
-lives with. The mark outlived the name (`decisions/0033`).
-
-The catch set has been deleted and the `-silo` suffix dropped from every filename, per the rule this
-section used to state -- no build should ever have to choose at a call site.
+It was chosen from several drafts in December 2026, together with the design system (`decisions/0035`), and follows the
+icons of the other Next apps: a white figure on the blue ground, with the part that moves in orange. It replaced a
+figure that belonged to the app's first name.
 
 === Construction
 
-A 100-unit square, 10-unit stroke, no curve and no radius anywhere. Everything sits on the same grid
-as the Modernist rules used throughout the UI, so a 2 dp app-bar rule and the mark's stroke are
-optically the same weight. Colours are the two brand constants only:
+The canvas is that of Android's launcher icon, 108 units wide, with the figure inside the central 66.
 
-* Bars -- accent `#ec3013`
-* Vessel -- ink `#201e1d`
-* On the accent field or on ink, the whole mark is `#ffffff`
+|===
+| Part | Geometry | Colour
 
-Never a third colour, never a gradient, never a tint. The mark is either two-colour, all-white, or
-all-`currentColor` (mono).
+| Ground
+| the whole canvas; on screens a tile of 66 units with a radius of 16
+| `#00639B`, `primary` of the light theme
 
-=== Clearance and minimum size
+| Headband
+| half a circle with a radius of 21 around 54, 54, and 4 units straight down on both sides, stroke 5.5
+| white
 
-* *Clearance* -- one grid unit (10 % of the mark's height) clear on all four sides. Nothing crosses
-it, including the app bar's own rule.
-* *Minimum size* -- mark 16 dp; horizontal lockup 96 dp wide; stacked lockup 64 dp wide. Below 16 dp
-the three bars stop separating; use nothing rather than a smaller mark.
+| Ear cups
+| 11 by 18 units, radius 5
+| white
+
+| Arrow
+| 23 units long, head 17 units wide, stroke 5.5, round ends
+| `#FFB870`, `secondary` of the dark theme
+|===
+
+The mark has these three colours or, where the system wants a silhouette, one. It looks the same in the light and in
+the dark theme.
+
+=== Minimum size
+
+16 dp. Below it the arrow and the headphones run together; use nothing rather than a smaller mark.
+`MarkLegibilityConformanceTest` counts the separate shapes on a device's own canvas, at 16 dp and in the size of the
+top bar.
 
 '''
 
 == C2. Files
 
-All under `assets/logos/`. *These are source material, not shipped assets* -- Android renders no SVG
-at runtime (§B17), so each one that the app actually uses has a `VectorDrawable`
-counterpart listed in §C6.
+All under `assets/logos/`. *These are the sources and not what the app ships*, because Android draws no SVG (§B17).
 
 |===
 | File | Use
 
-| `nextpod-mark.svg`
-| two-colour mark on a light ground
-
-| `nextpod-mark-inverse.svg`
-| all-white, for the accent field and dark surfaces
+| `nextpod-icon.svg`
+| the tile; README, store listing, and the source of the launcher icon and of the mark on screens
 
 | `nextpod-mark-mono.svg`
-| `currentColor` -- takes the theme's `onSurface`; the themed-icon source
+| the figure in one colour, taken from the text around it
 
 | `nextpod-notification.svg`
-| the mono mark at 18 units inside a 24-unit canvas -- the notification small icon (§C3)
-
-| `nextpod-icon.svg`
-| white mark on the accent field, 144 pt, square
+| the figure in white with the margin that a notification icon needs
 
 | `nextpod-lockup-horizontal.svg`
-| mark + wordmark, one line -- *reference only*, see §C6
+| mark and name on one line, for use outside the app
 
 | `nextpod-lockup-stacked.svg`
-| mark over wordmark, both flush left -- *reference only*, see §C6
-
-| `ic_launcher_foreground.xml`
-| Android adaptive-icon foreground layer, 108 dp, mark inside the 66 dp safe zone
+| mark above the name, for use outside the app
 |===
 
-*Wordmark* -- Archivo 700, written "NextPod" as everywhere else, letter-spacing −0.04 em, always flush
-left and never centred. The lockup SVGs carry live `<text>`; convert to outlines before shipping any
-asset that leaves the app (store listing, README, press), so the file does not depend on Archivo being
-installed.
-
-*Inside the app the wordmark is set as type, not imported as art* -- §C4.1 already required this of
-the app bar, and §C6 extends it to both lockups for a reason that turned out to be structural rather
-than stylistic: a `VectorDrawable` cannot hold text at all, so the two lockup SVGs could only ship as
-drawables if their `<text>` were outlined first, and Archivo is not in this repo. Setting the wordmark
-as type also makes it scale with the user's font setting and follow the theme's `onSurface`, neither
-of which baked-in art does. *Consequence, stated plainly: in-app the wordmark is the platform font,
-not Archivo.* The SVGs remain the reference for everything that leaves the app.
+The name is written "NextPod", in the system font and in medium weight. Convert it to outlines before a lockup leaves
+the repository, so that it does not depend on the fonts of the reader.
 
 '''
 
 == C3. Android launcher and system surfaces
 
 |===
-| Surface | Asset | Status
+| Surface | Asset
 
-| Adaptive icon, foreground
-| `app/src/main/res/drawable/ic_launcher_foreground.xml`
-| *shipped.* Already scaled to the 66 dp safe zone; do not re-scale
+| Launcher icon, foreground
+| `app/src/main/res/drawable/ic_launcher_foreground.xml`. Launchers cut the icon to a circle or another shape, so
+nothing is drawn outside the central circle of 66 dp. `LauncherIconTest` checks that
 
-| Adaptive icon, background
-| `@color/ic_launcher_background` = `#EC3013`
-| *shipped.* A colour resource, not a drawable -- no texture, no rule, no bleed
+| Launcher icon, ground
+| `@color/ic_launcher_background`, `#00639B`
 
-| Themed icon (Android 13+)
-| `android:monochrome` in `mipmap-anydpi-v26/ic_launcher.xml`, pointing at the same foreground
-| *shipped.* The system tints it, so the mark must read as a single-colour silhouette -- the bars and the vessel both become the tint colour and stay legible by their gaps alone
+| Themed icon (Android 13 and later)
+| the foreground again. The launcher drops its colours and paints the shape in those of the wallpaper
 
-| Notification small icon
-| `core/download/src/main/res/drawable/ic_nextpod_notification.xml`
-| *shipped.* Android renders it as an alpha mask; the mark is held at 18 of 24 units, or the system's own padding clips the top bar
+| Notification icon
+| `core/download/src/main/res/drawable/ic_nextpod_notification.xml`. Android keeps only the transparency and cuts off
+what is at the edge, so the figure takes 17 of 24 units. `NotificationIconConformanceTest` checks both on a device
 |===
 
-*There is no splash screen, by decision (2026-08-08).* This section originally specified one -- the
-mono mark on `#ec3013`, via `core-splashscreen`. The author declined it: the app opens to S1 well
-inside the splash's own minimum, so it would have been a delay dressed as a brand moment, and it cost
-a dependency to add. Do not reintroduce it as a "polish" item.
-
-The notification small icon is the one place the mark carries a functional load. That is acceptable
-because Android gives no alternative -- every notification the download service posts (§12.9) is
-stamped with it.
+*There is no splash screen of our own, by decision (2026-08-08).* The app opens faster than a splash screen would be
+shown, so it would only be a delay. Do not add one as polish.
 
 '''
 
-== C4. Where the logo appears inside the app
+== C4. Where the mark appears inside the app
 
-Four places. *That is the complete list.* A logo repeated on every screen stops being a brand and
-starts being noise; the screens are already carrying a lot of state.
+Three places, and no others. `LogoPlacementTest` counts them in each module.
 
-=== C4.1 S1 app bar -- mark + wordmark
+=== C4.1 The top bar of the start screen
 
-S1 is the launcher screen and the only screen whose app-bar title is the product name (§4). Put
-the *24 dp mark* as the leading element and keep `NextPod` as live type beside it, at the app bar's
-own title style. Do not import the horizontal lockup as an image here: the title has to scale with the
-user's font setting, and an SVG will not.
+The mark in 28 dp, 12 dp before the title. The title stays text, because it has to grow with the user's font size.
 
-____
-*Consequence for §17 -- done.* That section recorded one intentional asymmetry: S2--S8 inset
-their leading icon at 14 dp so its optical edge lands on the 16 dp grid, while S1 inset at 16 dp
-because its leading element was the title itself. The leading mark removes that exception -- S1 now
-insets at 14 dp like every other screen, and §17 (Part A) has been amended to say so.
-____
+=== C4.2 The start screen before Nextcloud is connected
 
-Gap between mark and wordmark: 8 dp.
+The stacked lockup with a mark of 56 dp, above the explanation and _Connect Nextcloud_. It is the user's first screen
+and the only one with room for an introduction. Other empty states have an icon, because they are momentary.
 
-*Correction (2026-08-08): the selection-mode rule this paragraph carried does not apply.* It said
-that when the app bar becomes `n selected` the mark is dropped along with the title, because a count
-is not a brand moment. That reasoning is sound and there is nowhere to apply it: selection mode is an
-*S2* affordance (§5), and S2 never carries the mark in the first place (§5 below). S1 has
-filter chips and no selection mode. Kept as a rule to apply _if_ selection mode ever reaches S1 --
-not as a description of anything that exists.
+=== C4.3 Settings
 
-=== C4.2 S1 not-configured empty state -- stacked lockup
+The horizontal lockup with a mark of 36 dp, above the version and the licence.
 
-The one large, unhurried appearance. Before any feed exists, S1's empty state led with a `server`
-glyph; it now leads with the *stacked lockup*, above the existing explanatory copy and the _Connect
-Nextcloud_ action. This is the user's first screen and the only moment in the app with room to
-introduce itself. `server` has been struck from §18 -- that was its only call site.
+=== C4.4 Outside the app
 
-Sized by its *mark at 56 dp* rather than by a total width. This section originally said "96 dp
-wide", which a composed lockup cannot honour directly: the wordmark is live type, so the total width
-depends on the font and the user's font scale. Fixing the mark and deriving the type from it (§C6)
-keeps the proportion at any scale, and 56 dp clears the 96 dp intent comfortably.
-
-Once even one feed is subscribed the state never returns, so this costs nothing in the steady state.
-The other empty states (filter-empty, `inbox`) keep their glyphs -- they are momentary and local, not
-introductions.
-
-=== C4.3 S4 → About -- horizontal lockup
-
-The ABOUT group leads with the *horizontal lockup*, above the version string and the licence
-notices (including Lucide's ISC). Flush left, on the surface ground, no card and no frame.
-
-Sized by its *mark at 36 dp*, for the same reason as §C4.2 -- the "120 dp wide" this originally
-specified is not a dimension a live-type lockup has.
-
-=== C4.4 Store listing and README -- outside the app
-
-Icon asset for the listing; horizontal lockup, outlined, for the README and any press use. The 1024 pt
-store icon is `+nextpod-icon-{v}.svg+` re-exported at size -- the geometry does not change with scale.
+The tile in the README and as the icon of a store listing.
 
 '''
 
-== C5. What the logo never does
+== C5. What the mark never does
 
-* Never in the app bar of S2--S8. Those bars carry a back arrow and a context title; a mark there
-competes with the one thing the user is looking for.
-* Never as an episode-row or feed-row element, and never as the artwork placeholder -- a feed with no
-image gets its *monogram tile* (§18), not the brand mark. Repeating the logo down a list
-makes every podcast look like it is ours.
-* Never as an affordance. It is not tappable, and it never means _home_, _refresh_ or _sync_.
-* Never recoloured, tinted, outlined, rounded, given a shadow, set on a photograph, or placed on any
-ground other than the light surface, ink, or the accent field.
-* Never in a container with a corner radius. `--radius-md` is 0 across the system and the mark's own
-geometry assumes it.
-* Never stretched -- always uniform scale, always the exported viewBox.
+* It is never in the top bar of another screen. Those have a back arrow and a title, and the title is what the user
+looks for.
+* It is never part of a row and never stands in for missing artwork. A podcast without a picture gets its first letter
+(§18), because every podcast would look like ours otherwise.
+* It is never a button.
+* It is never tinted, outlined, stretched, or given a shadow.
 
 '''
 
 == C6. Compose integration
 
-The mark ships as ``VectorDrawable``s and reaches the screen through *`+core/ui/.../NextPodLogo.kt+`* --
-`NextPodMark` and `NextPodLockup`. It does not belong in the Lucide allow-list (§18); that table
-is an allow-list of _functional_ glyphs, and adding a brand asset to it invites call sites to use the
-logo as an icon. `NextPodLogo.kt` deliberately sits beside `NextPodIcons` rather than inside it.
+`NextPodMark` and `NextPodLockup` in `NextPodLogo.kt` in `:core:ui`. The mark is not in `NextPodIcons`, because that would
+invite its use as an icon.
 
 ----
-core/ui/src/main/res/drawable/
-  ic_nextpod_mark.xml            // two-colour, light grounds
-  ic_nextpod_mark_inverse.xml    // all-white, ink and accent grounds
-  ic_nextpod_mark_mono.xml       // tintable silhouette
-core/download/src/main/res/drawable/
-  ic_nextpod_notification.xml    // 18-in-24 canvas, alpha-masked by the system
-app/src/main/res/
-  drawable/ic_launcher_foreground.xml
-  values/ic_launcher_background.xml   // #EC3013
+core/ui/src/main/res/drawable/ic_nextpod_mark.xml                     // the tile
+core/download/src/main/res/drawable/ic_nextpod_notification.xml      // silhouette with a margin
+app/src/main/res/drawable/ic_launcher_foreground.xml                 // foreground and themed layer
+app/src/main/res/values/ic_launcher_background.xml                   // #00639B
 ----
 
-*Two drawables, chosen by the ground rather than by the system.* The two-colour mark's vessel is ink
-`#201E1D`, invisible against the dark scheme's `#14110F` surface, and §C1 says the whole mark is white
-on ink. `NextPodMark` therefore picks the inverse build from the _theme's_ surface luminance -- not
-from a `drawable-night` qualifier, because the theme is a user preference in DataStore (§12.7)
-and can disagree with the device's night mode; a qualifier would then paint a white mark onto a light
-surface.
-
-*No lockup drawables.* The two lockups are composed -- mark drawable plus live type -- for the reasons
-in §C2. `ic_nextpod_lockup.xml` and `ic_nextpod_lockup_stacked.xml` were specified here and are not
-buildable as written.
-
-*Content description: `null` at every placement*, including the empty-state lockup. This section
-previously asked for `"NextPod"` there because it expected a text-free image; a lockup built from live
-type is not text-free, and the wordmark is the announcement. A description on top of it produces
-exactly the doubled reading the rule was written to avoid.
-
-Neither mark drawable is tinted at the call site. If a surface needs a single-colour mark, use the
-mono drawable and tint that -- tinting the two-colour one flattens the bars into the vessel and
-destroys the figure.
+* *One drawable for both themes.* The tile brings its own ground.
+* *Lockups are composed* from the drawable and text. A `VectorDrawable` cannot hold text, and text grows with the font
+size and follows the theme.
+* *The mark has no spoken label* wherever the name stands next to it, or TalkBack would read the name twice.

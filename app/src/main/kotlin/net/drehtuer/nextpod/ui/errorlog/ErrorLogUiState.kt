@@ -22,6 +22,8 @@ data class ErrorLogUiState(
     val filter: LogCategory? = null,
     val entries: List<LogEntry> = emptyList(),
     val expanded: Set<Long> = emptySet(),
+    /** What an entry is about, by its id: the title of the episode, or else of the podcast. */
+    val sources: Map<Long, String> = emptyMap(),
     val pendingClear: Boolean = false,
 ) {
     val canClear: Boolean get() = entries.isNotEmpty()
@@ -35,6 +37,9 @@ sealed interface ErrorLogEvent {
 
     /** Jumps to the episode in S2, when the entry names one. */
     data class EntryClicked(val id: Long) : ErrorLogEvent
+
+    /** Offered for account problems, which can only be solved there. */
+    data object SettingsClicked : ErrorLogEvent
 
     data object CopyAllClicked : ErrorLogEvent
 
@@ -54,6 +59,8 @@ sealed interface ErrorLogEffect {
     data class Share(val text: String) : ErrorLogEffect
 
     data class OpenEpisode(val feedUrl: String, val episodeKey: String) : ErrorLogEffect
+
+    data object OpenSettings : ErrorLogEffect
 
     data class ShowMessage(val text: String) : ErrorLogEffect
 }

@@ -15,10 +15,14 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import net.drehtuer.nextpod.core.model.Episode
+import net.drehtuer.nextpod.core.model.Feed
 import net.drehtuer.nextpod.core.model.port.LogCategory
 import net.drehtuer.nextpod.core.model.port.LogEntry
 import net.drehtuer.nextpod.core.model.port.LogRepository
 import net.drehtuer.nextpod.core.model.port.NewLogEntry
+import net.drehtuer.nextpod.ui.activity.FakeActivityEpisodeRepository
+import net.drehtuer.nextpod.ui.activity.FakeActivityFeedRepository
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,6 +39,9 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ErrorLogViewModelTest {
     private val log = FakeLogRepository()
+    private val episodes = FakeActivityEpisodeRepository()
+    private val feeds =
+        FakeActivityFeedRepository().apply { seed(Feed(FEED_URL, "Hafenfunk", null, 0, null, null, null)) }
 
     @Before
     fun setUp() {
@@ -47,7 +54,7 @@ class ErrorLogViewModelTest {
     }
 
     private fun TestScope.viewModel(): ErrorLogViewModel =
-        ErrorLogViewModel(log).also { vm -> backgroundScope.launch { vm.state.collect { } } }
+        ErrorLogViewModel(log, episodes, feeds).also { vm -> backgroundScope.launch { vm.state.collect { } } }
 
     private fun entry(id: Long, category: LogCategory, episodeKey: String? = null, feedUrl: String? = null) = LogEntry(
         id = id,
@@ -192,7 +199,50 @@ class ErrorLogViewModelTest {
                 .isEmpty(),
         )
     }
+
+    /** The title if the episode is known, else the podcast, else at least the address of the feed. */
+    @Test
+    fun `each entry says what it is about as well as the phone knows it`() = runTest {
+        episodes.seed(
+            Episode("known", FEED_URL, null, "https://example.org/1.mp3", "Brühe in zehn Minuten", null, null, null),
+        )
+        log.entries.value =
+            listOf(
+                entry(1, LogCategory.DOWNLOAD, episodeKey = "known", feedUrl = FEED_URL),
+                entry(2, LogCategory.DOWNLOAD, episodeKey = "pruned", feedUrl = FEED_URL),
+                entry(3, LogCategory.FEED, feedUrl = "https://example.org/unfollowed.xml"),
+                entry(4, LogCategory.SYNC),
+            )
+        val vm = viewModel()
+        runCurrent()
+
+        assertEquals(
+            mapOf(1L to "Brühe in zehn Minuten", 2L to "Hafenfunk", 3L to "https://example.org/unfollowed.xml"),
+            vm.state.value.sources,
+        )
+    }
+
+    @Test
+    fun `the account filter asks for account problems, and their button opens the settings`() = runTest {
+        log.entries.value = listOf(entry(1, LogCategory.AUTH), entry(2, LogCategory.FEED))
+        val vm = viewModel()
+
+        vm.onEvent(ErrorLogEvent.FilterChanged(LogCategory.AUTH))
+        runCurrent()
+        assertEquals(
+            listOf(1L),
+            vm.state.value.entries
+                .map { it.id },
+        )
+
+        vm.effect.test {
+            vm.onEvent(ErrorLogEvent.SettingsClicked)
+            assertEquals(ErrorLogEffect.OpenSettings, awaitItem())
+        }
+    }
 }
+
+private const val FEED_URL = "https://example.org/feed.xml"
 
 /** Filters like the DAO does, and exports every entry regardless of the filter on screen. */
 private class FakeLogRepository : LogRepository {
