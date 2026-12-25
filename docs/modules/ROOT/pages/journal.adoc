@@ -7283,3 +7283,21 @@ for the back key while selecting.
 
 *Not verified:* TalkBack on the phone (task 8.5), scrolling and memory with 9,500 episodes, a real Nextcloud, and the
 app in daily use on the author's phone.
+
+== 2026-12-25 (later that night) — Redesign, task 8.5: TalkBack on the phone
+
+Checked on the Pixel 10a with TalkBack 17.2, a build with its own application ID, 20 made-up episodes, and a virtual
+touchscreen (`uinput`), because `adb shell input` goes past TalkBack. The phone's settings are the same as before.
+
+* *Works:* deciding through the menu of a row; starting a selection with TalkBack's _Actions_ > _Select_, ticking a second
+episode, cancelling and confirming the dialog; marking as played with a two-finger swipe, and _Undo_ after it.
+* *Focus is lost after every decision.* It jumps from the row to the name of the app at the top, also after _Undo_ and after
+confirming a selection, so the user has to find the place in the list again.
+* *Five seconds for _Undo_ are short with a screen reader.* The button is two steps back from where the focus lands, after
+a message that is read aloud first. The time is fixed and ignores Android's setting for the time to take action.
+* *The actions of a row offer only _Select_.* `UI.adoc` §12.12 also asks for the two swipe actions there.
+* *Not settled:* a two-finger swipe to the right (_Download_) did nothing in four tries, though the same swipe works without
+TalkBack; and double-tap and hold opened the episode instead of selecting it. Both may be down to the simulated fingers.
+
+*Not verified:* the words TalkBack says. The log shows only that it speaks after each step. Task 8.5 asks for every step to
+be announced, so it stays open.
