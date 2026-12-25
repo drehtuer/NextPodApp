@@ -58,7 +58,7 @@ There is no add-feed UI and never will be.
 * *Not automatic.* Nothing is ever downloaded that you didn't ask for. No auto-download rules, no
 background triage, nothing queued by a sync or a refresh. You can tell it to fetch a whole
 podcast's worth of undecided episodes in one go -- that's a command you issue, not a rule that runs
-behind you. There is no such command for all podcasts together, and the inbox planned for 0.9.0 only
+behind you. There is no such command for all podcasts together, and the inbox only
 downloads episodes you ticked one by one
 (link:docs/modules/ROOT/pages/decisions/0034-ticked-episodes-can-be-downloaded-from-the-inbox.adoc[decision 0034]).
 Sync works the same way: there is no periodic pass, so state moves between the phone

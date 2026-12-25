@@ -571,7 +571,7 @@ block-beta
   g6["Help"]
   r15["Error log\n3 entries                                 ›"]
   r15a["Source code\ngithub.com/drehtuer/NextPodApp           ↗"]
-  r16["NextPod\nVersion 0.8.0, GPL-3.0-or-later\nBuild"]
+  r16["NextPod\nVersion 0.9.0, GPL-3.0-or-later\nBuild"]
 ----
 
 *Nextcloud group*
