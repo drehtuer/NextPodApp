@@ -39,9 +39,6 @@ dependencies {
     api(platform(libs.compose.bom))
     api(libs.compose.ui)
     api(libs.compose.material3)
-    // `api`, not `implementation`: NextPodIcons returns painters built from this artifact's
-    // drawables, so every consumer needs it on the compile classpath.
-    api(libs.lucide.icons)
     // Artwork comes from the network in every screen that has a slot, so the loader belongs here
     // beside the icons rather than in each feature module (UI.adoc §18).
     api(libs.coil.compose)

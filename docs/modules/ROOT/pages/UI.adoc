@@ -500,7 +500,7 @@ to read show notes is not a triage decision, and coming back must not cost the u
 same action is in the row overflow on S2. Requires `Episode.link`, which did not exist -- see
 architecture §4 (schema v2).
 
-Deciding closes the sheet and animates the row into its new state (§16).
+Deciding closes the screen, and the row shows its new state.
 
 '''
 
@@ -1182,16 +1182,39 @@ All greyed-out rows remain tappable and open S3 (explicit requirement).
 
 === 12.7 Theme: light / dark / system
 
+* The look is *Cloudsync*, the design system of the author's Next apps (`decisions/0035`): its colours, type,
+corner radii and icons.
 * Three-way choice, persisted in DataStore, default *System*, applied via the Compose theme at the
 root without recreating the activity.
-* Material 3 colour roles only -- one seed colour, two generated schemes. Dynamic colour (Material
-You) is *off*, so the app looks the same on every device and both schemes can be verified.
-* Holds in both schemes: body text ≥ 4.5:1, status badges and swipe backgrounds ≥ 3:1; the
-Download/Mark-as-played swipe colours stay distinguishable in dark mode (do not simply darken
-them); greyed-out rows use `onSurfaceVariant`, not an opacity that drops the title below 4.5:1;
-artwork gets a subtle border in dark mode so black-background covers don't bleed into the surface;
-progress bars use the accent role, never pure white/black.
-* Every status is carried by *text*, never colour alone.
+* One fixed set of colours for light and one for dark. Dynamic colour (Material You) is *off*, so the app looks
+the same on every phone and the contrast can be tested.
+* *Every Material colour role is set.* A component picks its roles itself, so a role left out would show
+Material's violet.
+* Text has a contrast of at least 4.5:1 to its ground, icons and the edges of controls 3:1, in both sets.
+`CloudsyncContrastTest` measures every combination in use; a new one is added there.
+* Rows of handled episodes are dimmed with `onSurfaceVariant` for the text, and only the artwork gets
+transparent. An opacity on the whole row would drop the title below 4.5:1.
+* *Colour is never the only sign.* Every state has an icon and a word:
++
+|===
+| State | Colour | Ground of a banner
+
+| Downloading, syncing
+| `primary`
+| `surfaceContainer`
+
+| Waiting, offline
+| `offline`, a neutral grey, because both are normal
+| `offlineContainer`
+
+| Downloaded, synced
+| `ok`, green
+| `okContainer`
+
+| Failed
+| `error`
+| `errorContainer`
+|===
 
 === 12.8 Error surfacing
 
@@ -1376,212 +1399,172 @@ for it (§12.3).
 
 == 16. Motion
 
-One duration scale and two easings, all Material 3 motion tokens so they map to Compose without
-translation. Modernist has no soft edges to hide behind, so motion is short and mechanical: things
-slide and rule lines wipe; nothing bounces, scales, or fades in from nothing.
+The app has no animation of its own. What moves is what Material's components and the navigation library bring:
+the change of screens, dialogs, menus, the ripple, the snackbar and the indicator of pull-to-refresh. They follow
+the system setting _Remove animations_.
 
-|===
-| Transition | Spec
+An earlier version of this section listed durations and easings for every transition. None of them was ever
+built, and nobody missed them, so they are gone.
 
-| S1 → S2 forward
-| 300 ms emphasized-decelerate, slide from the trailing edge; outgoing screen holds still and dims to 60 %
+Rules for anything that is added:
 
-| S1 → S2 back
-| 250 ms emphasized-accelerate -- back is always faster than forward, so returning to the worklist never feels like a journey
-
-| S3 sheet in
-| 350 ms emphasized-decelerate up; scrim 0 → 55 % over the first 200 ms
-
-| S3 sheet out
-| 250 ms emphasized-accelerate, following the finger on a drag -- never animating back past a position the user already moved it to
-
-| Triage commit
-| 200 ms crossfade to the terminal treatment, badge wiping in over 150 ms, *400 ms hold*, then a 250 ms height collapse
-
-| Swipe reveal
-| the accent field is _uncovered_, not faded in; a single 100 ms weight step at the 40 % commit threshold; snap-back 200 ms standard
-
-| Progress
-| 1 Hz updates interpolated over *1 000 ms linear* rather than stepping; completion is a 200 ms crossfade to the ✓ badge; indeterminate is a 1 200 ms sweep
-
-| Chips / segments
-| 100 ms fill swap with *no* motion -- the list beneath rebuilds without a transition, because a filter change is a new question, not a movement
-
-| Banners
-| 250 ms standard height expand, pushing content rather than covering it
-
-| Dialogs
-| scrim fade plus a 12 px translate up, 200 ms
-
-| Snackbar
-| 250 ms up, 3 200 ms hold, 200 ms out; carries an action in exactly one case -- _Undo_ on a swipe (§12.3)
-
-| Theme change
-| instant -- a colour-scheme crossfade on a flat, high-contrast palette reads as a rendering fault
-|===
-
-Three rules the table cannot express, and the ones that actually get broken:
-
-. *The triage hold survives reduced motion.* With _Remove animations_ on, everything above
-collapses to an instant state change *except* the 400 ms hold at commit. It is not decoration:
-for a button press, which has no undo window (§12.3), it is the only feedback that the decision
-landed on the row the user meant.
-Implement it as a delay, not an animation, so the accessibility setting does not remove it.
-. *Durable state is never animated into place.* A badge count, an outbox depth and a ledger state
-render at their true value on first paint. Counting a badge up reads as data arriving when it has
-already arrived.
-. *No transition gates an action.* Every affordance stays hittable throughout every transition
-above, and a second tap mid-transition is honoured rather than swallowed. A triage screen that makes
-you wait 350 ms for a sheet is a triage screen you stop using.
+. *No transition gates an action.* Everything stays tappable while something moves, and a second tap is honoured.
+. *Durable state is never animated into place.* A count or a state of an episode shows its true value at once.
+Counting up reads as data arriving when it has already arrived.
+. *Placeholders do not move.* While something loads for the first time, the shapes of the rows are shown flat,
+without shimmer.
+. *A swiped row returns at once* instead of sliding back, because the coloured ground would otherwise show while
+the list is already changing (§12.1).
 
 '''
 
 == 17. Consistency invariants
 
-Spacing and sizing that holds across all eight screens. Collected because drift here is invisible in
-review and obvious in use -- every value below was found drifting at least once while the screens were
-being drawn.
+Spacing and sizing that holds on all screens, on a grid of 4 dp. Drift here is invisible in review and obvious in
+use, so the values are constants or shared components in `:core:ui`.
 
-* *App bar* -- 2 px bottom rule, title flush left, leading element inset at *14 dp* so its optical
-edge lands on the 16 dp content grid. *Amended 2026-08-08:* this used to record one intentional
-asymmetry -- S1 inset at 16 dp because its leading element was the title itself. S1 now leads with
-the 24 dp brand mark (§C4.1), so its leading element is an icon like every other
-screen's and the exception is gone. A simplification, not a new special case.
-* *Rows* -- 16 dp horizontal inset, ≥ 72 dp tall, 1 dp hairline between rows, 2 px rule between
-_groups_. Artwork is 56 dp on S1, 52 dp on S2, 76 dp on S3.
- ** *Amended 2026-08-23 (issue #92):* on S1 and S2 that inset is the *list's gutter*, not the
-row's own padding. The rows carry vertical padding only, and the `LazyColumn` insets them by
-`max(the device's own horizontal gesture inset, 16 dp)`. The optical grid is unchanged on a
-device that reserves the usual 16 dp; the point is that the row -- the node carrying the click and
-the swipe -- no longer reaches the screen edge, where it was taking the drag the user meant for
-the system. Anything drawn _inside_ those lists (month headers, the S1 summary line) must
-therefore not re-apply a horizontal inset of its own.
-* *Group labels* -- `15dp / 16dp / 7dp` padding, 11 sp at the heading weight, `.12em` tracking, accent
-role, preceded by a 2 px rule. Identical on S4 and S7.
-* *Tap targets* -- ≥ 48 dp on everything interactive, chips and segmented options included (§12.12).
-* *Badges* -- `5dp 7dp` padding, ≥ 26 dp wide; accent fill for a count, outlined for a state word.
-* *Dialogs* -- 18 dp padding on every edge, 2 px border, no radius, actions flush left.
-* *Status bar* -- `7dp / 16dp`, muted role.
+* *Screen* -- 16 dp to the left and right. Content is at most 600 dp wide and centred (§19).
+* *Top bar* -- 64 dp high, on the ground of the screen, without a line below. The title is 18/24 sp, medium, cut
+off with an ellipsis.
+* *Rows* -- at least 72 dp high, 12 dp above and below, 16 dp between artwork and text, and a line of 1 dp in
+`outlineVariant` between rows. Artwork is 56 dp in lists, 72 dp on the episode screen and 40 dp in the activity
+screen, always with a radius of 8 dp.
+ ** *The rows that can be swiped stay away from the edge of the screen* (issue #92). The list insets them by the
+phone's own gesture area, at least 16 dp less the 8 dp that the row's ground extends beyond its content. A
+row that reached the edge would take the drag the user meant for the system. Anything drawn inside those lists
+must not add an inset of its own.
+* *Headings of groups* -- 12/16 sp, medium. Months are in `onSurfaceVariant`, groups in the settings and the
+activity screen in `primary`.
+* *Chips* -- 32 dp high in a target of 48 dp, radius 8 dp, 8 dp apart. A selected chip has a tick and
+`primaryContainer`.
+* *Buttons* -- fully rounded, 48 dp high. One filled button per screen at most, for the main action.
+* *Banners* -- radius 12 dp, 16 dp away from the edges of the screen, icon, text and the button that fixes it.
+* *Dialogs* -- radius 28 dp, padding 24 dp, buttons at the bottom right. Menus have a radius of 12 dp.
+* *Tap targets* -- at least 48 dp by 48 dp on everything interactive, chips included (§12.12).
 
-The per-screen state contract, corner cases, notifications and the accessibility semantics behind
-§12.12 live in *Part B* alongside these.
+The states of each screen, corner cases, notifications and the semantics behind §12.12 are in *Part B*.
 
 '''
 
 == 18. Iconography
 
-*Lucide* (ISC, https://lucide.dev), one weight everywhere: 24 dp grid, 2 dp stroke, round caps and
-joins. Never mixed with Material Symbols -- two icon families in one app read as an unfinished
-migration. Icons are always accompanied by text for anything that carries state (§12.7); an icon-only
-control exists nowhere except the app bar, where the target is conventional.
+*Material Symbols Rounded* by Google (https://github.com/google/material-design-icons, Apache-2.0), weight 400,
+24 dp. No other icons are mixed in. A state always has a word next to its icon (§12.7). Buttons with only an icon
+exist in top bars and at the end of a row, and always have a spoken label.
 
-This table is the canonical mapping -- an allow-list, not a manifest of files. An icon not listed here
-has no call site, and adding an affordance means adding a row before adding a glyph.
-
-*How they ship:* Android renders no SVG at runtime, so these become `VectorDrawable`/`ImageVector`.
-Preferred route is Lucide's own Compose artifact rather than hand-converting, per CLAUDE.md's
-"use existing libraries" rule; approved as a dependency in UI.adoc §18. Sizing, the conversion
-fallback and the reason there is no per-density work to do are in §B17.
+This table is the allow-list. Screens name the meaning from `NextPodIcons` and never a glyph. A new icon means a new
+row here first.
 
 |===
-| Icon | Used for
+| Meaning | Symbol | Used for
 
-| `arrow-left`
-| up navigation on S2, S4, S6, S7, S8
+| `Back`
+| `arrow_back`
+| back, on every screen except the first
 
+| `Settings`
 | `settings`
-| S1 app bar → S4
+| start screen → settings
 
-| `activity`
-| S1/S2 app bar → S7; carries the badge dot
-
-| `ellipsis-vertical`
-| row overflow, app-bar overflow
-
-| `chevron-right`
-| row navigation affordance; also the collapsed _show technical detail_ on S8
-
-| `chevron-down`
-| the swipe-mapping and _older than_ dropdowns on S4
-
+| `Activity`
 | `download`
-| the Download action, and the swipe-right background
+| start screen and podcast → activity
 
-| `play`
-| the *played* state badge, and the mark-as-played swipe background
+| `Overflow`
+| `more_vert`
+| menu of a row or a screen
 
+| `ChevronRight`
+| `chevron_right`
+| a row that opens another screen
+
+| `ChevronDown`
+| `arrow_drop_down`
+| a setting that opens a choice
+
+| `Download`
+| `download`
+| the action, the swipe, and a running download
+
+| `Played`
+| `done_all`
+| the action, the swipe, and the state
+
+| `Check`
 | `check`
-| ✓ downloaded badge; the satisfied step in S1's setup checklist; S7's delivered rows
+| something done
 
-| `check-check`
-| "all caught up" and "nothing has failed" empty states
+| `AllDone`
+| `task_alt`
+| nothing left to decide, nothing has failed
 
-| `cloud-check`
-| *handled elsewhere* -- the state the user did not create
+| `HandledRemotely`
+| `cloud_done`
+| handled in another app
 
-| `x`
-| leave selection mode
+| `Close`
+| `close`
+| leave selecting, cancel a download
 
-| `square` / `square-check`
-| selection-mode checkboxes, including the accessibility affordance (§12.12)
+| `Checked` / `Unchecked`
+| `check_box` / `check_box_outline_blank`
+| selecting
 
-| `triangle-alert`
-| downloads-paused banner, failure badge, the free-space warning line
+| `Warning`
+| `warning`
+| downloads are paused, or will not fit
 
-| `circle-alert`
-| inline field and feed errors
+| `InputError`
+| `error`
+| something failed, or input that has to be corrected
 
-| `refresh-cw`
-| sync in progress on S1
+| `Syncing`
+| `sync`
+| sync now
 
-| `loader`
-| S5's awaiting-authorization spinner
+| `Waiting`
+| `schedule`
+| a download or a decision that waits
 
-| `wifi-off`
-| offline banner and status bar
+| `Offline`
+| `cloud_off`
+| no connection
 
+| `Empty`
 | `inbox`
-| filter-empty states
+| a filter without episodes
 
-| `file-text`
-| S7 app bar → S8
+| `ErrorLog`
+| `description`
+| activity → error log
 
-| `copy` / `share-2` / `trash-2`
-| S8's copy all / share / clear
+| `Copy` / `Share` / `Clear`
+| `content_copy` / `share` / `delete`
+| the error log; copying a link
 
-| `external-link`
-| _Open episode page in browser_ (S3, and the S2 row overflow)
+| `OpenInBrowser`
+| `open_in_browser`
+| the episode's page
 
-| `volume-off`
-| the *no audio* badge on an episode with no enclosure
+| `NoEnclosure`
+| `music_off`
+| an episode without audio
 |===
 
-Three distinctions that make the UI lie if they are used interchangeably:
+Distinctions that make the UI lie if they are mixed up:
 
-* *`triangle-alert` is a condition the queue is in* (paused, failed, will not fit).
-*`circle-alert` is input the user can fix* (a bad server address, an invalid template, a feed that
-did not respond). Swapping them makes a typo look like a system fault and vice versa.
-* *`cloud-check` is not `check`.* _Handled elsewhere_ must never render as the same ✓ as a download
-this device performed -- the user did not make that decision here, and the affordances differ
-(§12.6).
-* *`play` never means playback.* NextPod does not play audio (README). It is the _played_ state
-marker only, and it appears beside the word, never alone.
+* *`Warning` is a condition the queue is in* (paused, will not fit). *`InputError` belongs to one thing* that failed or
+has to be corrected: a download, a feed, an address. Swapping them makes a typo look like a system fault.
+* *`HandledRemotely` is not `Check`.* An episode handled in another app must never look like a download of this phone,
+because the user did not decide it here (§12.6).
+* *There is no play symbol.* NextPod does not play audio. Played episodes have two ticks.
+* `Activity` and `Download` share their glyph, because the activity screen is where the downloads are.
 
-*`server` was the 25th row here*, for S1's not-configured empty state. That state now leads with the
-brand lockup instead (§C4.2) -- it is the app's first screen and the one moment with room
-to say its own name, where a server glyph said only that a server was missing. The row is struck
-rather than left in place: this table is an allow-list, and an entry with no call site is an
-invitation to find it one.
+The *brand mark* is not an icon and is not in this table. It is governed by Part C and lives in `NextPodLogo.kt`,
+next to `NextPodIcons`.
 
-The *brand mark* is not an icon either, and is deliberately absent from the table above. It carries
-no action, is never tappable, has exactly four placements, and is governed by
-Part C. Adding it to this allow-list would invite call sites to use the logo as a
-glyph -- do not. In code it lives in `NextPodLogo.kt`, next to `NextPodIcons` and outside it.
-
-The *monogram tile* is not an icon: a feed with no `imageUrl` gets a filled surface square with its
-first letter, not a generic placeholder glyph. A stock "no image" icon repeated down the list is
-noise; a letter is at least identifying. A feed with no artwork never gets the brand mark -- repeating
-the logo down a list makes every podcast look like it is ours (§C5).
+The *letter in place of artwork* is not an icon either. A podcast without a picture gets its first letter on a plain
+ground, which at least identifies it. It never gets the mark, because every podcast would look like ours (§C5).
 
 '''
 
@@ -1640,8 +1623,8 @@ Sections in this part are numbered *§B0--§B17*; a bare `§n` without the lette
 
 Designs are *not in this repository*: `Podsilo Screens.dc.html` (every screen and state, light and
 dark) and `Podsilo Prototype.dc.html` (tap-through) live in the design project. The only design
-assets that are committed are `assets/icons/` (Lucide SVG source, see §B17) and `assets/art/`
-(generated placeholder cover art for the mock-ups, never shipped in the app).
+assets that are committed are `assets/logos/` (Part C) and `assets/art/` (generated placeholder cover art
+for the mock-ups, never shipped in the app).
 
 Package root for everything below: `net.drehtuer.nextpod`.
 
@@ -2325,76 +2308,42 @@ list was not widened for them.
 
 [,kotlin]
 ----
+// :app -- the user's setting
 @Composable fun NextPodTheme(preference: ThemePreference, content: @Composable () -> Unit)
+
+// :core:ui -- the look, for every module and its tests
+@Composable fun CloudsyncTheme(dark: Boolean, content: @Composable () -> Unit)
+val LocalSyncColors: ProvidableCompositionLocal<SyncColors>
 ----
 
-One seed colour, two generated Material 3 schemes, *dynamic colour off* so the app looks the same
-on every device and both schemes can actually be verified. Applied at the root; changing the
-preference recomposes and does *not* recreate the activity.
+Applied at the root. Changing the setting recomposes and does *not* recreate the activity.
 
-The visual system these screens are drawn in maps onto M3 as: `primary` = the accent (`#ec3013`
-light, one ramp step up on the dark ground), `surface`/`background` = the light ground, zero corner
-radius on every shape token, `Archivo` for both the display and body type roles, and 2 dp dividers
-where M3 would default to 1 dp. Status is always carried by *text* as well as colour, greyed-out
-rows use `onSurfaceVariant` rather than an opacity that drops the title below 4.5:1, and swipe
-backgrounds stay ≥ 3:1 and distinguishable in dark mode (darkening them is not sufficient).
+* Colours, type and shapes come from `MaterialTheme`. `LocalSyncColors` adds the four colours for which Material has no
+role: synced or downloaded, and offline or waiting, each with its container. Syncing is `primary` and a failure is
+`error`.
+* A screen never names a colour value, a font size or a radius.
+* Cloudsync's six text styles are spread over Material's fifteen, so a component that picks its own style also gets one
+of them. `titleMedium` is the title of a row, `bodyMedium` everything below it.
+* `CloudsyncThemeTest` compares the theme with the values of the design system and fails if a role is missing, also one
+that a later version of Material adds.
 
 '''
 
 == B11. Motion -- the Compose mapping
 
-The durations, easings and the three rules behind them are in *§16*, which is canonical;
-this table is only which API carries each one, so a reader implementing a screen does not have to
-guess.
-
-|===
-| Transition | Carried by
-
-| S1 → S2, forward and back
-| ``NavHost``'s `enterTransition`/`exitTransition` and `popEnterTransition`/`popExitTransition` -- separate values, since back is faster
-
-| S3 sheet
-| `ModalBottomSheet`; its default drag-following dismiss is what §16 (Part A) asks for, so do not replace it with an animated visibility
-
-| Triage commit
-| `Modifier.animateItem` for the collapse, `AnimatedContent` for the treatment crossfade, and a plain `delay` for the 400 ms hold -- a delay, not an animation, so _Remove animations_ cannot strip it
-
-| Swipe
-| `SwipeToDismissBox`, with the background composed behind rather than faded in
-
-| Progress
-| `animateFloatAsState` with a 1 000 ms `tween(easing = LinearEasing)`; `LinearProgressIndicator`
-
-| Banners
-| `AnimatedVisibility(expandVertically/shrinkVertically)`
-
-| Dialogs
-| `AlertDialog` / `BasicAlertDialog`
-
-| Snackbar
-| `SnackbarHost`; `SnackbarDuration.Short` -- no action label, ever
-
-| Chips, segments, theme
-| no animation API at all; these change state and repaint
-|===
-
-The one thing to get right that no API gives you: the triage hold must survive the reduced-motion
-setting, so read it (`AccessibilityManager`/`Settings.Global.ANIMATOR_DURATION_SCALE`) to disable the
-_other_ transitions and leave the delay alone -- not the reverse.
+There is nothing to map: §16 leaves motion to Material's components and to the navigation library, and the code has no
+animation API of its own. The one exception to the defaults is the swipe, which returns with `snapTo` instead of
+`reset()` (§12.1).
 
 '''
 
 == B12. Consistency invariants
 
-The spacing and sizing contract is in *§17* -- one canonical list, including the single
-intentional asymmetry (leading-icon screens inset 14 dp, S1 16 dp). Two implementation notes that
-belong here rather than there:
+The spacing and sizing contract is in *§17*. Two notes on the implementation:
 
-* Those values want to be *named constants in one file* per feature module, not literals at ~200 call
-sites. Every one of them was found drifting at least once while the screens were being drawn, and
-that was with 37 static frames to compare -- it will drift faster in code.
-* The ≥ 48 dp floor is a `Modifier.sizeIn(minHeight = 48.dp)` on the control, *not* extra padding
-around the glyph or the label: padding changes the visual, `sizeIn` changes only the target.
+* The values are constants in `Dimens.kt` or part of a shared component in `:core:ui`, not literals at every call site.
+* The 48 dp floor is a size of the *control*, not extra padding around the icon or the label: padding changes how it
+looks, the size changes only the target.
 
 '''
 
@@ -2615,91 +2564,34 @@ as list headings so the fast-scroll thumb is not the only way through a long lis
 
 == B17. Icons -- the technical half
 
-Which icon carries which meaning is a UX decision and lives in *§18*, the single
-canonical mapping; do not restate it here or the two will drift. What belongs here is how they get
-into the app.
+Which icon carries which meaning is decided in *§18*. This section is about how they get into the app.
 
-=== Android has no runtime SVG support
-
-This matters and my first pass got it wrong. Android cannot render an `.svg` at runtime at all -- the
-platform's vector format is *`VectorDrawable`* (XML in `res/drawable`), and Compose's is
-*`ImageVector`*. `stroke="currentColor"` is not valid in either; a converter emits a literal colour
-which the call site then overrides with a tint (`Icon(painter, tint = …)`, or `android:tint`).
-
-So an SVG in the repo is _source material_, never a shipped asset. Which raises the real question:
-
-=== Prefer the Lucide artifact over converting by hand
-
-CLAUDE.md's guiding rule -- *use existing libraries, don't invent replacements* -- applies here.
-Hand-converting 27 SVGs, keeping their names in step with the table in §18 (Part A), and re-converting whenever
-the set changes is exactly the kind of hand-rolled pipeline that rule exists to prevent. Lucide ships
-for Compose:
-
-* `com.composables:icons-lucide-android` (Maven Central) -- the Android variant bundles the icons as
-*Vector Drawables* reachable through `R.drawable`, so `painterResource` works and Android Studio
-gives XML previews in autocomplete.
-* The Compose-Multiplatform variant of the same set exposes them as `ImageVector` extensions
-(`Lucide.Download`), which reads better at the call site but has no IDE preview.
-
-Either is a *new dependency and therefore needs author approval* per CLAUDE.md §3 -- it is not
-pre-approved, so it is a decision, not a given. The trade is: one dependency carrying ~1.7k icons
-where 27 are used (tree-shaking/R8 handles the rest) against 27 checked-in XML files that are ours to
-maintain. Recommendation: take the dependency, and treat §18's (Part A) table as the allow-list rather than as
-a manifest of files.
-
-If the author would rather not add the dependency, the fallback is Android Studio's *Vector Asset
-Studio* (`New → Vector Asset → Local file`) on the exported SVGs in `assets/icons/` -- a one-off
-conversion producing 27 `res/drawable/ic_*.xml` files. Those exports exist for exactly this path; they
-are not intended to be committed as `.svg`.
+* Android cannot draw an `.svg` at runtime. Its vector format is `VectorDrawable`, XML in `res/drawable`.
+* The icons are *Google's own Android files*, `symbols/android/<name>/materialsymbolsrounded/<name>_24px.xml` in
+google/material-design-icons. They are copied to `core/ui/src/main/res/drawable` under the same name and not converted
+or redrawn. Only `android:tint` is removed, because it refers to AppCompat, which the app does not use.
+* To add one: copy the file, remove the tint, add a header with its licence, a property in `NextPodIcons` and a row in
+§18.
+* A library was rejected (`decisions/0035`): `material-icons-extended` has the older icons and is no longer recommended.
 
 === Scaling
 
-Neither format has a density problem: both are vector, sized in `dp`, rasterised per-device at
-runtime -- no `-hdpi`/`-xxhdpi` buckets, no bitmap variants, nothing to re-export per screen size.
-Three real caveats, none about screen density:
+* A vector is drawn for the density of the phone, so there is one file per icon.
+* *Icons do not grow with the font size.* At 200 % the text grows and the icons stay, and titles are cut off first
+(§12.12).
+* *The glyph is not the target.* An icon of 24 dp sits in a target of at least 48 dp.
+* Next to the word of a state an icon is 18 dp, in a button 20 dp.
 
-* *Don't render Lucide below ~20 dp.* The 2 dp stroke is drawn for a 24 dp grid; smaller and the
-strokes thin out and the joins mush. Every icon in these designs is 16--21 dp _drawn_ -- the smaller
-ones are inline markers beside text, and if any read weakly on a real device, raise the size rather
-than thinning the stroke.
-* *Icons do not scale with font scale, deliberately.* At large accessibility font sizes the text
-grows and the icons hold at 24 dp; the title truncates first (§12.12). An icon that
-grows with the type breaks every row height in the app.
-* *The glyph is not the target.* 24 dp drawn inside a ≥ 48 dp touch target (§B12) -- the padding is
-part of the control, not decoration.
+=== The brand mark
 
-=== The brand mark is the one hand-converted asset, and that is on purpose
-
-Everything above argues against hand-converting SVGs. The mark is the exception, because the argument
-does not apply to it: there are three drawables, not 27, they are ours and change only when the brand
-does, and no library ships them. They live in `core/ui/src/main/res/drawable/` (plus the notification
-icon in `:core:download` and the launcher foreground in `:app`), converted from `assets/logos/`.
-
-Two mechanics that differ from the icon pipeline:
-
-* *The mark is never tinted.* Icons are single-colour and take `Icon(painter, tint = …)`; the mark
-is two-colour and tinting it flattens the bars into the vessel. Ground colour is handled by
-_choosing a drawable_ -- `NextPodMark` reads the theme's surface luminance and picks the inverse
-build. Not a `-night` qualifier: the theme is a DataStore preference and can disagree with the
-system's night mode.
-* *The lockups have no drawable at all.* A `VectorDrawable` cannot hold text, so a lockup is
-composed -- mark drawable plus a `Text` -- and its wordmark therefore _does_ scale with font scale,
-unlike every icon in the app. See §C2 and §C6.
-
-Which surface gets the mark is a brand decision and lives in §C4, the same way §18 owns
-which icon means what. Do not restate either here.
-
-The *monogram tile* is not an icon and needs no drawable: when `Feed.imageUrl` is null or not yet
-fetched, the artwork slot renders as a filled surface square with the feed's first letter at the
-heading weight in the muted role. Same content description as real artwork ("cover art for
-``<podcast>``"), never "no image". It is never the brand mark -- that would make every podcast look like
-ours (§C5).
+The mark is ours, so its drawables are converted by hand from `assets/logos/`. They are never tinted, and lockups have
+no drawable, because a `VectorDrawable` cannot hold text. Where the mark appears is decided in §C4.
 
 '''
 
 = Part C -- the brand mark
 
-Part A §18 governs *icons* (Lucide, functional glyphs). This part governs the *brand mark*, which
+Part A §18 governs *icons*. This part governs the *brand mark*, which
 is not an icon: it is never used to mean an action, never appears in a row, and has exactly the
 placements listed in §C4.
 
@@ -2883,7 +2775,7 @@ introductions.
 === C4.3 S4 → About -- horizontal lockup
 
 The ABOUT group leads with the *horizontal lockup*, above the version string and the licence
-notices (including Lucide's ISC). Flush left, on the surface ground, no card and no frame.
+notices. Flush left, on the surface ground, no card and no frame.
 
 Sized by its *mark at 36 dp*, for the same reason as §C4.2 -- the "120 dp wide" this originally
 specified is not a dimension a live-type lockup has.
@@ -2914,7 +2806,7 @@ geometry assumes it.
 == C6. Compose integration
 
 The mark ships as ``VectorDrawable``s and reaches the screen through *`+core/ui/.../NextPodLogo.kt+`* --
-`NextPodMark` and `NextPodLockup`. It does not belong in the Lucide allow-list (§18); that table
+`NextPodMark` and `NextPodLockup`. It does not belong in the allow-list of icons (§18); that table
 is an allow-list of _functional_ glyphs, and adding a brand asset to it invites call sites to use the
 logo as an icon. `NextPodLogo.kt` deliberately sits beside `NextPodIcons` rather than inside it.
 

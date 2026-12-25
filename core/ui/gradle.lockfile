@@ -150,7 +150,6 @@ com.android.tools:play-sdk-proto:32.5.2=androidLintTool
 com.android.tools:repository:32.5.2=androidLintTool
 com.android.tools:sdk-common:32.5.2=androidLintTool
 com.android.tools:sdklib:32.5.2=androidLintTool
-com.composables:icons-lucide-android:2.2.1=debugAndroidTestCompileClasspath,debugAndroidTestLintChecksClasspath,debugAndroidTestRuntimeClasspath,debugCompileClasspath,debugLintChecksClasspath,debugRuntimeClasspath,debugUnitTestCompileClasspath,debugUnitTestLintChecksClasspath,debugUnitTestRuntimeClasspath,releaseCompileClasspath,releaseLintChecksClasspath,releaseRuntimeClasspath
 com.github.ajalt.clikt:clikt-jvm:5.0.2=ktlint
 com.github.ajalt.clikt:clikt:5.0.2=ktlint
 com.google.accompanist:accompanist-drawablepainter:0.37.3=debugAndroidTestLintChecksClasspath,debugAndroidTestRuntimeClasspath,debugLintChecksClasspath,debugRuntimeClasspath,debugUnitTestLintChecksClasspath,debugUnitTestRuntimeClasspath,releaseLintChecksClasspath,releaseRuntimeClasspath

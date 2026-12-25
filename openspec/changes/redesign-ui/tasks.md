@@ -11,8 +11,8 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 - [x] 2.1 Set every Material colour role, the type scale and the shapes to Cloudsync's values in light and dark, and provide the sync colours next to the theme; verify with a test that compares both schemes with the values from the design system and fails if a role keeps Material's default
 - [x] 2.2 Add a contrast test for every pair of text and background, and of icon and background, that the app uses, including dimmed rows; verify that it passes in both schemes with 4.5:1 and 3:1
-- [ ] 2.3 Replace the icons behind the shared icon object with vector drawables of Material Symbols Rounded, remove the Lucide artifact and `assets/icons`, refresh the lockfiles and update `third-party.adoc`; verify that `PodsiloIconsTest` (under its new name) passes and that `git grep -i lucide` finds only the journal and older records
-- [ ] 2.4 Replace the sections on theme, icons, motion and spacing in `UI.adoc` (§§12.7, 16, 17, 18, B10, B17); verify that they name no old colour, corner or icon
+- [x] 2.3 Replace the icons behind the shared icon object with vector drawables of Material Symbols Rounded, remove the Lucide artifact and `assets/icons`, refresh the lockfiles and update `third-party.adoc`; verify that `PodsiloIconsTest` (under its new name) passes and that `git grep -i lucide` finds only the journal and older records
+- [x] 2.4 Replace the sections on theme, icons, motion and spacing in `UI.adoc` (§§12.7, 16, 17, 18, B10, B17); verify that they name no old colour, corner or icon
 
 ## 3. Mark
 

@@ -174,8 +174,8 @@ don't quietly hand-roll one.
 | own bitmap cache, own async image loading
 
 | Icons
-| Material Symbols Rounded, as Google's own vector drawables in `:core:ui` (`decisions/0035`). Lucide's
-artifact until the redesign has replaced it; `UI.adoc` §18 is the allow-list
+| Material Symbols Rounded, as Google's own vector drawables in `:core:ui` (`decisions/0035`). `UI.adoc`
+§18 is the allow-list
 | drawables converted or redrawn by hand, `material-icons-extended`
 
 | Date/time

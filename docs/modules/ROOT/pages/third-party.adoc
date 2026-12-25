@@ -69,11 +69,6 @@ acceptable_, not the current version, so it does not need touching on a version 
 | ✅
 | Feed/episode artwork. `coil-network-okhttp` is what makes it reuse the OkHttp already pinned instead of bringing a second HTTP stack -- the reason it was chosen over Glide. `UI.adoc` §18
 
-| `com.composables:icons-lucide-android`
-| MIT (the artifact, per its POM); the Lucide icon set itself is ISC
-| ✅
-| Icons; `UI.adoc` §18 is the allow-list
-
 | JUnit 4
 | EPL-1.0
 | ✅ (test-only)
@@ -100,9 +95,11 @@ acceptable_, not the current version, so it does not need touching on a version 
 |===
 | Asset | Origin | Licence
 
-| `assets/icons/*.svg`
-| https://lucide.dev[Lucide]
-| ISC -- attribution retained here; the set is the allow-list in `UI.adoc` §18
+| `core/ui/src/main/res/drawable/*_24px.xml`
+| https://github.com/google/material-design-icons[Material Symbols Rounded] by Google, the Android files of weight
+400 at 24 dp
+| Apache-2.0. Only the attribute for the tint is removed, because it belongs to AppCompat, which the app does not
+use. The set is the allow-list in `UI.adoc` §18
 
 | `assets/art/*.svg`
 | Generated placeholder cover art for the design mock-ups
