@@ -22,7 +22,7 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 
 ## 4. Shared components and existing screens
 
-- [ ] 4.1 Build the shared components from the mock-ups: top bar, buttons, banner, chips, rows, state line, dialog, menu, snackbar, empty state and placeholder; verify with Compose tests for touch targets of 48 dp and for spoken labels
+- [x] 4.1 Build the shared components from the mock-ups: top bar, buttons, banner, chips, rows, state line, dialog, menu, snackbar, empty state and placeholder; verify with Compose tests for touch targets of 48 dp and for spoken labels
 - [ ] 4.2 Apply them to the podcast's episode list, with every state from EP-1 to EP-8; verify that the existing tests for filters, "Download all", "Select all", "Mark all as played" and undo pass without a change in what they expect the app to do
 - [ ] 4.3 Apply them to the episode screen (DE-1 to DE-4); verify with Compose tests for the actions in each state
 - [ ] 4.4 Apply them to the settings, connecting and file naming (SE-1 to SE-3, CO-1 to CO-3, NA-1); verify that the existing tests pass and that every setting is still there

@@ -11,6 +11,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -30,12 +32,18 @@ import coil3.compose.AsyncImage
  * 2. **Both cases carry the same content description**, "cover art for X", never "no image": a
  *    screen-reader user is being told what the slot represents, not how the fetch went.
  *
- * Zero corner radius, like every other shape in this app (`UI.adoc` §B10).
- *
+ * @param faded for the row of an episode that is already handled. Only the picture fades, because the
+ *   text beside it has to stay readable (`UI.adoc` §12.7).
  * @param title the podcast (or episode) name, used for the monogram letter and the description.
  */
 @Composable
-fun NextPodArtwork(url: String?, title: String, modifier: Modifier = Modifier, size: Dp = ArtworkSize) {
+fun NextPodArtwork(
+    url: String?,
+    title: String,
+    modifier: Modifier = Modifier,
+    size: Dp = ArtworkSize,
+    faded: Boolean = false,
+) {
     val description = "cover art for $title"
 
     // The monogram is drawn *underneath* and the image on top of it, rather than the image having
@@ -47,7 +55,12 @@ fun NextPodArtwork(url: String?, title: String, modifier: Modifier = Modifier, s
     //  - No `SubcomposeAsyncImage`, whose per-item subcomposition is what you do not want in a list
     //    that is 9,490 rows long in this author's own subscriptions.
     Box(
-        modifier = modifier.size(size).semantics { contentDescription = description },
+        modifier =
+        modifier
+            .size(size)
+            .clip(MaterialTheme.shapes.small)
+            .alpha(if (faded) FADED else 1f)
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         MonogramTile(title)
@@ -63,6 +76,8 @@ fun NextPodArtwork(url: String?, title: String, modifier: Modifier = Modifier, s
         }
     }
 }
+
+private const val FADED = 0.6f
 
 @Composable
 private fun MonogramTile(title: String) {

@@ -49,7 +49,7 @@ object NextPodIcons {
      */
     @DrawableRes val Played: Int = R.drawable.done_all_24px
 
-    /** ✓ downloaded badge; the satisfied step in S1's checklist; S7's delivered rows. */
+    /** The selected chip, and a finished step of the setup. */
     @DrawableRes val Check: Int = R.drawable.check_24px
 
     /** "All caught up" and "nothing has failed" empty states. */
@@ -111,6 +111,30 @@ object NextPodIcons {
 
     /** The **no audio** badge on an episode with no enclosure. */
     @DrawableRes val NoEnclosure: Int = R.drawable.music_off_24px
+
+    /** The state after a successful download. */
+    @DrawableRes val Downloaded: Int = R.drawable.check_circle_24px
+
+    /** Something could not be reached or was refused: a feed, or the login to Nextcloud. */
+    @DrawableRes val SyncFailed: Int = R.drawable.sync_problem_24px
+
+    /** Everything the current filter shows. Only in a podcast, never across podcasts. */
+    @DrawableRes val SelectAll: Int = R.drawable.select_all_24px
+
+    /** A second download of an episode that was already downloaded. */
+    @DrawableRes val DownloadAgain: Int = R.drawable.replay_24px
+
+    /** Another attempt after a failure. */
+    @DrawableRes val Retry: Int = R.drawable.refresh_24px
+
+    /** At the end of a row that opens another app. */
+    @DrawableRes val LeavesApp: Int = R.drawable.open_in_new_24px
+
+    /** Entries of the error log that belong to a feed. */
+    @DrawableRes val Feed: Int = R.drawable.rss_feed_24px
+
+    /** An episode with audio, in the preview of file names. */
+    @DrawableRes val Audio: Int = R.drawable.headphones_24px
 }
 
 /**
