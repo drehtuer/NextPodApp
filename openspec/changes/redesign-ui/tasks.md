@@ -27,7 +27,7 @@ This change starts after `rename-to-nextpod` is merged. Each group leaves an app
 - [x] 4.3 Apply them to the episode screen (DE-1 to DE-4); verify with Compose tests for the actions in each state
 - [x] 4.4 Apply them to the settings, connecting and file naming (SE-1 to SE-3, CO-1 to CO-3, NA-1); verify that the existing tests pass and that every setting is still there
 - [x] 4.5 Apply them to the activity screen and the error log (AC-1, AC-2, LO-1), keeping the filter for account problems; verify with the existing tests, and one for the filter
-- [ ] 4.6 Update the sections of these screens in `UI.adoc` (§§5–11, 12.6); verify each against its mock-up
+- [x] 4.6 Update the sections of these screens in `UI.adoc` (§§5–11, 12.6); verify each against its mock-up
 
 ## 5. State of sync
 

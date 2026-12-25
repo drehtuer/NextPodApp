@@ -279,7 +279,7 @@ error log (S8), leaving the previously loaded list on screen -- refresh never cl
 * _No Nextcloud configured_ (first run): the list is replaced by a centred empty state -- one sentence
 ("NextPod follows the podcast subscriptions in your Nextcloud.") plus a single *Connect Nextcloud*
 button opening S5. No decorative illustration.
-* _Configured, no feeds yet_ (first sync running): three shimmer rows, no spinner overlay.
+* _Configured, no feeds yet_ (first sync running): still placeholder rows, no spinner overlay (§16).
 * _Configured, zero subscriptions_: empty state explaining subscriptions are managed in Nextcloud,
 with a *Refresh* button. No add-feed affordance.
 * _Filter hides everything_: "Nothing new. All caught up." + a link to switch to _All podcasts_.
@@ -325,35 +325,36 @@ list has a draggable fast-scroll thumb that shows the month it is passing over. 
 ----
 block-beta
   columns 1
-  bar["‹  Der Podcast                                   [filter]  [activity]"]
-  seg["( To decide )  ( Downloaded )  ( Played / handled )  ( All )"]
-  sel["long-press a row → selection mode · ⋮ → Download all"]
+  bar["‹  Der Podcast                                   [activity]  ⋮"]
+  seg["( ✓ To decide )  ( Downloaded )  ( Played )  ( All )"]
+  sel["long-press a row → selection mode · ⋮ → Download all, Select episodes"]
   block:e1
     columns 3
-    d1["[ep art]"] d2["Warum Hamburg immer regnet\n14 Jul 2026 · 48 min\nEine Folge über Regen, Wind und…"] d3["⋮"]
+    d1["[ep art]"] d2["Warum Hamburg immer regnet\n14 Jul · 48 min · 39 MB\nEine Folge über Regen, Wind und…"] d3["⋮"]
   end
   block:e2
     columns 3
-    f1["[ep art]"] f2["Die Elbe von unten\n07 Jul 2026 · 52 min\n▓▓▓▓▓▓░░░░ 62 % · 24/39 MB"] f3["⋮"]
+    f1["[ep art]"] f2["Die Elbe von unten\n7 Jul · 52 min · 39 MB\n▓▓▓▓▓▓░░░░\n62 % · 24 of 39 MB"] f3["⋮"]
   end
   block:e3
     columns 3
-    g1["[art dim]"] g2["Hafen, Kran, Kaffee   ✓ downloaded\n30 Jun 2026 · 41 min      (greyed out)"] g3["⋮"]
+    g1["[art dim]"] g2["Hafen, Kran, Kaffee   (greyed out)\n30 Jun · 41 min · 33 MB\n✓ Downloaded"] g3["⋮"]
   end
   block:e4
     columns 3
-    h1["[art dim]"] h2["Regenradar   ▸ played\n23 Jun 2026 · 33 min      (greyed out)"] h3["⋮"]
+    h1["[art dim]"] h2["Regenradar   (greyed out)\n23 Jun · 33 min · 26 MB\n✓✓ Played"] h3["⋮"]
   end
   swipe["swipe right → Download        swipe left → Mark as played\n(directions configurable in Settings)"]
 ----
 
 *Row anatomy* -- episode artwork (episode image if the feed supplies one, else the feed's), title
 (2 lines max), meta line `date · duration · size` (each part omitted when unknown -- duration is
-"notoriously unreliable", never faked), description snippet (2 lines, HTML stripped for the snippet),
-status badge/progress, overflow `⋮`.
+"notoriously unreliable", never faked), then a *state line* of icon and words (§12.6) or the progress, and
+the overflow `⋮`. An undecided episode has a description snippet instead of the state line (2 lines, HTML
+stripped). The date names the year only when it is not the current one.
 
 *Greyed-out rows* -- any episode with a terminal ledger state (`DOWNLOADED`, `SKIPPED`,
-`HANDLED_REMOTELY`) renders at reduced emphasis: artwork at ~60 % opacity, title and meta in the
+`HANDLED_REMOTELY`) renders at reduced emphasis: artwork faded, title and meta in the
 `onSurfaceVariant` role, no accent colour. Greying is *presentation only* -- the row stays fully
 interactive: tapping it still opens S3, and its overflow still offers *Download again* (§12.3).
 Contrast in both themes stays ≥ 4.5:1 for the title -- "greyed out" means de-emphasised, not
@@ -367,9 +368,10 @@ unreadable (§12.7).
 _Mark as played_, _Retry_ (ERROR only), _Cancel download_ (QUEUED/DOWNLOADING only), _Copy episode
 link_, _Open in browser_.
 
-*Batch triage* -- long-pressing a row enters *selection mode*: the app bar becomes
-`n selected` with *Download*, *Mark as played* and *Select all* (scoped to the current filter),
-and tapping rows toggles them. Acting applies the same per-episode writes in one pass, behind a
+*Batch triage* -- long-pressing a row, or *Select episodes* in the app bar's `⋮`, enters *selection mode*: the
+app bar becomes `n selected` with *Select all* (scoped to the current filter), a bar at the bottom offers
+*Mark as played* and *Download*, and tapping rows toggles them. Selected rows have a coloured ground and a
+ticked box. Acting applies the same per-episode writes in one pass, behind a
 confirmation naming the count ("Download 12 episodes?"). Back or ✕ leaves selection mode. This is the
 answer to "12 new episodes, no undo, 12 swipes".
 
@@ -385,7 +387,7 @@ _fitting_. The confirmation dialog gains a warning line *only* when the estimate
 free space in the download folder's volume:
 
 ____
-⚠ Estimated 4.2 GB -- only 1.1 GB free on SD card. Some downloads will fail.
+⚠ Only 90 MB are free in the download folder, so some episodes may not fit.
 ____
 
 The action stays enabled (the estimate is derived from `itunes:duration`, which architecture §4 calls
@@ -395,11 +397,11 @@ opens.
 
 *Mark all as played* -- on the *Downloaded* filter only, reading _"Mark all n as played"_, behind
 a confirmation naming the count. Scoped there because _To decide_ already has S4's per-feed preview
-and _Played / handled_ would be a no-op; it answers "these are all on the phone now, stop offering
+and _Played_ would be a no-op; it answers "these are all on the phone now, stop offering
 them anywhere else". The dialog states that the files stay -- NextPod never deletes them -- and that
 the state reaches Nextcloud (added 2026-08-03).
 
-*Filter* -- chips: `To decide` (default) / `Downloaded` / `Played / handled` / `All`. Mapping to
+*Filter* -- chips: `To decide` (default) / `Downloaded` / `Played` / `All`. Mapping to
 `LedgerFilter` (architecture §5):
 
 |===
@@ -411,8 +413,8 @@ the state reaches Nextcloud (added 2026-08-03).
 | Downloaded
 | `state = DOWNLOADED`
 
-| Played / handled
-| `state = SKIPPED` or `HANDLED_REMOTELY` -- the name covers both the user's own "mark as played" and episodes handled on another client, which the user never touched
+| Played
+| `state = SKIPPED` or `HANDLED_REMOTELY` -- it covers both the user's own "mark as played" and episodes handled on another client, which the user never touched
 
 | All
 | everything, including `QUEUED`/`DOWNLOADING`/`ERROR`
@@ -431,12 +433,12 @@ date").
 
 *States*
 
-* Never fetched: shimmer rows + the URL as title in the app bar.
-* Feed fetch failed: inline banner with the reason in plain words ("Feed server did not respond") +
-*Try again*; the entry is written to S8; previously parsed episodes stay listed.
+* Never fetched: still placeholder rows + the URL as title in the app bar.
+* Feed fetch failed: inline banner with the reason in plain words ("Feed server did not respond"), the day the
+listed episodes are from, *Try again*, and *Details* → S8, where the entry is; previously parsed episodes stay
+listed.
 * Filter empty: "Nothing to decide in this podcast." + link to _All_.
-* Episode has no enclosure (architecture §7): row rendered but dimmed, badge *no audio*, download
-disabled, overflow only offers _Open in browser_.
+* Episode has no enclosure (architecture §7): row with _No audio in this episode_, no download; the overflow only offers _Open in browser_.
 
 '''
 
@@ -455,22 +457,25 @@ screen wearing a sheet's clothes. There is no pull-to-dismiss.
 ----
 block-beta
   columns 1
-  h["[ep art]  Warum Hamburg immer regnet\n           Der Podcast · 14 Jul 2026 · 48 min"]
-  s["status: to decide   /   ✓ downloaded → Der Podcast/20260630_….mp3   /   ▸ played"]
+  bar["‹                                                    ⋮"]
+  h["[ep art]  Der Podcast\n          14 Jul 2026 · 48 min · 39 MB\nWarum Hamburg immer regnet"]
+  s["card: ✓ Downloaded, Podcasts/20260714_….mp3   (none while undecided)"]
   d["description (sanitised HTML, scrollable,\nlinks tappable, images stripped)"]
-  l["↗ Open episode page in browser                    ›"]
-  a["[ Download ]   [ Mark as played ]        ⋮"]
+  l["Open episode page in browser                    ↗"]
+  a["bottom bar:  [ Mark as played ]   [ Download ]"]
 ----
 
 Renders `Episode.description` -- stored raw, *sanitised at render time, never at write time*
 (architecture §4). Allowed: paragraphs, line breaks, bold/italic, lists, links. Stripped: scripts,
 styles, iframes, remote images, tracking pixels.
 
-The status line is state-aware: for `DOWNLOADED` it shows `writtenFileName` and the target folder;
-for `DOWNLOADING` it shows the same progress bar as the row; for `ERROR` it shows `lastError` and
-the attempt count with a link to S8.
+The state card has the colours of §12.7: for `DOWNLOADED` it shows `writtenFileName` and the target folder;
+for `DOWNLOADING` the same progress as the row; for `ERROR` `lastError`, the attempts and *Open error log* → S8;
+otherwise the words of §12.6. An undecided episode has none.
 
-Action bar, by state:
+The buttons are in a bar that stays at the bottom, so that a long description or a large font never hides the
+decision. The suggested one is filled, any other outlined. The app bar's `⋮` has every other action of the
+episode, so nothing the row offers is missing here.
 
 |===
 | State | Buttons
@@ -485,13 +490,13 @@ Action bar, by state:
 | *Download again* · *Mark as played*
 
 | `SKIPPED` / `HANDLED_REMOTELY`
-| *Download* (i.e. "download anyway")
+| *Mark as unplayed* · *Download* (i.e. "download anyway")
 
 | `ERROR`
 | *Retry* · *Mark as played*
 |===
 
-*Open episode page in browser* sits between the description and the action bar, on its own
+*Open episode page in browser* sits below the description, on its own
 hairline-separated row: it belongs to the _read_ step and must not compete with the decision. Rendered
 only when the feed supplied an item `<link>` -- never synthesised from the enclosure URL, which points
 at an audio file rather than a page -- so a feed that omits it simply has no row instead of a dead tap.
@@ -513,47 +518,45 @@ A plain scrolling list of grouped rows. Reached only from S1's gear icon.
 block-beta
   columns 1
   bar["‹  Settings"]
-  g1["NEXTCLOUD"]
-  r1["Instance\nhttps://cloud.example.org        (or empty)"]
-  r2["Account\nuser · connected 31 Jul 2026"]
-  r3["[ Change Nextcloud instance ]"]
-  r4["Last sync   10 min ago · 3 actions pending      ›"]
-  r4a["Apply Nextcloud's state here                     ›\nMarks episodes played here if they are played in\nNextcloud. Nothing is unmarked."]
-  r4b["Send this device's state to Nextcloud            ›\nRe-sends every decision made here, including\nones already sent."]
-  g2["DOWNLOADS"]
-  r5["Download folder\nSD card / Podcasts                 ›"]
-  r6["File naming\nDer Podcast/20260714_Warum-…mp3    ›"]
-  r7["Download over mobile data          [ off ]"]
-  g3["TRIAGE"]
-  r8["Swipe right    ( Download ▾ )"]
-  r9["Swipe left     ( Mark as played ▾ )"]
-  r10["Mark old episodes as played\nOlder than ( 3 months ▾ )      [ Preview & apply ]"]
-  r11["Mark ALL episodes as played\nEvery undecided episode in every podcast  [ Preview & apply ]"]
-  g4["APPEARANCE"]
-  r12["Theme    ( Light )  ( Dark )  ( System )"]
-  g5["BACKUP"]
-  r13["Export database\nSave podcasts, episodes and download history as a zip   ›"]
-  r14["Restore from backup\nConnect Nextcloud first  (until connected)                ›"]
-  g6["TROUBLESHOOTING"]
-  r15["Error log            3 entries today    ›"]
-  g7["ABOUT"]
-  r16["Version 0.1.0 · GPL-3.0-or-later\nOpen source licences               ›"]
+  g1["Nextcloud"]
+  r1["cloud.example.org\nrobin"]
+  r4["3 decisions still to send                      ◔ ›\nLast synced 10 min ago"]
+  r4a["Apply Nextcloud's state here                     ›\nMarks episodes as played here if they are played in\nNextcloud. Nothing is unmarked."]
+  r4b["Send this device's state to Nextcloud            ›\nSends every decision made here again."]
+  r3["[ Change Nextcloud ]"]
+  g2["Downloads"]
+  r5["Download folder\nPodcasts                          ›"]
+  r6["File names\nDer Podcast/20260714_Warum-…mp3    ›"]
+  r7["Download over mobile data          [ off ]\nOff: downloads wait for Wi-Fi"]
+  g3["Deciding"]
+  r8["Swipe right                  Download ▾"]
+  r9["Swipe left             Mark as played ▾"]
+  r10["Mark old episodes as played  3 months ▾\nOlder than\n[ Preview ]"]
+  r11["Mark all episodes as played\nEvery undecided episode of every podcast\n[ Preview all ]"]
+  g4["Appearance"]
+  r12["[ Light | Dark | System ]"]
+  g5["Backup"]
+  r13["Export database\nPodcasts, episodes and decisions as a zip file   ›"]
+  r14["Restore a backup\nConnect Nextcloud first  (until connected)       ›"]
+  g6["Help"]
+  r15["Error log\n3 entries                                 ›"]
+  r15a["Source code\ngithub.com/drehtuer/NextPodApp           ↗"]
+  r16["NextPod\nVersion 0.8.0, GPL-3.0-or-later\nBuild"]
 ----
 
 *Nextcloud group*
 
-* *Instance* -- the connected base URL from `SettingsRepository`. When nothing is set the value area
-is *empty* (no placeholder text); the row is not tappable.
-* *Account* -- username and connection date, hidden entirely when not connected. No password is ever
-shown or entered in the app (Login Flow v2 only, §8). An app-bar `⋮` → *Disconnect* clears the
-credentials and warns that the _ledger is kept_, so nothing will be re-downloaded after
-reconnecting.
-* *Change Nextcloud instance* -- a button _below_ the instance row, opening S5. Reads *Connect
-Nextcloud* when nothing is configured.
-* *Last sync* *[gap]* -- relative timestamp plus outbox depth (`syncedToServer = false` count);
-tapping opens S7.
+* *The account* -- the address without its scheme, and below it the username. Not tappable. Without an
+account the row reads _Not connected_. The connection date of the design is shown once the app stores it; so
+far it does not. No password is ever shown or entered in the app (Login Flow v2 only, §8). The app bar's `⋮` → *Disconnect* clears the
+credentials. The _ledger is kept_, so nothing will be re-downloaded after reconnecting.
+* *Change Nextcloud* -- a button below the group's rows, opening S5. Reads *Connect Nextcloud* when nothing is
+configured.
+* *The last sync* -- _Synced 10 min ago / Everything has been sent_ with a green cloud, or _3 decisions still to
+send / Last synced 10 min ago_ with a clock (`syncedToServer = false` count); tapping opens S7, which says the
+same.
 * *Apply Nextcloud's state here* / *Send this device's state to Nextcloud* (`decisions/0025`)
--- the two directional passes, under _Last sync_ because that row already answers "when did this
+-- the two directional passes, under the last sync because that row already answers "when did this
 happen". Both are absent until an account is connected, both go dead while either runs, and both
 confirm first. The push names its count; *the pull cannot* -- the number worth showing is "how
 many of these change anything here", which is only knowable after a fetch, and a view model does
@@ -568,28 +571,28 @@ already synced so no ordinary pass will retry it.
 *Downloads group*
 
 * *Download folder* *[gap, required]* -- launches the system `ACTION_OPEN_DOCUMENT_TREE` picker;
-shows the resolved tree name. If the permission was revoked the row shows a warning colour and the
-words *not available* (architecture §8).
-* *File naming* → S6.
+shows the resolved tree name. If the permission was revoked the row says _Not
+available. Choose it again._ in the error colour (architecture §8).
+* *File names* → S6.
 * *Download over mobile data* -- switch, *off by default*; off means `DownloadWorker` runs on
 unmetered networks only. Named as a constraint, not a "rule", so it can't be mistaken for
 auto-download.
 
-*Triage group* (new)
+*Deciding group*
 
 * *Swipe right* / *Swipe left* -- each a dropdown over the same option set: `Download`,
-`Mark as played`, `Nothing (disable)`. Defaults: right = Download, left = Mark as played. The two
+`Mark as played`, `Nothing`. Defaults: right = Download, left = Mark as played. The two
 cannot hold the same action (picking a taken action swaps them, so the pair is always valid). The
 values are persisted in DataStore and read by the episode row; the swipe background label and icon
 always reflect the current mapping, so the UI can never lie about what a swipe does.
 * *Mark old episodes as played* -- a duration picker (`1 month` / `3 months` / `6 months` /
-`1 year` / `off`) plus *Preview & apply*. This is a _write_, not a filter: it upserts `SKIPPED`
+`1 year` / `off`) plus *Preview*. This is a _write_, not a filter: it upserts `SKIPPED`
 rows for every currently-known episode older than the cutoff that has no ledger row, exactly as if
 each had been swiped.
-* *Mark ALL episodes as played* -- the same operation with no age limit: every undecided episode in
+* *Mark all episodes as played* -- the same operation with no age limit: every undecided episode in
 every podcast. A one-shot "start from a clean slate" button, not a persisted rule.
 
-Both share one *preview step* -- tapping _Preview & apply_ opens a dialog that names the count and
+Both share one *preview step* -- tapping _Preview_ or _Preview all_ opens a dialog that names the count and
 summarises what will happen before anything is written:
 
 [source,mermaid]
@@ -600,9 +603,9 @@ block-beta
   l1["Der Podcast          128"]
   l2["Lage der Nation        94"]
   l3["… 5 more podcasts     190"]
-  n1["They move to 'Played / handled' and can each still\nbe downloaded individually."]
-  n2["Played state is sent to Nextcloud, so your other\nclients (AntennaPod, RePod) see it too."]
-  b["[ Mark as played ]      [ Cancel ]"]
+  n1["They stay listed under Played and can still\nbe downloaded one by one."]
+  n2["This is sent to Nextcloud, so your other apps see it\ntoo. It can't be undone all at once."]
+  b["[ Cancel ]      [ Mark as played ]"]
 ----
 
 Pushing the resulting `PLAY` actions to Nextcloud is *intended, not a side effect* -- sharing triage
@@ -622,15 +625,12 @@ architecture's read-time `pubDate >= firstSeenAt` backlog cutoff rather than com
 *Appearance group* -- *Theme*: 3-option segmented control *Light / Dark / System* (default
 `System`), persisted in DataStore, applied immediately without an activity restart (§12.7).
 
-*About group* -- version and licence, plus a *Source code* row linking to the repository. GPL-3.0
-means little without somewhere to get the code, so the licence line and the link belong together.
-
 *Backup group*
 
 * *Export database* -- a SAF `CreateDocument`, offered as `nextpod-backup-YYYY-MM-DD.zip` so
 successive backups sit beside each other rather than one silently replacing the last. The subtitle
 names what is inside; the snackbar afterwards names the counts.
-* *Restore from backup* -- *disabled until Nextcloud is connected*, reading _"Connect Nextcloud
+* *Restore a backup* -- *disabled until Nextcloud is connected*, reading _"Connect Nextcloud
 first"_. Not about secrecy -- the archive carries no credentials by design --
 but about sequencing: the restored ledger would otherwise land behind S1's _not configured_ empty
 state, which shows none of it, while the snackbar reports podcasts restored. Connect first and the
@@ -647,7 +647,9 @@ reads as a crash.
 update the app first_, _couldn't be read, nothing was changed_, _couldn't be written_. Each has a
 different next step for the user.
 
-*Troubleshooting group* -- *Error log* row with an entry count → S8.
+*Help group* -- *Error log* with an entry count → S8, *Source code* linking to the repository, then the lockup
+(§C4.3), version, licence and build. GPL-3.0 means little without somewhere to get the code, so the licence line and
+the link belong together.
 
 Settings has no Save button: every control commits on change.
 
@@ -666,8 +668,8 @@ block-beta
   t["Connect Nextcloud"]
   l["Nextcloud address"]
   f["[ https:// ][ cloud.example.org............ ]"]
-  h["Only the server address — you sign in on your\nNextcloud in the next step."]
-  b["[ Request authorization ]        [ Cancel ]"]
+  h["You sign in on your Nextcloud in the next step.\nNextPod never sees your password."]
+  b["[ Cancel ]        [ Continue ]"]
 ----
 
 *Input* -- one text field with a *non-editable `https://` prefix* rendered inside it. Keyboard
@@ -675,9 +677,9 @@ type URI, autocorrect off, IME action Go = the primary button. Validation on sub
 host, no spaces, optional `:port` and path allowed (Nextcloud in a subdirectory is common); a typed
 `https://` or `http://` is stripped rather than rejected.
 
-*Primary button* -- *Request authorization*. The dialog moves to a _busy_ state: field read-only,
-button replaced by a spinner labelled *Waiting for authorization in your browser...*, Cancel stays
-enabled and aborts the poll.
+*Primary button* -- *Continue*. The field gives way to a spinner with the words _Grant access in your browser,
+then come back here._ Cancel stays enabled and aborts the poll. *Open browser again* opens the page of the
+same request once more, for someone who closed the browser too early.
 
 *The poll runs only while this dialog is on screen* (`decisions/0020`). Opening the browser
 backgrounds the app, and the poll stops until the user comes back -- which they must do anyway, since
@@ -696,7 +698,7 @@ sequenceDiagram
     participant DS as SettingsRepository
     participant W as SyncWorker
 
-    U->>D: enter host, tap "Request authorization"
+    U->>D: enter host, tap "Continue"
     D->>NC: POST /index.php/login/v2
     NC-->>D: { login (URL), poll: { token, endpoint } }
     D->>B: open login URL
@@ -712,7 +714,7 @@ sequenceDiagram
             D->>DS: store server URL + loginName + encrypted appPassword
             D->>W: enqueue expedited SyncWorker (pull all subscriptions)
             D->>U: dialog closes, S4 shows the instance, S1 fills in
-        else Use a different account
+        else Use another account
             D->>B: open the server root so the session can be ended
             D->>U: back to the address field, with the browser-session hint
         end
@@ -739,9 +741,9 @@ redirects to `/login/v2/flow?user=&direct=0` with the parameter empty.
 block-beta
   columns 1
   t["Connect as nextpod?"]
-  h["This is the account your browser was signed in to. Nextcloud doesn't\noffer a choice here, so check the name before connecting."]
+  h["This is the account your browser was signed in to. Nextcloud offers\nno choice here, so check the name."]
   w["NextPod will mark episodes as downloaded and played in this account."]
-  b["[ Connect ]        [ Use a different account ]"]
+  b["[ Use another account ]        [ Connect ]"]
 ----
 
 * *The login name is the dialog title*, so it is the question being answered rather than a detail
@@ -749,7 +751,7 @@ inside a paragraph.
 * *The consequence is stated*, because it is the reason this confirmation exists at all: connecting
 the wrong account writes `DOWNLOAD` and `PLAY` actions into _that_ account's log from then on, and
 those are not retractable.
-* *_Use a different account_* discards the app password unstored and opens the *server root* --
+* *_Use another account_* discards the app password unstored and opens the *server root* --
 not the flow URL. Requesting authorization again against a live session returns the same account
 however many times it is tried, so the browser is the only place the problem can be fixed. The
 dialog then says so next to the address field.
@@ -786,7 +788,7 @@ S8):
 | Cause | Message
 
 | *Space in the address*
-| "Addresses can't contain spaces -- check for a stray one (cloud.example.org, not cloud example.org)."
+| "Addresses can't contain spaces. Try cloud.example.org."
 
 | *Not an address at all*
 | "That doesn't look like a server address. It should read like cloud.example.org."
@@ -835,8 +837,8 @@ protection *deliberately* delays repeated authorization attempts from one addres
 is slow because I just tried three times" is a routine state here, not an exotic one. The message
 therefore names waiting as the fix.
 
-*Changing an existing instance* -- pre-filled with the current host, title reads _Change Nextcloud
-instance_, with a caution line: "Your download history is kept, so episodes you already handled stay
+*Changing an existing instance* -- pre-filled with the current host, title reads _Change
+Nextcloud_, with a caution line: "Your download history is kept, so episodes you already handled stay
 handled." (True: the ledger has no FK to feeds -- architecture §4.)
 
 '''
@@ -850,12 +852,11 @@ download", and `:core:naming` is already built and testable.
 ----
 block-beta
   columns 1
-  bar["‹  File naming"]
-  f1["Folder template\n[ {podcast} ]"]
-  f2["File template\n[ {date}_{title} ]"]
-  ph["Available: {podcast} {title} {date} {description} {guid_short}\n(tap to insert)"]
-  pv["PREVIEW\nDer Podcast/20260714_Warum-Hamburg-immer-regnet.mp3\nDer Podcast/00000000_Folge-ohne-Datum.mp3"]
-  r["[ Reset to default ]"]
+  bar["‹  File names                                   [ Reset ]"]
+  f1["Folder\n[ {podcast} ]"]
+  f2["File\n[ {date}_{title} ]"]
+  ph["Tap to insert\n( {podcast} ) ( {title} ) ( {date} ) ( {description} ) ( {guid_short} )"]
+  pv["Preview\nDer Podcast/20260714_Warum-Hamburg-immer-regnet.mp3\nNewest episode\nDer Podcast/00000000_Folge-ohne-Datum.mp3\nEpisode without a date"]
 ----
 
 The placeholder chips are exactly the set `DefaultNamingTemplateEngine` resolves -- `+{podcast}+`,
@@ -882,31 +883,35 @@ block-beta
   columns 1
   bar["‹  Activity                                   [ error log ]"]
   p["⚠ Downloads paused — download folder not available   [ Choose folder ]"]
-  s["Sync: last 10 min ago · 3 actions pending    [ Sync now ]"]
-  g1["DOWNLOADING"]
-  d1["Die Elbe von unten · Der Podcast\n▓▓▓▓▓▓░░░░ 62 % · 24 MB / 39 MB      [ cancel ]"]
-  g2["QUEUED"]
-  d2["Hafen, Kran, Kaffee · Der Podcast    ◔ waiting for Wi-Fi   [ cancel ]"]
-  g3["FAILED"]
-  d3["Regenradar · Lage der Nation\nNo space left on device   attempt 3\n[ retry ]  [ mark as played ]  [ details ]"]
-  g4["RECENTLY DOWNLOADED"]
-  d4["✓ 20260630_Hafen-Kran-Kaffee.mp3\nSD card / Podcasts / Der Podcast"]
+  s["◔ 3 decisions still to send            [ Sync now ]\nLast synced 10 min ago"]
+  g1["Downloading"]
+  d1["[art] Die Elbe von unten                      ✕\nDer Podcast\n▓▓▓▓▓▓░░░░\n62 % · 24 of 39 MB"]
+  g2["Waiting"]
+  d2["[art] Hafen, Kran, Kaffee                     ✕\nDer Podcast\n◔ Waiting for Wi-Fi"]
+  g3["Failed"]
+  d3["[art] Regenradar\nLage der Nation\n! No space left · tried 3 times\n[ Retry ]  [ Mark as played ]  [ Details ]"]
+  g4["Recently downloaded"]
+  d4["[art] Hafen, Kran, Kaffee\nDer Podcast\n20260630_Hafen-Kran-Kaffee.mp3\n[ Clear list ]"]
+  g5["Recent decisions"]
+  d5["[art] Nachtzug nach Norden\nPlayed · 5 min ago · Gleis 9\n[ Mark as unplayed ]"]
 ----
 
 Groups, in the order they appear: a *paused* banner when the queue is held (§12.11), sync status (last sync, outbox depth,
 *Sync now* -- disabled and labelled "No network connection" when offline), downloading (determinate
-progress + bytes), queued (with the reason it is waiting -- Wi-Fi, folder missing, resuming after
-restart), failed (`lastError` as a human sentence + `attempts`, with *Retry*, *Mark as played*,
-and *details* → S8), and the last ~20 completed downloads showing `writtenFileName` and the folder
+progress + bytes), waiting (with the reason -- folder missing, no network, Wi-Fi, or just not
+started yet; `waitReason` works it out once for every screen), failed (`lastError` as a human sentence + `attempts`, with *Retry*, *Mark as played*,
+and *details* → S8), and the last ~20 completed downloads showing the episode and `writtenFileName`
 -- the app's only "did it actually land?" affordance.
+
+With nothing in any group it says _Nothing is downloading. Episodes you choose to download show up here._
 
 It is explicitly _not_ a file manager: no delete, no open-file, no existence check -- matching README
 ("NextPod does not delete it, track it, or care whether it still exists").
 
-*Recent actions* (added 2026-08-23, issue #90) is the last group, and the only one that is not
+*Recent decisions* (added 2026-08-23, issue #90) is the last group, and the only one that is not
 about work in progress. It lists the last ~50 *decisions* -- newest first, each naming the episode,
-what was decided in the user's words (_Played_, _Downloaded_, _Marked unplayed_, _Handled
-elsewhere_ -- never the ledger constant) and when -- with *Mark as unplayed* beside each one that
+what was decided in the user's words (_Played_, _Downloaded_, _Marked as unplayed_, _Handled
+in another app_ -- never the ledger constant) and when -- with *Mark as unplayed* beside each one that
 can still be withdrawn.
 
 It exists because triage is otherwise unrecoverable in practice: a swipe holds its decision for five
@@ -931,26 +936,17 @@ debugged without a laptop, `adb`, or a bug report.
 block-beta
   columns 1
   bar["‹  Error log                        [ copy all ]  [ share ]  [ clear ]"]
-  fl["( All )  ( Sync )  ( Feed )  ( Download )  ( Storage )"]
-  block:x1
-    columns 1
-    e1["31 Jul 21:14 · DOWNLOAD · Lage der Nation\nNo space left on device\nRegenradar · attempt 3 of 3\n  ▸ show technical detail"]
-  end
-  block:x2
-    columns 1
-    e2["31 Jul 20:58 · FEED · Der Podcast          × 14\nFeed server did not respond (timeout after 30 s)\nfirst 30 Jul 04:12 · last 31 Jul 20:58\nhttps://example.com/feed.xml"]
-  end
-  block:x3
-    columns 1
-    e3["31 Jul 20:58 · AUTH\nNextcloud rejected the stored app password. Connect the account again in Settings.\n[ open settings ]"]
-  end
-  foot["Keeps the last 200 entries · nothing leaves the device"]
+  fl["( ✓ All )  ( Sync )  ( Feed )  ( Download )  ( Storage )  ( Account )"]
+  e1["[download] No space left in the download folder\n21:14 · Regenradar\n3 times since 31 Jul 20:02\n[ Details ]"]
+  e2["[feed] The feed server did not respond\n20:58 · Der Podcast\n14 times since 30 Jul 04:12\nSocketTimeoutException: timeout …\n[ Hide details ]"]
+  e3["[sync] Nextcloud rejected the stored login\n30 Jul 20:58\n[ Open settings ]"]
+  foot["The last 200 entries. Nothing leaves this phone."]
 ----
 
-*Entry shape* -- timestamp (absolute, local), category (`SYNC` · `FEED` · `DOWNLOAD` · `STORAGE` ·
-`AUTH`), the affected feed/episode when known, a *plain-language sentence first*, and a collapsed
-_technical detail_ section (HTTP status, exception class, URL, worker name, `attempts`). The plain
-sentence is what the user reads; the detail is what gets pasted into a GitHub issue.
+*Entry shape* -- an icon for the category (`SYNC` · `FEED` · `DOWNLOAD` · `STORAGE` · `AUTH`, spoken by a screen
+reader), a *plain-language sentence first*, the time (absolute, local, without the day for today) with the title
+of the episode or podcast, and a collapsed _details_ section (HTTP status, exception class, URL, worker name, `attempts`). An account problem has *Open
+settings* as well, because it can only be solved there. The plain sentence is what the user reads; the detail is what gets pasted into a GitHub issue.
 
 *Sources* -- anything that produced a banner, a snackbar, a row `lastError`, or a worker
 `Result.retry()/failure()`: feed fetch failures, sync/auth failures, download failures and
@@ -959,8 +955,8 @@ since a tag failure never blocks a download -- architecture §11), and abandoned
 
 *Rules*
 
-* *Repeated identical failures collapse into one entry* with an occurrence count (`× 14`) and
-_first seen_ / _last seen_ timestamps, rather than one entry per attempt. Identity = category +
+* *Repeated identical failures collapse into one entry* with an occurrence count and the first
+time (_14 times since 30 Jul 04:12_), rather than one entry per attempt. Identity = category +
 affected feed/episode + normalised message. Without this, one feed failing every few hours evicts
 every genuinely one-off error from the buffer within a day. The technical detail section keeps the
 *most recent* occurrence's detail.
@@ -975,7 +971,7 @@ that the log is device-local -- there is no copy anywhere else and this is not u
 cannot account for. Recording resumes immediately; nothing else is touched -- no ledger row, no
 worker, no sync state.
 * Tapping an entry that names an episode jumps to it in S2.
-* Successes are not logged -- this is a failure log, not a journal. (`RECENTLY DOWNLOADED` in S7
+* Successes are not logged -- this is a failure log, not a journal. (_Recently downloaded_ in S7
 covers the success case.)
 * Nothing is uploaded anywhere: no telemetry, per README.
 
@@ -1024,10 +1020,10 @@ A download is never a state you have to guess at. Three surfaces, all driven by 
 | Where | Treatment
 
 | Episode row (S2)
-| line 3 becomes a *determinate linear progress bar* with `%` and `MB / MB`; indeterminate while `QUEUED` or before the first byte, with the reason ("waiting for Wi-Fi")
+| line 3 becomes a *determinate linear progress bar* with `%` and `MB / MB`; indeterminate before the first byte. `QUEUED` has no bar but the reason ("Waiting for Wi-Fi")
 
 | Episode detail (S3)
-| same bar, full width, above the action bar
+| same bar, in the card above the description
 
 | Podcast row (S1)
 | small *circular* progress ring around the artwork corner + `"n downloading"` -- aggregate for that feed
@@ -1115,12 +1111,12 @@ because those are the actions affecting hundreds of rows at once.
 
 | S2 episodes
 | To decide
-| Downloaded · Played / handled · All
+| Downloaded · Played · All
 | per feed, session
 
 | S8 error log
 | All
-| Sync · Feed · Download · Storage
+| Sync · Feed · Download · Storage · Account
 | no
 |===
 
@@ -1140,42 +1136,42 @@ path, so a badge can never disagree with the list it opens.
 === 12.6 Ledger state → row treatment (single source of truth for the UI)
 
 |===
-| State | Badge text | Row treatment | Actions offered
+| State | State line | Row treatment | Actions offered
 
 | _no row_ ("to decide")
-| none
+| none, the snippet instead
 | full emphasis
 | Download · Mark as played
 
 | `QUEUED`
-| queued
-| normal + indeterminate progress, waiting reason
-| Cancel
+| the reason: Waiting for Wi-Fi / for a network / for a download folder / to start
+| normal
+| Cancel download
 
 | `DOWNLOADING`
-| downloading
-| determinate progress bar + bytes
-| Cancel
+| progress bar, 62 % · 24 of 39 MB
+| normal
+| Cancel download
 
 | `DOWNLOADED`
-| ✓ downloaded
+| Downloaded
 | *greyed out*, filename in detail
-| Download again · Mark as played
+| Download again · Mark as played · Mark as unplayed
 
 | `SKIPPED`
-| ▸ played
+| Played
 | *greyed out*
-| Download
+| Download · Mark as unplayed
 
 | `ERROR`
-| failed
-| warning-colour badge, `lastError` on line 3
+| Failed: `lastError` (tried 3 times)
+| normal, error icon
 | Retry · Mark as played · details (S8)
 
 | `HANDLED_REMOTELY`
-| handled elsewhere
-| *greyed out*, small cloud icon
-| Download
+| Handled in another app
+| *greyed out*, cloud icon
+| Download · Mark as unplayed
 |===
 
 All greyed-out rows remain tappable and open S3 (explicit requirement).
@@ -1794,7 +1790,7 @@ data class PodcastListUiState(
 ) {
     sealed interface Content {
         data object NotConfigured : Content          // no Nextcloud → connect empty state
-        data object Loading : Content                // shimmer rows, no spinner overlay
+        data object Loading : Content                // still placeholder rows, no spinner overlay
         data object NoSubscriptions : Content        // configured, zero feeds
         data class Feeds(val feeds: List<FeedUi>) : Content
     }
@@ -1857,7 +1853,8 @@ data class EpisodeListUiState(
     val selection: Selection?,             // non-null == selection mode
     val isRefreshing: Boolean = false,
     val queueStatus: QueueStatus = QueueStatus.Running,
-    val feedError: FailureUi?,             // inline banner; episodes stay listed
+    val feedError: String?,                // inline banner; episodes stay listed
+    val refreshedAt: Instant?,             // "These are the episodes from 21 Dec."
     val swipeMapping: SwipeMapping,        // background label/icon are rendered FROM this
     val downloadAllCount: Int,             // overflow item reads "Download all (n)"
 ) {
@@ -1883,6 +1880,7 @@ sealed interface EpisodeListEvent {
     data class FilterChanged(val filter: EpisodeFilter) : EpisodeListEvent
     data class SelectionToggled(val episodeKey: String) : EpisodeListEvent
     data class SelectionStarted(val episodeKey: String) : EpisodeListEvent     // carries its row: a long-press selects the one it landed on
+    data object SelectionOpened : EpisodeListEvent                             // from the menu, with nothing ticked yet
     data object SelectionCleared : EpisodeListEvent
     data object SelectAllInFilter : EpisodeListEvent
     data class SelectionActionRequested(val action: EpisodeUiAction) : EpisodeListEvent  // opens the confirm; writes nothing
@@ -1892,6 +1890,7 @@ sealed interface EpisodeListEvent {
     data class DownloadAllConfirmed(val keys: List<String>) : EpisodeListEvent
     data object PullToRefresh : EpisodeListEvent
     data object RetryFeedClicked : EpisodeListEvent
+    data object FeedErrorDetailsClicked : EpisodeListEvent                     // → S8
 }
 ----
 
@@ -1920,7 +1919,7 @@ over another's action.
 
 *The app bar* (added 2026-08-09, issue #48 -- S2 had shipped without one, alone among the eight
 screens) carries up navigation, the feed title, the Activity action that §3's map draws, and
-the overflow holding _Download all (n)_. Both new events resolve to _effects_ -- `NavigateUp` and
+the overflow holding _Download all (n)_ and _Select episodes_. Both new events resolve to _effects_ -- `NavigateUp` and
 `OpenActivity` -- because the screen owns no `NavController` (§B0.2). The overflow renders only when
 `downloadAllCount > 0`, since the ViewModel zeroes it outside the _To decide_ filter and an overflow
 with no items is a button that opens an empty menu. §5.s diagram also shows a `[filter]`
@@ -2081,6 +2080,7 @@ sealed interface ConnectEvent {
     data object Submit : ConnectEvent
     data object Cancel : ConnectEvent
     data object ConfirmAccount : ConnectEvent   // the only path that stores credentials
+    data object BrowserAgain : ConnectEvent     // opens the page of the same request once more
     data object RejectAccount : ConnectEvent    // discards it, opens the server root to log out
     data class ForegroundChanged(val inForeground: Boolean) : ConnectEvent   // gates the poll — ADR 0020
 }
@@ -2153,8 +2153,11 @@ data class ActivityUiState(
 )
 
 data class SyncUi(val lastSyncAt: Instant?, val outboxDepth: Int, val canSyncNow: Boolean, val blockedReason: BlockedReason?)
-data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)  // WIFI, NETWORK, FOLDER, RESUMING
-data class DeliveredUi(val fileName: String, val folderLabel: String, val episodeKey: String)
+data class QueuedUi(val episode: EpisodeUi, val reason: WaitReason)  // from DownloadWork.waiting
+data class DeliveredUi(                                 // title and artwork are null once the podcast is unfollowed
+    val fileName: String, val feedTitle: String?, val episodeKey: String, val feedUrl: String,
+    val episodeTitle: String?, val artworkUrl: String?,
+)
 data class ActionUi(                                    // one decision, and its way back
     val episodeKey: String, val feedUrl: String,
     val episodeTitle: String, val feedTitle: String,
@@ -2202,7 +2205,8 @@ one withdrawn there: a new `UNPLAYED` row that re-posts, never a deleted one
 data class ErrorLogUiState(
     val filter: LogCategory?,          // null == All
     val entries: List<LogEntry>,       // already collapsed by the DAO, newest first
-    val expanded: Set<Long>,           // ids whose technical-detail section is open
+    val expanded: Set<Long>,           // ids whose details are open
+    val sources: Map<Long, String>,    // id → title of the episode, else of the podcast
     val canClear: Boolean,             // false when empty — Clear/Copy/Share go disabled, not hidden
     val pendingClear: Boolean,         // the confirmation dialog is up
 )
@@ -2211,6 +2215,7 @@ sealed interface ErrorLogEvent {
     data class FilterChanged(val category: LogCategory?) : ErrorLogEvent
     data class DetailToggled(val id: Long) : ErrorLogEvent
     data class EntryClicked(val id: Long) : ErrorLogEvent    // jumps to the episode in S2, when it names one
+    data object SettingsClicked : ErrorLogEvent              // for account problems
     data object CopyAllClicked : ErrorLogEvent
     data object ShareClicked : ErrorLogEvent
     data object ClearRequested : ErrorLogEvent               // opens the confirmation
@@ -2264,7 +2269,7 @@ notification, the row, S1's aggregate and S7 never disagree" structural instead 
 *How it is wired.* `DownloadWorker` publishes `KEY_PROGRESS_BYTES`/`KEY_PROGRESS_TOTAL` through
 `setProgressAsync`, tagging each request with its episode key -- `WorkInfo` exposes tags and _not_ the
 unique work name, so without the tag a queued download cannot be mapped back to its episode.
-`WorkManagerDownloadMonitor` (`:app`) turns that into `DownloadWork(progress, live)` behind the
+`WorkManagerDownloadMonitor` (`:app`) turns that into `DownloadWork(progress, live, waiting)` behind the
 `DownloadWorkMonitor` port, and *all three cases above resolve in one place*,
 `EpisodeListItem.toUi`, so S2, S3 and S7 cannot answer them differently. `live` and `progress` are
 separate because the table needs both questions: _is there work at all_ versus _has it reported yet_.
@@ -2391,7 +2396,7 @@ enum class OlderThan { OFF, MONTH_1, MONTH_3, MONTH_6, YEAR_1 }
 // which swaps rather than rejects. NONE is exempt — both directions may be disabled.
 data class SwipeMapping(val right: SwipeAction, val left: SwipeAction)
 enum class LogCategory { SYNC, FEED, DOWNLOAD, STORAGE, AUTH }
-enum class WaitReason { WIFI, NETWORK, FOLDER, RESUMING }
+enum class WaitReason { FOLDER, NETWORK, WIFI, START }   // START: nothing is in the way, WorkManager has not begun
 enum class BlockedReason { OFFLINE, NOT_CONFIGURED }   // no SYNC_IN_FLIGHT — never produced
 
 /**

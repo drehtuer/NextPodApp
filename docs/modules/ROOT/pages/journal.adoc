@@ -7236,3 +7236,23 @@ the README follow them.
 * CLAUDE.md §3 ruled out hand-converted drawables, which the plan seemed to contradict. Google publishes the symbols as
 Android drawables, so nothing is converted; the row now says what is really unwanted.
 * `UI.adoc` still describes the old look on purpose. Each part changes together with its code.
+
+== 2026-12-25 (evening) — Redesign, groups 2 to 4: the new look
+
+Colours, type, icons, the mark, the shared components and every existing screen now follow the approved designs. The inbox
+and the way the app starts are still the old ones.
+
+* The app claimed that a download waits for Wi-Fi while the emulator was on Wi-Fi. The old text was a guess from one
+setting. The reason is now worked out once, for all screens, and an old test expects the more exact words.
+* Screenshots found what tests did not: status bar icons that could not be seen on the light ground, and a settings text
+cut off at 200% font size.
+* A replacement by script removed most of `UI.adoc`, and the commit was made before anyone looked at its size. It was
+restored from Git before anything was pushed. `git diff --stat` comes before each commit now.
+* `git add -A` committed a core dump of a crashed tool. It was removed again, also before any push.
+* One command waited for input that never came, and time was lost until this was noticed.
+* The designs were not followed in a few places, for reasons given in `UI.adoc`: the label of a text field sits on its
+border so that a screen reader reads both together, lists keep their wider margin for the back gesture (issue #92), and
+the connection date is missing because the app does not store it.
+
+*Not verified:* anything on the author's phone, the themed launcher icon, and the failed states of the connection dialog
+on a device; unit tests cover the latter.
